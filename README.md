@@ -1,87 +1,123 @@
 # ClickFactory Workbench for FreeCAD
 
-?? *[???? 日本語の説明はこちら (Click here for Japanese Description)](#-日本語説明)*
+*[日本語の説明はこちら (Click here for Japanese Description)](#-日本語説明)*
 
-A multi-functional 3D modeling extension workbench for FreeCAD. It contains two workbenches: **"Click Factory"** for jewelry and daily goods, and **"Construction"** for civil engineering structures and terrain analysis.
+A multi-functional 3D modeling extension package for FreeCAD. It provides two specialized workbenches: **"Click Factory"** for jewelry, tableware, and daily goods, and **"Construction"** for civil engineering structures, terrain volume analysis, and BIM/CIM exports.
 
-Designed for both beginners and professionals, it allows you to generate high-quality 3D models in seconds through intuitive parametric inputs.
+Designed for both beginners and professionals, it generates accurate 3D models in seconds through intuitive parametric dialogs.
 
 ![ClickFactory Overview](img/title1.png)
 
 ---
 
-## ??? Features & Capabilities
+## Features & Capabilities
 
-### ?? 1. Click Factory (Jewelry & Daily Goods)
+### 1. Click Factory (Jewelry, Tableware & Daily Goods)
 ![Click Factory Features](img/title2.png)
-- **Jewelry & Ring Design**: Precision ring generation based on JIS sizes, custom profiles, diamond creation, side-fit alignment, and boolean subtraction.
-- **3D Text & Engraving**: Nameplate creation with font selection, variable pitch text engraving on inner ring walls (Japanese, English, Numbers).
-- **Daily Essentials & Parts**: Customizable mugs, vases, spoons, S-hooks, buttons, storage boxes with drop-proof lids, and battery holders.
-- **Charms & Accessories**: Magatama beads, drops, crescents, 3D hearts, and star parts.
-- **Image & Animation Tools**: Auto-tracing image into cookie cutters, planetary gear generation with dynamic animation control.
-- **Special Features**: AI-assisted modeling (Local LLM integration), turntable rotation presentation with auto-coloring, and material weight estimation (Precious metals & 3D printing resins).
+- **Jewelry & Ring Design**: Precision ring generation based on JIS sizes, custom cross-sections, polygon diamond creation, side-fit boolean setting, and inner-wall variable-pitch engraving (Japanese, English, Numbers).
+- **3D Text, Stamps & Image Modeling**: Multi-line 3D text/nameplates with die-cut bases, traditional Japanese seals & stamps (`Inkan`) from text or images, color image K-Means 3D segmentation, and auto-traced cookie cutters.
+- **Tableware & Kitchen Items**: Customizable mugs, wavy teacups, sake cups, wine glasses, bowls/plates, spoons, forks, chopsticks, chopstick rests, patterned coasters, and 3D-printable assembly pizza cutters.
+- **Daily Goods, Desk & Mechanical Parts**: Gap-fit storage boxes with drop-proof lids, battery holders (D/AA/AAA), S-hooks, clothing buttons, card stands, receipt spikes, spiral vases, packaging bounding-box calculators, and planetary gears with live animation control.
+- **Charms, Nature & Fishing Gear**: Magatama beads, water drops, crescents, 3D hearts, stars, acorns, flowers/petals, pill bugs (`Dangomushi`), slimes, spine-curve 3D fish, trout spoon lures, and watertight hollow fishing floats (`Uki`).
+- **Presentation & Estimation**: Turntable camera orbit presentation with lighting/palette styling, and weight estimation for precious metals & 3D printing resins.
 
-### ??? 2. Construction (Civil Engineering & Terrain Analysis)
+### 2. Construction (Civil Engineering, Terrain & BIM/CIM)
 ![Construction Features](img/title3.png)
-- **Retaining Walls & Quantities**: Continuous generation of uniform or twisted gravity retaining walls, automatic calculation of concrete volume and formwork surface area.
-- **Infrastructure Structures**: Multi-layer road modeling (asphalt, base, lane lines) with longitudinal slopes, and wave-dissipating blocks (Tetrapods).
-- **Terrain & Earthwork**: 3D terrain mesh generation from Excel/CSV XYZ point clouds, GL-solid cut/fill volume calculation via boolean operations.
+- **Retaining Walls & Box Culverts**: Continuous generation of uniform-slope or twisted gravity retaining walls, multi-span box culverts with joint fillers, and automatic calculation of concrete volume and formwork surface area.
+- **Infrastructure & Site Safety**: Multi-layer road modeling (asphalt, upper/lower base, center lines) with longitudinal slopes, wave-dissipating blocks (Tetrapods), and traffic cones/bars with automatic alignment along curves and closed boundaries.
+- **Terrain & Earthwork Volume**: 3D TIN surface mesh generation from Excel/CSV XYZ coordinates, solid boolean cut/fill volume calculation, and high-speed DEM earthwork calculation with boundary clipping, inpainting, and 7-color LOD heatmaps.
+- **BIM/CIM & Construction 3D Printing**: Standard IFC4 export, LandXML v1.2 / J-LandXML (Plane Rectangular CS Zones 1-19) surface export, and continuous spiral G-code slicing for construction 3D printers.
 
 ---
 
-## ? Highlights
-- **Multi-language Support**: Full support for English and Japanese.
-- **Robust UI & Error Handling**: Automatic progress bar and error recovery preventing freeze/crashing during heavy loft and boolean operations.
-- **Interactive Launcher**: Built-in launcher to select and execute tools with visual descriptions.
+## Highlights
+- **Bilingual UI (Japanese & English)**: Automatically adapts to FreeCAD's language preference.
+- **One-Click Dependency Installer**: Automatically prompts and installs optional Python libraries (`opencv-python-headless`, `scipy`, `numpy`) into FreeCAD when needed.
+- **Stable Execution**: Built-in progress bar management and transaction error recovery prevent UI freezes during heavy loft and boolean operations.
 
 ---
 
-## ?? Installation
+## Installation
+
+### Windows (easy install)
+
+1. Click the `Code` button -> `Download ZIP`, then extract the whole ZIP file.
+2. Close FreeCAD and double-click `install.bat` in the extracted folder. It copies the workbench to the FreeCAD 1.1 `Mod` folder (start FreeCAD 1.1 once beforehand if you have never used it). If a version is already installed there, it is kept as a backup (`%APPDATA%\FreeCAD\v1-1\Ring_backup_1`, and so on).
+3. Start FreeCAD. **"Click Factory"** and **"Construction"** will appear in the workbench selector dropdown menu.
+
+### Manual install (Windows, macOS, Linux)
 
 1. Download this repository as a ZIP file (click the `Code` button -> `Download ZIP`) or clone it via `git clone`.
-2. Extract the file and place the folder (named `ClickFactory` or `Ring`) into your FreeCAD `Mod` directory:
-   - **Windows**: `%APPDATA%\FreeCAD\Mod\` (or `C:\Users\<Username>\AppData\Roaming\FreeCAD\Mod\`)
-   - **macOS**: `~/Library/Application Support/FreeCAD/Mod/`
-   - **Linux**: `~/.local/share/FreeCAD/Mod/` or `~/.FreeCAD/Mod/`
+2. Extract the archive, rename the folder that contains `InitGui.py` to `Ring`, and place it into your FreeCAD `Mod` directory:
+   - **Windows**: `%APPDATA%\FreeCAD\v1-1\Mod\` (or `C:\Users\<Username>\AppData\Roaming\FreeCAD\v1-1\Mod\`)
+   - **macOS**: `~/Library/Application Support/FreeCAD/v1-1/Mod/`
+   - **Linux**: `~/.local/share/FreeCAD/v1-1/Mod/`
+   - Create the `Mod` folder if it does not exist. These paths are for FreeCAD 1.1 (1.1.1 or later is required).
+   - If the workbenches do not appear, enter `FreeCAD.getUserAppDataDir()` in FreeCAD's Python console (*View* -> *Panels* -> *Python console*) and use the `Mod` folder inside the folder it shows.
 3. Restart FreeCAD. **"Click Factory"** and **"Construction"** will appear in the workbench selector dropdown menu.
 
 ---
 
-## ???? 日本語説明
+## 日本語説明
 
-FreeCAD向けの多機能3Dモデリング拡張ワークベンチです。アクセサリーや生活雑貨を作成する **「Click Factory」** と、土木構造物や地形解析を行う **「Construction」** の2つのワークベンチが含まれています。
+FreeCAD向けの多機能3Dモデリング拡張パッケージです。ジュエリー・食器・生活雑貨を作成する **「Click Factory」** と、土木構造物・地形土量解析・BIM/CIM出力を行う **「Construction」** の2つのワークベンチが含まれています。
 
-初心者から実務者まで、ダイアログからのパラメータ入力だけで高度な3Dモデルを短時間で正確に生成できます。
+初心者から実務者まで、ダイアログからのパラメータ入力だけで実用的な3Dモデルを短時間で正確に生成できます。
 
 ### 主な機能
 
-#### ?? 1. Click Factory (ジュエリー・生活雑貨)
-- **指輪・ジュエリー設計**: JIS規格(号数)・断面指定のリング生成、ダイヤモンド作成、リング側面への自動フィット・減算結合
-- **文字刻印・3Dテキスト**: フォント指定可能なネームプレート作成、リング内面への可変ピッチ文字刻印（日本語・英数字）
-- **生活雑貨・機構パーツ**: マグカップ、花瓶、スプーン、S字フック、服飾ボタン、隙間収納ケース、電池ホルダー
-- **アクセサリーチャーム**: 勾玉、水滴、三日月、立体ハート、星パーツ
-- **画像・アニメーション**: 画像からのクッキー型枠自動トレース、遊星ギアの生成と動的アニメーション制御
-- **その他便利機能**: AIモデリング（ローカルLLM連携）、ターンテーブル回転演出＆自動着色、モデル重量計算（貴金属・3Dプリント樹脂対応）
+#### 1. Click Factory (ジュエリー・食器・生活雑貨)
+- **指輪・ジュエリー設計**: JIS規格（号数）・断面指定のリング生成、多角形ダイヤモンド作成、リング側面への自動フィット減算結合、リング内壁への可変ピッチ文字刻印（日本語・英数字）
+- **3Dテキスト・印鑑・画像造形**: フォントプレビュー＆ダイカット台座対応の3D文字・銘板作成、文字/画像からの印鑑・持ち手付きスタンプ作成、カラー画像の色別3Dセグメント成形、画像からのクッキー型枠自動トレース
+- **食器・キッチン用品**: マグカップ・湯呑み・おちょこ・ワイングラス、茶碗・お皿、スプーン、フォーク、お箸、箸置き、模様入りコースター、3Dプリント組立対応ピザカッター
+- **生活雑貨・デスク・機構パーツ**: 落ちないふた付き隙間収納ケース、電池ボックス（単1/単3/単4）、S字フック、服飾ボタン、カードスタンド、レシート刺し、スパイラル壺、梱包外包体積計算、アニメーション制御付き遊星ギア
+- **チャーム・自然・釣具モデル**: 勾玉、水滴、三日月、立体ハート、立体星、どんぐり、花びら・花、ダンゴムシ、スライム、背骨ラインからの魚類3D生成、トラウト用スプーンルアー、水密中空ウキ（浮き）
+- **演出・重量試算**: 光源調整・カラーパレット着色・カメラ旋回演出プレゼンター、貴金属および3Dプリント樹脂の重量計算
 
-#### ??? 2. Construction (土木構造物・地形解析)
-- **擁壁設計・数量計算**: 重力式擁壁・ねじれ変断面擁壁の連続生成、コンクリート体積および部位別表面積（型枠面積）の自動算出
-- **インフラ構造**: 多層構造（アスファルト・路盤・白線）および縦断勾配対応の連続道路生成、消波ブロック（テトラポッド）生成
-- **地形・土量計算**: Excel/CSVのXYZ座標からの3D地形（メッシュ）構築、基準GL底面ソリッド化とブーリアン演算による正確な切盛土量算出
+#### 2. Construction (土木構造物・地形解析・BIM/CIM)
+- **擁壁・ボックスカルバート・数量計算**: 勾配統一/ねじれ変断面の重力式擁壁連続生成、目地材付きボックスカルバート自動割付け、コンクリート体積・型枠面積の自動算出
+- **インフラ・保安施設**: 多層構造（舗装・上層/下層路盤・白線）および縦断勾配対応の連続道路生成、消波ブロック（テトラポッド）生成、カラーコーン＆バー作成および線分・閉曲線への自動整列配置
+- **地形・切盛土量計算**: Excel/CSVのXYZ座標からの3D地形（TINメッシュ）構築、基準GLソリッド化ブーリアン土量計算、境界クリッピング・欠損補間・7色LODヒートマップ対応の高速DEM土量計算
+- **BIM/CIM出力・建設3Dプリント**: IFC4エクスポート、LandXML v1.2 / J-LandXML（平面直角座標系 第1系～第19系対応）エクスポート、建設3Dプリンター向け完全一筆書きスパイラルGコードスライサー
 
 ### 特徴
-- **完全多言語対応**: 日本語と英語に完全対応（設定から切り替え可能）。
-- **高耐久な処理**: 重いブーリアン演算やロフト処理中も画面フリーズや強制終了を防ぐ自動プログレスバー管理。
-- **ガイド機能**: 各ツールの機能や使い方を説明文を見ながら選んで起動できるランチャーを搭載。
+- **日英バイリンガル対応**: FreeCAD本体の言語設定に合わせて日本語・英語表示を自動適用します。
+- **不足ライブラリのワンクリック導入**: 画像処理（OpenCV）や地形補間（SciPy）が必要なツールでは、未導入時にダイアログから自動インストールが可能です。
+- **高耐久な処理と保護機構**: 重いブーリアン演算やロフト処理中も画面フリーズを防ぎ、エラー時のトランザクション復旧を自動で行います。
 
 ### インストール方法
-1. 本リポジトリの `Code` ボタンから **Download ZIP** を選択するか、`git clone` でダウンロードします。
-2. 解凍したフォルダ（フォルダ名: `ClickFactory` または `Ring`）を FreeCAD の `Mod` ディレクトリへ配置します。
-   - **Windows**: `%APPDATA%\FreeCAD\Mod\`
-   - **macOS**: `~/Library/Application Support/FreeCAD/Mod/`
-   - **Linux**: `~/.local/share/FreeCAD/Mod/` または `~/.FreeCAD/Mod/`
+
+#### Windows（かんたんインストール）
+1. `Code` ボタンから **Download ZIP** を選び、ZIPファイルをすべて展開します。
+2. FreeCADを閉じて、展開したフォルダの中の `install.bat` をダブルクリックします。FreeCAD 1.1 の `Mod` フォルダへコピーされます（FreeCAD 1.1 を一度も起動していない場合は、先に一度起動して閉じてください）。すでに入っている場合、前の版は `%APPDATA%\FreeCAD\v1-1\Ring_backup_1` などに保存されます。
 3. FreeCADを起動すると、ワークベンチ選択メニューに **「Click Factory」** と **「Construction」** が追加されます。
+
+#### 手動インストール（Windows・macOS・Linux）
+1. 本リポジトリの `Code` ボタンから **Download ZIP** を選択するか、`git clone` でダウンロードします。
+2. 解凍し、`InitGui.py` が入っているフォルダの名前を `Ring` に変えて、FreeCAD の `Mod` ディレクトリへ配置します。
+   - **Windows**: `%APPDATA%\FreeCAD\v1-1\Mod\`（`C:\Users\<ユーザー名>\AppData\Roaming\FreeCAD\v1-1\Mod\`）
+   - **macOS**: `~/Library/Application Support/FreeCAD/v1-1/Mod/`
+   - **Linux**: `~/.local/share/FreeCAD/v1-1/Mod/`
+   - `Mod` フォルダがない場合は作成してください。上記は FreeCAD 1.1 の場所です（1.1.1 以上が必要です）。
+   - ワークベンチが表示されない場合は、FreeCADのPythonコンソール（「表示」→「パネル」→「Pythonコンソール」）に `FreeCAD.getUserAppDataDir()` と入力し、表示されたフォルダの中の `Mod` に配置してください。
+3. FreeCADを再起動すると、ワークベンチ選択メニューに **「Click Factory」** と **「Construction」** が追加されます。
 
 ---
 
-## ?? License
-LGPL-2.1-or-later
+## License
+
+Copyright (C) 2026 Hori Lab (Representative: Kenji Horishima)
+
+著作権者: Hori Lab（代表 堀島健司）
+
+This program is free software, licensed under the GNU General Public License version 3 or later (GPL-3.0-or-later), with additional terms under section 7 of that license. It comes with ABSOLUTELY NO WARRANTY.
+
+- Full license text: [LICENSE](LICENSE)
+- Additional terms (author attribution, origin, names and trademarks): [ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md)
+- 3D models that you create with this workbench are yours. You may use and sell them freely.
+
+本プログラムは GPL-3.0-or-later で提供します。第7条に基づく追加条件（作者名の表示、出どころ、名前と商標の扱い）は [ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md) をご覧ください。このワークベンチで作成した3Dモデルは、作成した方が自由に利用・販売できます。
+
+Version 1.1.3 and earlier were released under LGPL-2.1-or-later.
+
+Bundled fonts (M PLUS 1p, Noto Sans JP, Noto Serif JP, Roboto) are licensed under the SIL Open Font License 1.1. See `OFL.txt` in each font folder.

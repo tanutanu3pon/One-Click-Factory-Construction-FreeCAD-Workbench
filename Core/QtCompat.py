@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Hori Lab (Representative: Kenji Horishima)
+# Additional terms under GPLv3 section 7 apply. See ADDITIONAL_TERMS.md.
 # Core/QtCompat.py
 
-# PySide2 ‚Æ PySide6 ‚Ìƒˆ‚ÈŒİŠ·ƒCƒ“ƒ|[ƒg‚Ì‚İ‚Éi‚èA
-# ƒtƒŠ[ƒY‚âŒ^”»’èƒGƒ‰[‚ÌŒ´ˆö‚Æ‚È‚Á‚Ä‚¢‚½ƒNƒ‰ƒX‚ÌÄ’è‹`Eƒ‰ƒbƒv‚ğ”p~‚µ‚Ü‚µ‚½B
+# PySide2 ã¨ PySide6 ã®ç´”ç²‹ãªäº’æ›ã‚¤ãƒ³ãƒãƒ¼ãƒˆã®ã¿ã«çµã‚Šã€
+# ãƒ•ãƒªãƒ¼ã‚ºã‚„å‹åˆ¤å®šã‚¨ãƒ©ãƒ¼ã®åŸå› ã¨ãªã£ã¦ã„ãŸã‚¯ãƒ©ã‚¹ã®å†å®šç¾©ãƒ»ãƒ©ãƒƒãƒ—ã‚’å»ƒæ­¢ã—ã¾ã—ãŸã€‚
 try:
     from PySide2 import QtWidgets, QtGui, QtCore
 except ImportError:

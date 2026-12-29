@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Hori Lab (Representative: Kenji Horishima)
+# Additional terms under GPLv3 section 7 apply. See ADDITIONAL_TERMS.md.
 # Core/Controller.py
 import os
 import re
@@ -6,81 +9,543 @@ import importlib
 import FreeCAD
 import FreeCADGui
 
-# 【修正】絶対インポートに統一
-from Core.QtCompat import QtWidgets
+from Core.QtCompat import QtWidgets, QtCore, QtGui
+
+_QAction = getattr(QtGui, "QAction", None) or getattr(QtWidgets, "QAction", None)
+
+RING_CATEGORIES = [
+    {
+        "folder": "Jewelry",
+        "id": "Ring_Cat_Jewelry",
+        "label_ja": "装飾・ジュエリー",
+        "label_en": "Jewelry",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_MakeRing",
+        "tools": [
+            {"module": "MakeRing", "id": "Ring_MakeRing"},
+            {"module": "Tyoukoku", "id": "Ring_Tyoukoku"},
+            {"module": "Daiya", "id": "Ring_Daiya"},
+            {"module": "Connect", "id": "Ring_Connect"},
+            {"module": "Magatama", "id": "Ring_Magatama"},
+            {"module": "Suiteki", "id": "Ring_Suiteki"},
+            {"module": "Mikazuki", "id": "Ring_Mikazuki"},
+            {"module": "Heart", "id": "Ring_Heart"},
+            {"module": "Hoshi", "id": "Ring_Hoshi"},
+            {"module": "MakeBangle", "id": "Ring_MakeBangle"},
+            {"module": "MakeBezel", "id": "Ring_MakeBezel"},
+            {"module": "MakeChain", "id": "Ring_MakeChain"},
+            {"module": "MakeBail", "id": "Ring_MakeBail"},
+            {"module": "MakeCross", "id": "Ring_MakeCross"},
+            {"module": "MakeCrown", "id": "Ring_MakeCrown"},
+        ],
+    },
+    {
+        "folder": "Tableware",
+        "id": "Ring_Cat_Tableware",
+        "label_ja": "食器・キッチン",
+        "label_en": "Tableware",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_Mug",
+        "tools": [
+            {"module": "MakeMug", "id": "Ring_Mug"},
+            {"module": "MakeSara", "id": "Ring_MakeSara"},
+            {"module": "MakeSpoon", "id": "Ring_MakeSpoon"},
+            {"module": "MakeFork", "id": "Ring_MakeFork"},
+            {"module": "MakeHashi", "id": "Ring_MakeHashi"},
+            {"module": "MakeHashioki", "id": "Ring_MakeHashioki"},
+            {"module": "MakeCoaster", "id": "Ring_MakeCoaster"},
+            {"module": "MakePizzaCutter", "id": "Ring_MakePizzaCutter"},
+            {"module": "MakeCookie", "id": "Ring_MakeCookie"},
+            {"module": "MakeTeapot", "id": "Ring_MakeTeapot"},
+            {"module": "MakeJuicer", "id": "Ring_MakeJuicer"},
+            {"module": "MakeTray", "id": "Ring_MakeTray"},
+            {"module": "MakeDripper", "id": "Ring_MakeDripper"},
+            {"module": "MakeMeasureSpoon", "id": "Ring_MakeMeasureSpoon"},
+            {"module": "MakeFunnel", "id": "Ring_MakeFunnel"},
+        ],
+    },
+    {
+        "folder": "Goods",
+        "id": "Ring_Cat_Goods",
+        "label_ja": "服飾・雑貨",
+        "label_en": "Fashion & Goods",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_Button",
+        "tools": [
+            {"module": "Button", "id": "Ring_Button"},
+            {"module": "Box", "id": "Ring_Box"},
+            {"module": "MakeSHook", "id": "Ring_MakeSHook"},
+            {"module": "MakeCardHolder", "id": "Ring_MakeCardHolder"},
+            {"module": "MakeReceiptSpike", "id": "Ring_MakeReceiptSpike"},
+            {"module": "MakeVase", "id": "Ring_Vase"},
+            {"module": "MakeBuckle", "id": "Ring_MakeBuckle"},
+            {"module": "MakeHairComb", "id": "Ring_MakeHairComb"},
+            {"module": "MakeShoeHorn", "id": "Ring_MakeShoeHorn"},
+            {"module": "MakeScarfHanger", "id": "Ring_MakeScarfHanger"},
+            {"module": "MakePhoneStand", "id": "Ring_MakePhoneStand"},
+            {"module": "MakePenStand", "id": "Ring_MakePenStand"},
+            {"module": "MakeDeskHook", "id": "Ring_MakeDeskHook"},
+            {"module": "MakePlanter", "id": "Ring_MakePlanter"},
+            {"module": "MakeScrewCase", "id": "Ring_MakeScrewCase"},
+        ],
+    },
+    {
+        "folder": "MechElec",
+        "id": "Ring_Cat_MechElec",
+        "label_ja": "機械・電子",
+        "label_en": "Mech & Elec",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_MakePlanetaryGear",
+        "tools": [
+            {"module": "BatteryBox", "id": "Ring_BatteryBox"},
+            {"module": "MakePlanetaryGear", "id": "Ring_MakePlanetaryGear"},
+            {"module": "MakeJig", "id": "Ring_MakeJig"},
+            {"module": "MakeBallBearing", "id": "Ring_MakeBallBearing"},
+            {"module": "MakeRackPinion", "id": "Ring_MakeRackPinion"},
+            {"module": "MakeImpeller", "id": "Ring_MakeImpeller"},
+            {"module": "MakeMotorMount", "id": "Ring_MakeMotorMount"},
+        ],
+    },
+    {
+        "folder": "TextStamp",
+        "id": "Ring_Cat_TextStamp",
+        "label_ja": "文字・印鑑",
+        "label_en": "Text & Stamps",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_Make3DText",
+        "tools": [
+            {"module": "Make3DText", "id": "Ring_Make3DText"},
+            {"module": "Inkan", "id": "Ring_Inkan"},
+            {"module": "MakeImage3D", "id": "Ring_MakeImage3D"},
+        ],
+    },
+    {
+        "folder": "Nature",
+        "id": "Ring_Cat_Nature",
+        "label_ja": "自然・生き物",
+        "label_en": "Nature",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_MakeFlower",
+        "tools": [
+            {"module": "MakeFlower", "id": "Ring_MakeFlower"},
+            {"module": "MakeDonguri", "id": "Ring_MakeDonguri"},
+            {"module": "Dangomushi", "id": "Ring_Dangomushi"},
+            {"module": "MakeSlime", "id": "Ring_MakeSlime"},
+            {"module": "MakeSnail", "id": "Ring_MakeSnail"},
+            {"module": "MakeStarfish", "id": "Ring_MakeStarfish"},
+            {"module": "MakePinecone", "id": "Ring_MakePinecone"},
+            {"module": "MakeMushroom", "id": "Ring_MakeMushroom"},
+            {"module": "MakeScallop", "id": "Ring_MakeScallop"},
+            {"module": "MakeCactus", "id": "Ring_MakeCactus"},
+            {"module": "MakeSnowflake", "id": "Ring_MakeSnowflake"},
+            {"module": "MakeLeafTray", "id": "Ring_MakeLeafTray"},
+            {"module": "MakeBamboo", "id": "Ring_MakeBamboo"},
+            {"module": "MakeButterfly", "id": "Ring_MakeButterfly"},
+            {"module": "MakeDolphin", "id": "Ring_MakeDolphin"},
+        ],
+    },
+    {
+        "folder": "Fishing",
+        "id": "Ring_Cat_Fishing",
+        "label_ja": "釣り",
+        "label_en": "Fishing",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_MakeFish",
+        "tools": [
+            {"module": "MakeFish", "id": "Ring_MakeFish"},
+            {"module": "MakeLureSpoon", "id": "Ring_MakeLureSpoon"},
+            {"module": "MakeUki", "id": "Ring_MakeUki"},
+            {"module": "MakeMinnow", "id": "Ring_MakeMinnow"},
+            {"module": "MakeJointLure", "id": "Ring_MakeJointLure"},
+            {"module": "MakeEgi", "id": "Ring_MakeEgi"},
+            {"module": "MakeWormMold", "id": "Ring_MakeWormMold"},
+            {"module": "MakeBaitCage", "id": "Ring_MakeBaitCage"},
+            {"module": "MakeSinker", "id": "Ring_MakeSinker"},
+            {"module": "MakeHookRemover", "id": "Ring_MakeHookRemover"},
+            {"module": "MakeFishGrip", "id": "Ring_MakeFishGrip"},
+            {"module": "MakeRodStand", "id": "Ring_MakeRodStand"},
+            {"module": "MakeLineSpool", "id": "Ring_MakeLineSpool"},
+            {"module": "MakeLureCase", "id": "Ring_MakeLureCase"},
+            {"module": "MakeFishMeasure", "id": "Ring_MakeFishMeasure"},
+        ],
+    },
+    {
+        "folder": "Utility",
+        "id": "Ring_Cat_Utility",
+        "label_ja": "計測・演出",
+        "label_en": "Utilities",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_Weight",
+        "tools": [
+            {"module": "Weight", "id": "Ring_Weight"},
+            {"module": "ModelPresenter", "id": "Ring_ModelPresenter"},
+            {"module": "ImportScanSolid", "id": "Ring_ImportScanSolid"},
+        ],
+    },
+    {
+        "folder": "HandTools",
+        "id": "Ring_Cat_HandTools",
+        "label_ja": "工具",
+        "label_en": "Hand Tools",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_MakeSpanner",
+        "tools": [
+            {"module": "MakeSpanner", "id": "Ring_MakeSpanner"},
+            {"module": "MakeBitDriver", "id": "Ring_MakeBitDriver"},
+            {"module": "MakeSocketWrench", "id": "Ring_MakeSocketWrench"},
+            {"module": "MakeKnobBolt", "id": "Ring_MakeKnobBolt"},
+            {"module": "MakeCapOpener", "id": "Ring_MakeCapOpener"},
+            {"module": "MakeCClamp", "id": "Ring_MakeCClamp"},
+            {"module": "MakeMiniVise", "id": "Ring_MakeMiniVise"},
+            {"module": "MakeCornerClamp", "id": "Ring_MakeCornerClamp"},
+            {"module": "MakeSpringClamp", "id": "Ring_MakeSpringClamp"},
+            {"module": "MakeVBlock", "id": "Ring_MakeVBlock"},
+            {"module": "MakeDrillGuide", "id": "Ring_MakeDrillGuide"},
+            {"module": "MakeMiterBox", "id": "Ring_MakeMiterBox"},
+            {"module": "MakeScraper", "id": "Ring_MakeScraper"},
+            {"module": "MakeSandingBlock", "id": "Ring_MakeSandingBlock"},
+            {"module": "MakeToolHolder", "id": "Ring_MakeToolHolder"},
+        ],
+    },
+    {
+        "folder": "Printer3D",
+        "id": "Ring_Cat_Printer3D",
+        "label_ja": "3Dプリンタ",
+        "label_en": "3D Printing",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_MakeSpoolHolder",
+        "tools": [
+            {"module": "MakeSpoolHolder", "id": "Ring_MakeSpoolHolder"},
+            {"module": "MakeFilamentGuide", "id": "Ring_MakeFilamentGuide"},
+            {"module": "MakeDesiccantBox", "id": "Ring_MakeDesiccantBox"},
+            {"module": "MakeFilamentSplice", "id": "Ring_MakeFilamentSplice"},
+            {"module": "MakeBedAligner", "id": "Ring_MakeBedAligner"},
+            {"module": "MakeNozzleJig", "id": "Ring_MakeNozzleJig"},
+            {"module": "MakeFanDuct", "id": "Ring_MakeFanDuct"},
+            {"module": "MakeCableChain", "id": "Ring_MakeCableChain"},
+            {"module": "MakeAntiVibFoot", "id": "Ring_MakeAntiVibFoot"},
+            {"module": "MakeLevelingPad", "id": "Ring_MakeLevelingPad"},
+            {"module": "MakeCamLightMount", "id": "Ring_MakeCamLightMount"},
+            {"module": "MakePurgeBin", "id": "Ring_MakePurgeBin"},
+            {"module": "MakeDeburrTool", "id": "Ring_MakeDeburrTool"},
+            {"module": "MakeSpoolTag", "id": "Ring_MakeSpoolTag"},
+            {"module": "MakeCalibBlock", "id": "Ring_MakeCalibBlock"},
+        ],
+    },
+    {
+        "folder": "HomeDIY",
+        "id": "Ring_Cat_HomeDIY",
+        "label_ja": "住まい補修",
+        "label_en": "Home Repair",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_MakeLBracket",
+        "tools": [
+            {"module": "MakeLBracket", "id": "Ring_MakeLBracket"},
+            {"module": "MakeShelfPin", "id": "Ring_MakeShelfPin"},
+            {"module": "MakeDoorStopper", "id": "Ring_MakeDoorStopper"},
+            {"module": "MakeCabinetHandle", "id": "Ring_MakeCabinetHandle"},
+            {"module": "MakeLegCap", "id": "Ring_MakeLegCap"},
+            {"module": "MakeCornerGuard", "id": "Ring_MakeCornerGuard"},
+            {"module": "MakeDrainStrainer", "id": "Ring_MakeDrainStrainer"},
+            {"module": "MakeCurtainRunner", "id": "Ring_MakeCurtainRunner"},
+            {"module": "MakePipeSaddle", "id": "Ring_MakePipeSaddle"},
+            {"module": "MakeGapCover", "id": "Ring_MakeGapCover"},
+            {"module": "MakeHingeRepair", "id": "Ring_MakeHingeRepair"},
+            {"module": "MakeTileSpacer", "id": "Ring_MakeTileSpacer"},
+            {"module": "MakeWallAnchor", "id": "Ring_MakeWallAnchor"},
+            {"module": "MakeSlideLatch", "id": "Ring_MakeSlideLatch"},
+            {"module": "MakeHoseAdapter", "id": "Ring_MakeHoseAdapter"},
+        ],
+    },
+    {
+        "folder": "Gadgets",
+        "id": "Ring_Cat_Gadgets",
+        "label_ja": "PCガジェット",
+        "label_en": "PC & Gadgets",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_MakeCableComb",
+        "tools": [
+            {"module": "MakeCableComb", "id": "Ring_MakeCableComb"},
+            {"module": "MakeMediaCase", "id": "Ring_MakeMediaCase"},
+            {"module": "MakeHeadphoneHanger", "id": "Ring_MakeHeadphoneHanger"},
+            {"module": "MakeLaptopRiser", "id": "Ring_MakeLaptopRiser"},
+            {"module": "MakeVesaPlate", "id": "Ring_MakeVesaPlate"},
+            {"module": "MakeControllerStand", "id": "Ring_MakeControllerStand"},
+            {"module": "MakeKeycap", "id": "Ring_MakeKeycap"},
+            {"module": "MakeWristRest", "id": "Ring_MakeWristRest"},
+            {"module": "MakeWebcamCover", "id": "Ring_MakeWebcamCover"},
+            {"module": "MakeTabletMount", "id": "Ring_MakeTabletMount"},
+            {"module": "MakeCableReel", "id": "Ring_MakeCableReel"},
+            {"module": "MakePowerStripMount", "id": "Ring_MakePowerStripMount"},
+            {"module": "MakeGpuBracket", "id": "Ring_MakeGpuBracket"},
+            {"module": "MakeFanGrill", "id": "Ring_MakeFanGrill"},
+            {"module": "MakeUnderDeskDrawer", "id": "Ring_MakeUnderDeskDrawer"},
+        ],
+    },
+    {
+        "folder": "Outdoor",
+        "id": "Ring_Cat_Outdoor",
+        "label_ja": "アウトドア",
+        "label_en": "Outdoor",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_MakeGuylineTensioner",
+        "tools": [
+            {"module": "MakeGuylineTensioner", "id": "Ring_MakeGuylineTensioner"},
+            {"module": "MakeWhistle", "id": "Ring_MakeWhistle"},
+            {"module": "MakeCarabiner", "id": "Ring_MakeCarabiner"},
+            {"module": "MakeLanternHook", "id": "Ring_MakeLanternHook"},
+            {"module": "MakePoleEndCap", "id": "Ring_MakePoleEndCap"},
+            {"module": "MakeTentStake", "id": "Ring_MakeTentStake"},
+            {"module": "MakeHeadrestHook", "id": "Ring_MakeHeadrestHook"},
+            {"module": "MakeCupAdapter", "id": "Ring_MakeCupAdapter"},
+            {"module": "MakeBikeMount", "id": "Ring_MakeBikeMount"},
+            {"module": "MakeMolleClip", "id": "Ring_MakeMolleClip"},
+            {"module": "MakeBottleClip", "id": "Ring_MakeBottleClip"},
+            {"module": "MakeSpicePod", "id": "Ring_MakeSpicePod"},
+            {"module": "MakeRopeWindBoard", "id": "Ring_MakeRopeWindBoard"},
+            {"module": "MakeCordLock", "id": "Ring_MakeCordLock"},
+            {"module": "MakeBungeeHook", "id": "Ring_MakeBungeeHook"},
+        ],
+    },
+]
+
+CONSTRUCTION_CATEGORIES = [
+    {
+        "folder": "Construction",
+        "id": "Const_Cat_Structure",
+        "label_ja": "構造物・計算",
+        "label_en": "Structures",
+        "icon_file": "",
+        "icon_from_cmd": "Construction_MakeWall",
+        "tools": [
+            {"module": "MakeWall", "id": "Construction_MakeWall"},
+            {"module": "CalcWall", "id": "Construction_CalcWall"},
+            {"module": "MakeBoxCulvert", "id": "Construction_MakeBoxCulvert"},
+            {"module": "MakeTetrapod", "id": "Construction_MakeTetrapod"},
+        ],
+    },
+    {
+        "folder": "Construction",
+        "id": "Const_Cat_RoadSafety",
+        "label_ja": "道路・保安",
+        "label_en": "Roads & Safety",
+        "icon_file": "",
+        "icon_from_cmd": "Construction_MakeRoad",
+        "tools": [
+            {"module": "MakeRoad", "id": "Construction_MakeRoad"},
+            {"module": "MakeColorCone", "id": "Construction_MakeColorCone"},
+            {"module": "AlignColorCone", "id": "Construction_AlignColorCone"},
+        ],
+    },
+    {
+        "folder": "Construction",
+        "id": "Const_Cat_Terrain",
+        "label_ja": "地形・土量",
+        "label_en": "Terrain",
+        "icon_file": "",
+        "icon_from_cmd": "Construction_MakeExcelSurface",
+        "tools": [
+            {"module": "MakeExcelSurface", "id": "Construction_MakeExcelSurface"},
+            {"module": "CalcEarthworkSolid", "id": "Construction_CalcEarthworkSolid"},
+            {"module": "CalcEarthworkParallelLOD", "id": "Construction_CalcEarthworkParallelLOD"},
+        ],
+    },
+    {
+        "folder": "Construction",
+        "id": "Const_Cat_Export",
+        "label_ja": "BIM/CIM・3D印刷",
+        "label_en": "BIM & 3D Print",
+        "icon_file": "",
+        "icon_from_cmd": "Construction_ExportLandXML",
+        "tools": [
+            {"module": "ExportLandXML", "id": "Construction_ExportLandXML"},
+            {"module": "ExportIFC", "id": "Construction_ExportIFC"},
+            {
+                "module": "MakeSliceGCode",
+                "id": "Construction_MakeSliceGCode",
+                "legacy_id": "Ring_MakeSliceGCode",
+            },
+        ],
+    },
+]
+
+_REGISTERED_COMMANDS = {}
+_ICONS_DIR_CACHE = ""
+
+_CATEGORY_BTN_STYLE = """
+QToolButton {
+    padding: 4px 20px 4px 8px;
+    margin: 1px 2px;
+    min-height: 28px;
+    font-weight: bold;
+}
+QToolButton::menu-indicator {
+    subcontrol-origin: padding;
+    subcontrol-position: right center;
+    right: 6px;
+}
+"""
+
+
+def _get_text_beside_icon_style():
+    if hasattr(QtCore.Qt, "ToolButtonStyle"):
+        return QtCore.Qt.ToolButtonStyle.ToolButtonTextBesideIcon
+    return QtCore.Qt.ToolButtonTextBesideIcon
+
+
+def _get_instant_popup_mode():
+    if hasattr(QtWidgets.QToolButton, "ToolButtonPopupMode"):
+        return QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup
+    return QtWidgets.QToolButton.InstantPopup
+
+
+def find_workbench_root(caller_file=None):
+    """サブフォルダ階層に依存せずワークベンチのルートディレクトリを特定する"""
+    seeds = []
+    if caller_file:
+        seeds.append(os.path.abspath(caller_file))
+    seeds.append(os.path.abspath(__file__))
+
+    for seed in seeds:
+        cur = os.path.dirname(seed) if os.path.isfile(seed) else seed
+        for _ in range(6):
+            if os.path.isdir(os.path.join(cur, "Core")) and os.path.isdir(os.path.join(cur, "icons")):
+                return cur
+            parent = os.path.dirname(cur)
+            if parent == cur:
+                break
+            cur = parent
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def resolve_icon_path(caller_file, *filenames, fallback=None):
+    """サブフォルダ移動後も icons/ 配下のアイコンパスを確実に解決する"""
+    root = find_workbench_root(caller_file)
+    icons_dir = os.path.join(root, "icons")
+    for name in filenames:
+        if not name:
+            continue
+        cand = os.path.join(icons_dir, name)
+        if os.path.isfile(cand):
+            return cand.replace("\\", "/")
+    if fallback:
+        fb = os.path.join(icons_dir, fallback)
+        if os.path.isfile(fb):
+            return fb.replace("\\", "/")
+    return ""
+
+
+def _repair_pixmap_path(pix, icons_dir):
+    """サブフォルダ移動で古くなったアイコンパスを icons/ 基準へ自動補正する"""
+    if pix and os.path.isfile(pix):
+        return pix.replace("\\", "/")
+    if pix and icons_dir:
+        base_name = os.path.basename(pix)
+        cand = os.path.join(icons_dir, base_name)
+        if os.path.isfile(cand):
+            return cand.replace("\\", "/")
+    return pix or ""
+
 
 def translate_text(text, lang):
     import Core.Dictionary as Dictionary
     if not text:
         return text
-    
+
     trans_dict = Dictionary.TRANSLATION_DICT
     rev_dict = Dictionary.REVERSE_DICT
     clean_dict = Dictionary.CLEAN_TRANSLATION_DICT
 
-    # 【英語モード】日本語 -> 英語
     if lang == "English":
-        if text in trans_dict:
+        if text in trans_dict and trans_dict[text] and trans_dict[text] != text:
             return trans_dict[text]
 
-        clean_text = re.sub(r'(の作成|の生成|の計算|を作成します|を生成します|を作成|を生成|作成|生成)$', '', text).strip()
-        if clean_text in clean_dict:
+        clean_text = re.sub(
+            r'(の作成|の生成|の計算|を作成します|を生成します|を作成|を生成|作成|生成)$', '', text
+        ).strip()
+        if clean_text in clean_dict and clean_dict[clean_text] != clean_text:
             return clean_dict[clean_text]
 
-        match = re.match(r"^(<[^>]+>)*(.*?)(</[^>]+>|[:：\s])*$", text)
+        match = re.match(r"^((?:<[^>]+>)*)(.*?)((?:</[^>]+>|[:：\s])*)$", text)
         if match:
-            prefix, core_text, suffix = match.group(1) or "", match.group(2) or "", match.group(3) or ""
-            if core_text in trans_dict:
+            prefix = match.group(1) or ""
+            core_text = match.group(2) or ""
+            suffix = match.group(3) or ""
+            if core_text in trans_dict and trans_dict[core_text] and trans_dict[core_text] != core_text:
                 return prefix + trans_dict[core_text] + suffix
 
-    # 【日本語モード】英語 -> 日本語（逆引き）
+        if text in trans_dict and trans_dict[text]:
+            return trans_dict[text]
+
     elif lang == "日本語":
         if text in rev_dict:
             return rev_dict[text]
-            
-        match = re.match(r"^(<[^>]+>)*(.*?)(</[^>]+>|[:：\s])*$", text)
+
+        match = re.match(r"^((?:<[^>]+>)*)(.*?)((?:</[^>]+>|[:：\s])*)$", text)
         if match:
-            prefix, core_text, suffix = match.group(1) or "", match.group(2) or "", match.group(3) or ""
+            prefix = match.group(1) or ""
+            core_text = match.group(2) or ""
+            suffix = match.group(3) or ""
             if core_text in rev_dict:
                 return prefix + rev_dict[core_text] + suffix
 
     return text
 
+
 def auto_translate_widget(widget, lang):
-    """ダイアログやウィンドウ内の全テキストを現在の言語へ変換"""
     if hasattr(widget, "windowTitle") and widget.windowTitle():
         widget.setWindowTitle(translate_text(widget.windowTitle(), lang))
+
+    label_role = (
+        QtWidgets.QFormLayout.ItemRole.LabelRole
+        if hasattr(QtWidgets.QFormLayout, "ItemRole")
+        else QtWidgets.QFormLayout.LabelRole
+    )
     for form in widget.findChildren(QtWidgets.QFormLayout):
         for row in range(form.rowCount()):
-            label_item = form.itemAt(row, QtWidgets.QFormLayout.LabelRole)
+            label_item = form.itemAt(row, label_role)
             if label_item and label_item.widget():
                 lbl = label_item.widget()
                 if hasattr(lbl, "text") and lbl.text():
                     lbl.setText(translate_text(lbl.text(), lang))
+
     for label in widget.findChildren(QtWidgets.QLabel):
         if label.text():
             label.setText(translate_text(label.text(), lang))
+
     for btn in widget.findChildren(QtWidgets.QAbstractButton):
         if btn.text():
             btn.setText(translate_text(btn.text(), lang))
+
     for group in widget.findChildren(QtWidgets.QGroupBox):
         if group.title():
             group.setTitle(translate_text(group.title(), lang))
+
     for combo in widget.findChildren(QtWidgets.QComboBox):
         for i in range(combo.count()):
             txt = combo.itemText(i)
             if txt:
                 combo.setItemText(i, translate_text(txt, lang))
 
+    for spin in widget.findChildren(QtWidgets.QAbstractSpinBox):
+        if hasattr(spin, "suffix") and spin.suffix():
+            raw_suf = spin.suffix()
+            lead_ws = raw_suf[:len(raw_suf) - len(raw_suf.lstrip())]
+            core_suf = raw_suf.strip()
+            if core_suf:
+                trans_suf = translate_text(core_suf, lang)
+                if trans_suf != core_suf:
+                    spin.setSuffix(lead_ws + trans_suf)
+
+
 def update_all_open_ui(lang):
-    """現在画面上に開いているすべてのウィンドウ・ダイアログの表記を即座に書き換える"""
     for widget in QtWidgets.QApplication.topLevelWidgets():
         try:
             auto_translate_widget(widget, lang)
         except Exception:
             pass
 
-# --- 1. QDialogのカスタムクラス ---
+
 class TranslatedDialog(QtWidgets.QDialog):
     def showEvent(self, event):
         import Core.Language as Language
@@ -88,11 +553,10 @@ class TranslatedDialog(QtWidgets.QDialog):
             current_lang = Language.get_language()
             auto_translate_widget(self, current_lang)
         except Exception as e:
-            # 【修正】エラーを握りつぶさずコンソールに出力する
             FreeCAD.Console.PrintError(f"Translation Error (Dialog): {e}\n")
         super(TranslatedDialog, self).showEvent(event)
 
-# --- 2. QInputDialogの安全なラッパークラス ---
+
 class TranslatedInputDialog:
     @staticmethod
     def getDouble(parent, title, label, *args, **kwargs):
@@ -127,148 +591,367 @@ class TranslatedInputDialog:
         trans_items = [translate_text(str(it), lang) for it in items]
         return QtWidgets.QInputDialog.getItem(parent, trans_title, trans_label, trans_items, *args, **kwargs)
 
+
+def _get_command_resources_safe(cmd_id):
+    cmd_obj = _REGISTERED_COMMANDS.get(cmd_id)
+    if cmd_obj is not None and hasattr(cmd_obj, "GetResources"):
+        try:
+            res = dict(cmd_obj.GetResources() or {})
+            if "Pixmap" in res:
+                res["Pixmap"] = _repair_pixmap_path(res["Pixmap"], _ICONS_DIR_CACHE)
+            return res
+        except Exception:
+            pass
+    return {}
+
+
+def _resolve_category_icon(cat_def, loaded_cmd_ids, icons_dir, fallback_icon):
+    icon_file = cat_def.get("icon_file", "")
+    if icon_file:
+        cand = os.path.join(icons_dir, icon_file).replace("\\", "/")
+        if os.path.isfile(cand):
+            return cand
+
+    probe_ids = []
+    rep_id = cat_def.get("icon_from_cmd", "")
+    if rep_id:
+        probe_ids.append(rep_id)
+    probe_ids.extend(loaded_cmd_ids)
+
+    for cid in probe_ids:
+        res = _get_command_resources_safe(cid)
+        pix = _repair_pixmap_path(res.get("Pixmap", ""), icons_dir)
+        if pix and os.path.isfile(pix):
+            return pix
+    return fallback_icon
+
+
+def _build_category_qmenu(parent_widget, cmd_ids):
+    menu = QtWidgets.QMenu(parent_widget)
+    for cid in cmd_ids:
+        res = _get_command_resources_safe(cid)
+        label = res.get("MenuText") or cid
+        tip = res.get("ToolTip") or ""
+        pix = res.get("Pixmap") or ""
+
+        if pix and os.path.isfile(pix):
+            action = _QAction(QtGui.QIcon(pix), label, menu)
+        else:
+            action = _QAction(label, menu)
+
+        if tip:
+            action.setToolTip(tip)
+            action.setStatusTip(tip)
+
+        action.triggered.connect(lambda checked=False, c=cid: FreeCADGui.runCommand(c))
+        menu.addAction(action)
+    return menu
+
+
+class CategoryDropdownCommand:
+    def __init__(self, cat_def, loaded_cmd_ids, icon_path):
+        self.cat_def = cat_def
+        self.loaded_cmd_ids = list(loaded_cmd_ids)
+        self.icon_path = icon_path
+
+    def get_label(self):
+        import Core.Language as Language
+        lang = Language.get_language()
+        if lang == "English":
+            return self.cat_def.get("label_en") or self.cat_def.get("label_ja", "Tools")
+        return self.cat_def.get("label_ja") or self.cat_def.get("label_en", "Tools")
+
+    def GetResources(self):
+        label = self.get_label()
+        return {
+            "Pixmap": self.icon_path,
+            "MenuText": label,
+            "ToolTip": label,
+        }
+
+    def IsActive(self):
+        return True
+
+    def Activated(self):
+        main_win = FreeCADGui.getMainWindow()
+        menu = _build_category_qmenu(main_win, self.loaded_cmd_ids)
+        exec_fn = getattr(menu, "exec", None) or getattr(menu, "exec_", None)
+        exec_fn(QtGui.QCursor.pos())
+        menu.deleteLater()
+
+
+def _apply_horizontal_dropdown_toolbar(toolbar_name, category_map, retry_count=0):
+    main_win = FreeCADGui.getMainWindow()
+    if main_win is None:
+        return
+
+    target_tb = None
+    for tb in main_win.findChildren(QtWidgets.QToolBar):
+        if tb.objectName() == toolbar_name or tb.windowTitle() == toolbar_name:
+            target_tb = tb
+            break
+
+    if target_tb is None:
+        if retry_count < 3:
+            QtCore.QTimer.singleShot(
+                150,
+                lambda: _apply_horizontal_dropdown_toolbar(toolbar_name, category_map, retry_count + 1),
+            )
+        return
+
+    text_beside_icon = _get_text_beside_icon_style()
+    instant_popup = _get_instant_popup_mode()
+    icon_sz = QtCore.QSize(24, 24)
+
+    target_tb.setToolButtonStyle(text_beside_icon)
+
+    label_to_info = {}
+    for cid, info in category_map.items():
+        lbl = info["cmd_obj"].get_label()
+        label_to_info[lbl] = (cid, info)
+
+    styled_count = 0
+    for btn in target_tb.findChildren(QtWidgets.QToolButton):
+        act = btn.defaultAction()
+        if act is None:
+            continue
+
+        matched_info = None
+        act_name = act.objectName() or ""
+        act_data = str(act.data() or "")
+        act_text = (act.text() or "").replace("&", "")
+
+        if act_name in category_map:
+            matched_info = category_map[act_name]
+        elif act_data in category_map:
+            matched_info = category_map[act_data]
+        elif act_text in label_to_info:
+            matched_info = label_to_info[act_text][1]
+
+        if matched_info is None:
+            continue
+
+        cmd_obj = matched_info["cmd_obj"]
+        child_ids = matched_info["child_ids"]
+        label = cmd_obj.get_label()
+
+        act.setText(label)
+        if cmd_obj.icon_path and os.path.isfile(cmd_obj.icon_path):
+            act.setIcon(QtGui.QIcon(cmd_obj.icon_path))
+
+        btn.setToolButtonStyle(text_beside_icon)
+        btn.setPopupMode(instant_popup)
+        btn.setIconSize(icon_sz)
+        btn.setStyleSheet(_CATEGORY_BTN_STYLE)
+
+        old_menu = btn.menu()
+        if old_menu is not None:
+            btn.setMenu(None)
+            try:
+                old_menu.deleteLater()
+            except Exception:
+                pass
+
+        new_menu = _build_category_qmenu(btn, child_ids)
+        btn.setMenu(new_menu)
+        styled_count += 1
+
+    if styled_count == 0 and retry_count < 3:
+        QtCore.QTimer.singleShot(
+            150,
+            lambda: _apply_horizontal_dropdown_toolbar(toolbar_name, category_map, retry_count + 1),
+        )
+
+
 def register_workbench(base_path):
+    global _ICONS_DIR_CACHE
     original_addCommand = FreeCADGui.addCommand
+
+    gui_path = base_path.replace('\\', '/')
+    icons_dir = os.path.join(gui_path, "icons").replace('\\', '/')
+    _ICONS_DIR_CACHE = icons_dir
+    FreeCADGui.addIconPath(icons_dir)
 
     def custom_addCommand(command_name, command_obj):
         if hasattr(command_obj, 'GetResources'):
             orig_get_resources = command_obj.GetResources
+
             def wrapped_get_resources(*args, **kwargs):
                 import Core.Language as Language
                 current_lang = Language.get_language()
-                res = orig_get_resources(*args, **kwargs)
+                res = dict(orig_get_resources(*args, **kwargs) or {})
+                if 'Pixmap' in res and res['Pixmap']:
+                    res['Pixmap'] = _repair_pixmap_path(res['Pixmap'], icons_dir)
                 if 'MenuText' in res and res['MenuText']:
                     res['MenuText'] = translate_text(res['MenuText'], current_lang)
                 if 'ToolTip' in res and res['ToolTip']:
                     res['ToolTip'] = translate_text(res['ToolTip'], current_lang)
                 return res
+
             command_obj.GetResources = wrapped_get_resources
 
         if hasattr(command_obj, 'Activated'):
             orig_activated = command_obj.Activated
+
             def wrapped_activated(*args, **kwargs):
                 try:
                     orig_activated(*args, **kwargs)
                 except Exception as e:
                     import traceback
+                    import Core.Language as Language
                     FreeCAD.Console.PrintError(traceback.format_exc())
-                    
+
                     doc = FreeCAD.activeDocument()
                     if doc:
                         try:
                             doc.abortTransaction()
                         except Exception:
                             pass
-                    
+
                     main_win = FreeCADGui.getMainWindow()
                     if main_win:
                         main_win.setUpdatesEnabled(True)
-                        
+
                     for widget in QtWidgets.QApplication.topLevelWidgets():
                         if isinstance(widget, QtWidgets.QProgressDialog):
                             widget.close()
-                            
-                    QtWidgets.QMessageBox.critical(None, "ツール実行エラー", f"処理中に予期せぬエラーが発生しました。\n\n詳細:\n{str(e)}")
-                        
+
+                    lang = Language.get_language()
+                    if lang == "English":
+                        err_title = "Tool Execution Error"
+                        err_msg = f"An unexpected error occurred during processing.\n\nDetails:\n{str(e)}"
+                    else:
+                        err_title = "ツール実行エラー"
+                        err_msg = f"処理中に予期せぬエラーが発生しました。\n\n詳細:\n{str(e)}"
+                    QtWidgets.QMessageBox.critical(None, err_title, err_msg)
+
             command_obj.Activated = wrapped_activated
+
+        _REGISTERED_COMMANDS[command_name] = command_obj
         original_addCommand(command_name, command_obj)
 
-    gui_path = base_path.replace('\\', '/')
-    icons_dir = os.path.join(gui_path, "icons").replace('\\', '/')
-    FreeCADGui.addIconPath(icons_dir)
-    
     ring_icon_path = os.path.join(icons_dir, "main.png").replace('\\', '/')
     const_icon_path = os.path.join(icons_dir, "main1.png").replace('\\', '/')
+
+    def _import_tool_module(folder, module_name):
+        candidates = []
+        if folder:
+            candidates.append(f"Tool.{folder}.{module_name}")
+        candidates.append(f"Tool.{module_name}")
+
+        last_err = None
+        for mod_path in candidates:
+            try:
+                return importlib.import_module(mod_path)
+            except (ImportError, ModuleNotFoundError) as e:
+                last_err = e
+        if last_err is not None:
+            raise last_err
+        return None
+
+    def _load_categories(categories_spec, fallback_icon):
+        FreeCADGui.addCommand = custom_addCommand
+        cat_cmd_ids = []
+        cat_map = {}
+        try:
+            for cat in categories_spec:
+                cat_folder = cat.get("folder", "")
+                loaded_children = []
+                for tool in cat["tools"]:
+                    folder = tool.get("folder", cat_folder)
+                    mod_name = tool["module"]
+                    try:
+                        _import_tool_module(folder, mod_name)
+                        registered = set(FreeCADGui.listCommands())
+                        if tool["id"] in registered:
+                            loaded_children.append(tool["id"])
+                        elif tool.get("legacy_id") and tool["legacy_id"] in registered:
+                            loaded_children.append(tool["legacy_id"])
+                        else:
+                            loaded_children.append(tool["id"])
+                    except (ImportError, ModuleNotFoundError):
+                        continue
+                    except Exception as e:
+                        FreeCAD.Console.PrintWarning(f"ツール [{mod_name}] スキップ: {str(e)}\n")
+
+                if not loaded_children:
+                    continue
+
+                cat_id = cat["id"]
+                cat_icon = _resolve_category_icon(cat, loaded_children, icons_dir, fallback_icon)
+                cat_cmd_obj = CategoryDropdownCommand(cat, loaded_children, cat_icon)
+
+                original_addCommand(cat_id, cat_cmd_obj)
+                cat_cmd_ids.append(cat_id)
+                cat_map[cat_id] = {
+                    "cat_def": cat,
+                    "cmd_obj": cat_cmd_obj,
+                    "child_ids": loaded_children,
+                }
+        finally:
+            FreeCADGui.addCommand = original_addCommand
+
+        return cat_cmd_ids, cat_map
 
     class RingWorkbench(FreeCADGui.Workbench):
         MenuText = "Click Factory"
         ToolTip = "Click Factory Workbench"
         Icon = ring_icon_path
-        def GetIcon(self): return ring_icon_path
+        _toolbar_name = "Ring Tools"
+
+        def GetIcon(self):
+            return ring_icon_path
+
         def Initialize(self):
-            tools_config = [
-                {"module": "MakeRing", "id": "Ring_MakeRing"},
-                {"module": "Tyoukoku", "id": "Ring_Tyoukoku"},
-                {"module": "Daiya",    "id": "Ring_Daiya"},
-                {"module": "Connect",  "id": "Ring_Connect"},
-                {"module": "Weight",   "id": "Ring_Weight"},
-                {"module": "MakeJig",  "id": "Ring_MakeJig"},
-                {"module": "Magatama", "id": "Ring_Magatama"},
-                {"module": "Suiteki",  "id": "Ring_Suiteki"},
-                {"module": "Mikazuki", "id": "Ring_Mikazuki"},
-                {"module": "Heart",    "id": "Ring_Heart"},
-                {"module": "Hoshi",    "id": "Ring_Hoshi"},
-                {"module": "MakeDonguri", "id": "Ring_MakeDonguri"},
-                {"module": "Inkan",    "id": "Ring_Inkan"},    
-                {"module": "Button",   "id": "Ring_Button"},
-                {"module": "MakeMug",  "id": "Ring_Mug"},
-                {"module": "MakeSara", "id": "Ring_MakeSara"},
-                {"module": "MakeHashioki", "id": "Ring_MakeHashioki"},
-                {"module": "MakeCoaster", "id": "Ring_MakeCoaster"},
-                {"module": "MakeVase", "id": "Ring_Vase"},
-                {"module": "Box",      "id": "Ring_Box"},
-                {"module": "BatteryBox", "id": "Ring_BatteryBox"},
-                {"module": "MakeSpoon", "id": "Ring_MakeSpoon"},
-                {"module": "MakeHashi", "id": "Ring_MakeHashi"},
-                {"module": "MakeSHook", "id": "Ring_MakeSHook"},
-                {"module": "MakeCookie", "id": "Ring_MakeCookie"},
-                {"module": "MakePlanetaryGear", "id": "Ring_MakePlanetaryGear"},
-                {"module": "Make3DText", "id": "Ring_Make3DText"},    
-                {"module": "ModelPresenter", "id": "Ring_ModelPresenter"},  
-                {"module": "MakeFish", "id": "Ring_MakeFish"},
-                {"module": "Dangomushi", "id": "Ring_Dangomushi"},
-            ]
-            FreeCADGui.addCommand = custom_addCommand
-            command_list = []
-            try:
-                for tool in tools_config:
-                    module_name = f"Tool.{tool['module']}"
-                    try:
-                        importlib.import_module(module_name)
-                        command_list.append(tool['id'])
-                    except (ImportError, ModuleNotFoundError):
-                        continue
-                    except Exception as e:
-                        FreeCAD.Console.PrintWarning(f"ツール [{tool['module']}] スキップ: {str(e)}\n")
-            finally:
-                FreeCADGui.addCommand = original_addCommand
-            if command_list:
-                self.appendToolbar("Ring Tools", command_list)
-                self.appendMenu(["&Ring"], command_list)
-        def GetClassName(self): return "Gui::PythonWorkbench"
+            cat_cmd_ids, cat_map = _load_categories(RING_CATEGORIES, ring_icon_path)
+            self._category_map = cat_map
+
+            if cat_cmd_ids:
+                self.appendToolbar(self._toolbar_name, cat_cmd_ids)
+                for cid in cat_cmd_ids:
+                    info = cat_map[cid]
+                    sub_label = info["cmd_obj"].get_label()
+                    self.appendMenu(["&Click Factory", sub_label], info["child_ids"])
+
+        def Activated(self):
+            cat_map = getattr(self, "_category_map", None)
+            if cat_map:
+                QtCore.QTimer.singleShot(
+                    0, lambda: _apply_horizontal_dropdown_toolbar(self._toolbar_name, cat_map)
+                )
+
+        def GetClassName(self):
+            return "Gui::PythonWorkbench"
 
     class ConstructionWorkbench(FreeCADGui.Workbench):
         MenuText = "Construction"
         ToolTip = "Construction Workbench"
         Icon = const_icon_path
-        def GetIcon(self): return const_icon_path
+        _toolbar_name = "Construction Tools"
+
+        def GetIcon(self):
+            return const_icon_path
+
         def Initialize(self):
-            tools_config = [
-                {"module": "MakeWall", "id": "Construction_MakeWall"},
-                {"module": "CalcWall", "id": "Construction_CalcWall"},
-                {"module": "MakeRoad", "id": "Construction_MakeRoad"},
-                {"module": "MakeTetrapod", "id": "Construction_MakeTetrapod"},
-                {"module": "MakeExcelSurface", "id": "Construction_MakeExcelSurface"},
-                {"module": "CalcEarthworkSolid", "id": "Construction_CalcEarthworkSolid"},
-            ]
-            FreeCADGui.addCommand = custom_addCommand
-            command_list = []
-            try:
-                for tool in tools_config:
-                    module_name = f"Tool.{tool['module']}"
-                    try:
-                        importlib.import_module(module_name)
-                        command_list.append(tool['id'])
-                    except (ImportError, ModuleNotFoundError):
-                        continue
-                    except Exception as e:
-                        FreeCAD.Console.PrintWarning(f"ツール [{tool['module']}] スキップ: {str(e)}\n")
-            finally:
-                FreeCADGui.addCommand = original_addCommand
-            if command_list:
-                self.appendToolbar("Construction Tools", command_list)
-                self.appendMenu(["&Construction"], command_list)
-        def GetClassName(self): return "Gui::PythonWorkbench"
+            cat_cmd_ids, cat_map = _load_categories(CONSTRUCTION_CATEGORIES, const_icon_path)
+            self._category_map = cat_map
+
+            if cat_cmd_ids:
+                self.appendToolbar(self._toolbar_name, cat_cmd_ids)
+                for cid in cat_cmd_ids:
+                    info = cat_map[cid]
+                    sub_label = info["cmd_obj"].get_label()
+                    self.appendMenu(["&Construction", sub_label], info["child_ids"])
+
+        def Activated(self):
+            cat_map = getattr(self, "_category_map", None)
+            if cat_map:
+                QtCore.QTimer.singleShot(
+                    0, lambda: _apply_horizontal_dropdown_toolbar(self._toolbar_name, cat_map)
+                )
+
+        def GetClassName(self):
+            return "Gui::PythonWorkbench"
 
     try:
         FreeCADGui.addWorkbench(RingWorkbench())
