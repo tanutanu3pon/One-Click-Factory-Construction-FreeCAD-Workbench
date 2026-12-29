@@ -9,7 +9,7 @@ setlocal DisableDelayedExpansion
 
 echo ===================================================
 echo   Click Factory / Construction Workbench Installer
-echo   for FreeCAD 1.1 on Windows
+echo   for FreeCAD 1.1 / 26.3 or later on Windows
 echo ===================================================
 echo.
 
@@ -29,7 +29,20 @@ if not exist "%SOURCE_DIR%\Tool\" goto BAD_SOURCE
 if not exist "%SOURCE_DIR%\icons\" goto BAD_SOURCE
 if not defined APPDATA goto NO_APPDATA
 
-set "FC_DIR=%APPDATA%\FreeCAD\v1-1"
+rem --- Find the newest FreeCAD settings folder (v1-1, v26-3, v27-1, ...).
+rem     To choose one yourself, run for example:  install.bat v1-1
+set "FC_ROOT=%APPDATA%\FreeCAD"
+set "FC_VER="
+set "BEST_SCORE=0"
+if not "%~1"=="" goto USE_ARGUMENT
+for /d %%D in ("%FC_ROOT%\v*-*") do call :CHECK_VERSION "%%~nxD"
+goto VERSION_DONE
+:USE_ARGUMENT
+if exist "%FC_ROOT%\%~1\" call :CHECK_VERSION "%~1"
+:VERSION_DONE
+if not defined FC_VER goto NO_SETTINGS
+
+set "FC_DIR=%FC_ROOT%\%FC_VER%"
 set "MOD_DIR=%FC_DIR%\Mod"
 set "TARGET_DIR=%MOD_DIR%\Ring"
 
@@ -42,10 +55,7 @@ rem --- 3. FreeCAD must be closed
 tasklist /fi "imagename eq freecad.exe" 2>nul | find /i "freecad.exe" >nul
 if not errorlevel 1 goto FREECAD_RUNNING
 
-rem FreeCAD 1.1 offers to copy older settings only while this folder is missing,
-rem so it must be created by FreeCAD itself, not by this installer.
-if not exist "%FC_DIR%\" goto NO_SETTINGS
-
+echo FreeCAD settings folder found: %FC_VER%
 echo Install to:
 echo   "%TARGET_DIR%"
 echo.
@@ -107,9 +117,11 @@ echo [ERROR] FreeCAD is running. Please close it, then run install.bat again.
 goto FAILED
 
 :NO_SETTINGS
-echo [ERROR] The FreeCAD 1.1 settings folder was not found:
-echo           "%FC_DIR%"
-echo         Please start FreeCAD 1.1 once, close it, then run install.bat again.
+rem This folder must be created by FreeCAD itself, because FreeCAD offers to
+rem copy older settings only while the folder of the new version is missing.
+echo [ERROR] No settings folder of FreeCAD 1.1 or later was found in:
+echo           "%FC_ROOT%"
+echo         Please start FreeCAD once, close it, then run install.bat again.
 echo         If you see this again, please follow "Manual install" in README.md.
 goto FAILED
 
@@ -139,3 +151,18 @@ goto FAILED
 echo.
 pause
 exit /b 1
+
+rem --- Subroutine: remember the newest folder named v(major)-(minor), 1.1 or later
+:CHECK_VERSION
+set "MAJ="
+set "MIN="
+for /f "tokens=1,2 delims=v-" %%A in ("%~1") do set "MAJ=%%A"& set "MIN=%%B"
+if not defined MIN exit /b 0
+if /i not "v%MAJ%-%MIN%"=="%~1" exit /b 0
+set "SCORE=0"
+set /a SCORE=MAJ*100+MIN 2>nul
+if %SCORE% LSS 101 exit /b 0
+if %SCORE% LEQ %BEST_SCORE% exit /b 0
+set "BEST_SCORE=%SCORE%"
+set "FC_VER=%~1"
+exit /b 0

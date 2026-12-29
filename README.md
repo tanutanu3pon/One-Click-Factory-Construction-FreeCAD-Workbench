@@ -42,17 +42,17 @@ Designed for both beginners and professionals, it generates accurate 3D models i
 ### Windows (easy install)
 
 1. Click the `Code` button -> `Download ZIP`, then extract the whole ZIP file.
-2. Close FreeCAD and double-click `install.bat` in the extracted folder. It copies the workbench to the FreeCAD 1.1 `Mod` folder (start FreeCAD 1.1 once beforehand if you have never used it). If a version is already installed there, it is kept as a backup (`%APPDATA%\FreeCAD\v1-1\Ring_backup_1`, and so on).
+2. Close FreeCAD and double-click `install.bat` in the extracted folder. It copies the workbench to the `Mod` folder of the newest FreeCAD version you have used (start FreeCAD once beforehand if you have never used it). If a version is already installed there, it is kept as a backup (`Ring_backup_1` in `%APPDATA%\FreeCAD\v26-3`, and so on).
 3. Start FreeCAD. **"Click Factory"** and **"Construction"** will appear in the workbench selector dropdown menu.
 
 ### Manual install (Windows, macOS, Linux)
 
 1. Download this repository as a ZIP file (click the `Code` button -> `Download ZIP`) or clone it via `git clone`.
 2. Extract the archive, rename the folder that contains `InitGui.py` to `Ring`, and place it into your FreeCAD `Mod` directory:
-   - **Windows**: `%APPDATA%\FreeCAD\v1-1\Mod\` (or `C:\Users\<Username>\AppData\Roaming\FreeCAD\v1-1\Mod\`)
-   - **macOS**: `~/Library/Application Support/FreeCAD/v1-1/Mod/`
-   - **Linux**: `~/.local/share/FreeCAD/v1-1/Mod/`
-   - Create the `Mod` folder if it does not exist. These paths are for FreeCAD 1.1 (1.1.1 or later is required).
+   - **Windows**: `%APPDATA%\FreeCAD\v26-3\Mod\` (or `C:\Users\<Username>\AppData\Roaming\FreeCAD\v26-3\Mod\`)
+   - **macOS**: `~/Library/Application Support/FreeCAD/v26-3/Mod/`
+   - **Linux**: `~/.local/share/FreeCAD/v26-3/Mod/`
+   - Create the `Mod` folder if it does not exist. These paths are for FreeCAD 26.3. For another version, change `v26-3` (for example, `v1-1` for FreeCAD 1.1). FreeCAD 1.1.1 or later is required.
    - If the workbenches do not appear, enter `FreeCAD.getUserAppDataDir()` in FreeCAD's Python console (*View* -> *Panels* -> *Python console*) and use the `Mod` folder inside the folder it shows.
 3. Restart FreeCAD. **"Click Factory"** and **"Construction"** will appear in the workbench selector dropdown menu.
 
@@ -89,16 +89,16 @@ FreeCAD向けの多機能3Dモデリング拡張パッケージです。ジュ�
 
 #### Windows（かんたんインストール）
 1. `Code` ボタンから **Download ZIP** を選び、ZIPファイルをすべて展開します。
-2. FreeCADを閉じて、展開したフォルダの中の `install.bat` をダブルクリックします。FreeCAD 1.1 の `Mod` フォルダへコピーされます（FreeCAD 1.1 を一度も起動していない場合は、先に一度起動して閉じてください）。すでに入っている場合、前の版は `%APPDATA%\FreeCAD\v1-1\Ring_backup_1` などに保存されます。
+2. FreeCADを閉じて、展開したフォルダの中の `install.bat` をダブルクリックします。お使いのFreeCADのうち、一番新しい版の `Mod` フォルダへコピーされます（FreeCADを一度も起動していない場合は、先に一度起動して閉じてください）。すでに入っている場合、前の版は `%APPDATA%\FreeCAD\v26-3` の中の `Ring_backup_1` などに保存されます。
 3. FreeCADを起動すると、ワークベンチ選択メニューに **「Click Factory」** と **「Construction」** が追加されます。
 
 #### 手動インストール（Windows・macOS・Linux）
 1. 本リポジトリの `Code` ボタンから **Download ZIP** を選択するか、`git clone` でダウンロードします。
 2. 解凍し、`InitGui.py` が入っているフォルダの名前を `Ring` に変えて、FreeCAD の `Mod` ディレクトリへ配置します。
-   - **Windows**: `%APPDATA%\FreeCAD\v1-1\Mod\`（`C:\Users\<ユーザー名>\AppData\Roaming\FreeCAD\v1-1\Mod\`）
-   - **macOS**: `~/Library/Application Support/FreeCAD/v1-1/Mod/`
-   - **Linux**: `~/.local/share/FreeCAD/v1-1/Mod/`
-   - `Mod` フォルダがない場合は作成してください。上記は FreeCAD 1.1 の場所です（1.1.1 以上が必要です）。
+   - **Windows**: `%APPDATA%\FreeCAD\v26-3\Mod\`（`C:\Users\<ユーザー名>\AppData\Roaming\FreeCAD\v26-3\Mod\`）
+   - **macOS**: `~/Library/Application Support/FreeCAD/v26-3/Mod/`
+   - **Linux**: `~/.local/share/FreeCAD/v26-3/Mod/`
+   - `Mod` フォルダがない場合は作成してください。上記は FreeCAD 26.3 の場所です。ほかの版では `v26-3` の部分を読み替えてください（FreeCAD 1.1 なら `v1-1`）。FreeCAD 1.1.1 以上が必要です。
    - ワークベンチが表示されない場合は、FreeCADのPythonコンソール（「表示」→「パネル」→「Pythonコンソール」）に `FreeCAD.getUserAppDataDir()` と入力し、表示されたフォルダの中の `Mod` に配置してください。
 3. FreeCADを再起動すると、ワークベンチ選択メニューに **「Click Factory」** と **「Construction」** が追加されます。
 
