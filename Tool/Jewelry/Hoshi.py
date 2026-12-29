@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language
+from Core.Undo import undo_step
 
 class Tool_Hoshi:
     def GetResources(self):
@@ -146,14 +147,15 @@ class Tool_Hoshi:
 
             bar.update(95, translate_text("FreeCADオブジェクトへ登録中...", lang))
             label = "Hoshi_Puffy" if is_puffy else "Hoshi_Sharp"
-            obj = doc.addObject("Part::Feature", label)
-            obj.Shape = star_solid
-            obj.ViewObject.ShapeColor = (1.0, 0.85, 0.25) if is_puffy else (1.0, 0.9, 0.2)
-            obj.ViewObject.DisplayMode = "Flat Lines"
+            with undo_step(doc, "CreateStar"):
+                obj = doc.addObject("Part::Feature", label)
+                obj.Shape = star_solid
+                obj.ViewObject.ShapeColor = (1.0, 0.85, 0.25) if is_puffy else (1.0, 0.9, 0.2)
+                obj.ViewObject.DisplayMode = "Flat Lines"
             
-            bar.update(100, translate_text("画面を更新しています...", lang))
+                bar.update(100, translate_text("画面を更新しています...", lang))
 
-            doc.recompute()
+                doc.recompute()
             FreeCADGui.activeView().fitAll()
 
 FreeCADGui.addCommand('Ring_Hoshi', Tool_Hoshi())

@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language
+from Core.Undo import undo_step
 
 class Tool_MakeButton:
     def GetResources(self):
@@ -227,30 +228,31 @@ class Tool_MakeButton:
             style_labels = ["Simple", "Stylish", "Cute", "Classic", "Vintage", "Modern", "Sports"]
             style_label = style_labels[design_idx] if design_idx < len(style_labels) else "Custom"
             label = f"{style_label}_Button_{hole_count}Holes" if hole_count > 0 else f"{style_label}_Button_NoHole"
-            obj = doc.addObject("Part::Feature", label)
-            obj.Shape = button_shape
+            with undo_step(doc, "CreateButton"):
+                obj = doc.addObject("Part::Feature", label)
+                obj.Shape = button_shape
             
-            # デザイン別のカラーリング設定
-            if design_idx == 0:
-                obj.ViewObject.ShapeColor = (0.95, 0.95, 0.93)  # 生成りホワイト
-            elif design_idx == 1:
-                obj.ViewObject.ShapeColor = (0.25, 0.25, 0.28)  # チャコールグレー
-            elif design_idx == 2:
-                obj.ViewObject.ShapeColor = (1.00, 0.75, 0.80)  # パステルピンク
-            elif design_idx == 3:
-                obj.ViewObject.ShapeColor = (0.65, 0.45, 0.25)  # ベッコウ・ウッドブラウン
-            elif design_idx == 4:
-                obj.ViewObject.ShapeColor = (0.85, 0.70, 0.35)  # アンティークアンバー
-            elif design_idx == 5:
-                obj.ViewObject.ShapeColor = (0.20, 0.60, 0.85)  # オーシャンブルー
-            elif design_idx == 6:
-                obj.ViewObject.ShapeColor = (0.15, 0.15, 0.15)  # マットブラック
+                # デザイン別のカラーリング設定
+                if design_idx == 0:
+                    obj.ViewObject.ShapeColor = (0.95, 0.95, 0.93)  # 生成りホワイト
+                elif design_idx == 1:
+                    obj.ViewObject.ShapeColor = (0.25, 0.25, 0.28)  # チャコールグレー
+                elif design_idx == 2:
+                    obj.ViewObject.ShapeColor = (1.00, 0.75, 0.80)  # パステルピンク
+                elif design_idx == 3:
+                    obj.ViewObject.ShapeColor = (0.65, 0.45, 0.25)  # ベッコウ・ウッドブラウン
+                elif design_idx == 4:
+                    obj.ViewObject.ShapeColor = (0.85, 0.70, 0.35)  # アンティークアンバー
+                elif design_idx == 5:
+                    obj.ViewObject.ShapeColor = (0.20, 0.60, 0.85)  # オーシャンブルー
+                elif design_idx == 6:
+                    obj.ViewObject.ShapeColor = (0.15, 0.15, 0.15)  # マットブラック
 
-            obj.ViewObject.DisplayMode = "Flat Lines"
+                obj.ViewObject.DisplayMode = "Flat Lines"
 
-            bar.update(100, translate_text("画面を更新しています...", lang))
+                bar.update(100, translate_text("画面を更新しています...", lang))
             
-            doc.recompute()
+                doc.recompute()
             FreeCADGui.activeView().fitAll()
 
 FreeCADGui.addCommand('Ring_Button', Tool_MakeButton())

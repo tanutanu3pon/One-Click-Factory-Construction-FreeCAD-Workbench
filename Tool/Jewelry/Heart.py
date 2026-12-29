@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language
+from Core.Undo import undo_step
 
 class Tool_Heart:
     def GetResources(self):
@@ -110,13 +111,14 @@ class Tool_Heart:
             heart_shape = heart_shape.cut(hole_cyl)
 
         bar.update(90, translate_text("FreeCADオブジェクトへハートデータを登録中...", lang))
-        obj = doc.addObject("Part::Feature", "Heart_Flat")
-        obj.Shape = heart_shape
-        obj.ViewObject.ShapeColor = (1.0, 0.4, 0.5)
-        obj.ViewObject.DisplayMode = "Flat Lines"
+        with undo_step(doc, "CreateHeart"):
+            obj = doc.addObject("Part::Feature", "Heart_Flat")
+            obj.Shape = heart_shape
+            obj.ViewObject.ShapeColor = (1.0, 0.4, 0.5)
+            obj.ViewObject.DisplayMode = "Flat Lines"
         
-        bar.update(100, translate_text("画面を更新しています...", lang))
-        doc.recompute()
+            bar.update(100, translate_text("画面を更新しています...", lang))
+            doc.recompute()
         FreeCADGui.activeView().fitAll()
 
     def _create_puffy_heart(self, w, t, has_hole, r_hole, bar, lang):
@@ -149,13 +151,14 @@ class Tool_Heart:
             heart_shape = heart_shape.cut(hole_cyl)
 
         bar.update(90, translate_text("FreeCADオブジェクトへハートデータを登録中...", lang))
-        obj = doc.addObject("Part::Feature", "Heart_Puffy")
-        obj.Shape = heart_shape
-        obj.ViewObject.ShapeColor = (1.0, 0.4, 0.5)
-        obj.ViewObject.DisplayMode = "Flat Lines"
+        with undo_step(doc, "CreateHeart"):
+            obj = doc.addObject("Part::Feature", "Heart_Puffy")
+            obj.Shape = heart_shape
+            obj.ViewObject.ShapeColor = (1.0, 0.4, 0.5)
+            obj.ViewObject.DisplayMode = "Flat Lines"
         
-        bar.update(100, translate_text("画面を更新しています...", lang))
-        doc.recompute()
+            bar.update(100, translate_text("画面を更新しています...", lang))
+            doc.recompute()
         FreeCADGui.activeView().fitAll()
 
 FreeCADGui.addCommand('Ring_Heart', Tool_Heart())

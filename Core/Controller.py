@@ -310,6 +310,20 @@ RING_CATEGORIES = [
             {"module": "MakeBungeeHook", "id": "Ring_MakeBungeeHook"},
         ],
     },
+    {
+        "folder": "Convert",
+        "id": "Ring_Cat_Convert",
+        "label_ja": "読込・書出",
+        "label_en": "Import / Export",
+        "icon_file": "cat_convert.png",
+        "icon_from_cmd": "Ring_ExportVR",
+        "tools": [
+            {"module": "ImportVRM", "id": "Ring_ImportVRM"},
+            {"module": "ExportVR", "id": "Ring_ExportVR"},
+            {"module": "ExportCAD", "id": "Ring_ExportCAD"},
+            {"module": "ExportMinecraft", "id": "Ring_ExportMinecraft"},
+        ],
+    },
 ]
 
 CONSTRUCTION_CATEGORIES = [
@@ -336,6 +350,7 @@ CONSTRUCTION_CATEGORIES = [
         "icon_from_cmd": "Construction_MakeRoad",
         "tools": [
             {"module": "MakeRoad", "id": "Construction_MakeRoad"},
+            {"module": "MakePathRoad", "id": "Construction_MakePathRoad"},
             {"module": "MakeColorCone", "id": "Construction_MakeColorCone"},
             {"module": "AlignColorCone", "id": "Construction_AlignColorCone"},
             {"module": "MakeSurveyMarker", "id": "Construction_MakeSurveyMarker"},
@@ -767,6 +782,81 @@ def _apply_horizontal_dropdown_toolbar(toolbar_name, category_map, retry_count=0
         )
 
 
+def _find_toolbar(name):
+    main_win = FreeCADGui.getMainWindow()
+    if main_win is None:
+        return None
+    for tb in main_win.findChildren(QtWidgets.QToolBar):
+        if tb.objectName() == name or tb.windowTitle() == name:
+            return tb
+    return None
+
+
+def _arrange_toolbar_rows(names):
+    """分類のツールバーが1段に入りきらないときだけ、次の段へ折り返す
+
+    手で別の場所へ移したり、切り離したりしたツールバーには触らない。
+    """
+    main_win = FreeCADGui.getMainWindow()
+    bars = [_find_toolbar(n) for n in names]
+    top = QtCore.Qt.TopToolBarArea
+    if main_win is None or any(
+        b is None or not b.isVisible() or b.isFloating() or main_win.toolBarArea(b) != top for b in bars
+    ):
+        return
+    first = bars[0]
+    room = main_win.width()
+    # 同じ段の左側に並んでいる、ほかのツールバーの幅
+    used = sum(
+        tb.sizeHint().width() for tb in main_win.findChildren(QtWidgets.QToolBar)
+        if tb not in bars and tb.isVisible() and not tb.isFloating() and main_win.toolBarArea(tb) == top
+        and tb.y() == first.y() and tb.x() < first.x()
+    )
+    if used and used + first.sizeHint().width() > room:
+        if not main_win.toolBarBreak(first):
+            main_win.insertToolBarBreak(first)
+        used = 0
+    used += first.sizeHint().width()
+    for bar in bars[1:]:
+        width = bar.sizeHint().width()
+        broken = main_win.toolBarBreak(bar)
+        if used + width > room:
+            if not broken:
+                main_win.insertToolBarBreak(bar)
+            used = width
+        else:
+            if broken:
+                main_win.removeToolBarBreak(bar)
+            used += width
+
+
+class _RowKeeper(QtCore.QObject):
+    """ウィンドウの幅が変わったら、段の折り返しを決め直す"""
+
+    def __init__(self, main_win, names):
+        super(_RowKeeper, self).__init__(main_win)
+        self._names = names
+        self._timer = QtCore.QTimer(self)
+        self._timer.setSingleShot(True)
+        self._timer.setInterval(250)
+        self._timer.timeout.connect(self._arrange)
+        main_win.installEventFilter(self)
+
+    def later(self):
+        self._timer.start()
+
+    def _arrange(self):
+        try:
+            _arrange_toolbar_rows(self._names)
+        except Exception as e:
+            FreeCAD.Console.PrintWarning(f"[ClickFactory] ツールバーの整列: {e}\n")
+
+    def eventFilter(self, _watched, event):
+        if event.type() == QtCore.QEvent.Resize:
+            self.later()
+        return False
+
+
 def register_workbench(base_path):
     global _ICONS_DIR_CACHE
     original_addCommand = FreeCADGui.addCommand
@@ -901,7 +991,8 @@ def register_workbench(base_path):
         MenuText = "Click Factory"
         ToolTip = "Click Factory Workbench"
         Icon = ring_icon_path
-        _toolbar_name = "Ring Tools"
+        _toolbar_names = ("Ring Tools", "Ring Tools 2")
+        _row_keeper = None
 
         def GetIcon(self):
             return ring_icon_path
@@ -911,7 +1002,10 @@ def register_workbench(base_path):
             self._category_map = cat_map
 
             if cat_cmd_ids:
-                self.appendToolbar(self._toolbar_name, cat_cmd_ids)
+                # 2本に分けておき、幅が足りないときは2段に折り返す
+                half = (len(cat_cmd_ids) + 1) // 2
+                self.appendToolbar(self._toolbar_names[0], cat_cmd_ids[:half])
+                self.appendToolbar(self._toolbar_names[1], cat_cmd_ids[half:])
                 for cid in cat_cmd_ids:
                     info = cat_map[cid]
                     sub_label = info["cmd_obj"].get_label()
@@ -920,9 +1014,15 @@ def register_workbench(base_path):
         def Activated(self):
             cat_map = getattr(self, "_category_map", None)
             if cat_map:
-                QtCore.QTimer.singleShot(
-                    0, lambda: _apply_horizontal_dropdown_toolbar(self._toolbar_name, cat_map)
-                )
+                for name in self._toolbar_names:
+                    QtCore.QTimer.singleShot(
+                        0, lambda n=name: _apply_horizontal_dropdown_toolbar(n, cat_map)
+                    )
+                main_win = FreeCADGui.getMainWindow()
+                if main_win is not None:
+                    if self._row_keeper is None:
+                        self._row_keeper = _RowKeeper(main_win, self._toolbar_names)
+                    self._row_keeper.later()
 
         def GetClassName(self):
             return "Gui::PythonWorkbench"

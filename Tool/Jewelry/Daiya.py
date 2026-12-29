@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language
+from Core.Undo import undo_step
 
 class Tool_Daiya:
     def GetResources(self):
@@ -146,15 +147,16 @@ class Tool_Daiya:
 
             bar.update(95, translate_text("FreeCADオブジェクトへダイヤデータを登録中...", lang))
             label = "Diamond_FlatBottom" if cut_ratio > 0 else "Diamond_Pointed"
-            obj = doc.addObject("Part::Feature", label)
-            obj.Shape = diamond_solid
-            obj.ViewObject.ShapeColor = (0.9, 0.95, 1.0)
-            obj.ViewObject.Transparency = 40
-            obj.ViewObject.DisplayMode = "Flat Lines"
+            with undo_step(doc, "CreateDiamond"):
+                obj = doc.addObject("Part::Feature", label)
+                obj.Shape = diamond_solid
+                obj.ViewObject.ShapeColor = (0.9, 0.95, 1.0)
+                obj.ViewObject.Transparency = 40
+                obj.ViewObject.DisplayMode = "Flat Lines"
             
-            bar.update(100, translate_text("画面を更新しています...", lang))
+                bar.update(100, translate_text("画面を更新しています...", lang))
 
-            doc.recompute()
+                doc.recompute()
             FreeCADGui.activeView().fitAll()
 
 FreeCADGui.addCommand('Ring_Daiya', Tool_Daiya())

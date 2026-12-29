@@ -160,6 +160,7 @@ class Tool_MakeRoad:
                 E3 = E2 - vals["lower"]
 
                 group_name = f"Infra_Road_{next_idx}"
+                doc.openTransaction("CreateRoad")
                 group = doc.addObject("App::DocumentObjectGroup", group_name)
                 group.addProperty("App::PropertyFloat", "EndOffsetX", "Construction")
                 group.addProperty("App::PropertyFloat", "EndOffsetY", "Construction")
@@ -244,6 +245,7 @@ class Tool_MakeRoad:
                     ax_obj.ViewObject.LineWidth = 4
                 
                 doc.recompute()
+                doc.commitTransaction()
                 FreeCADGui.SendMsgToActiveView("ViewFit")
                 
                 bar.update(100, translate_text("完了しました！", lang))
@@ -258,6 +260,8 @@ class Tool_MakeRoad:
                 QtWidgets.QMessageBox.information(None, title_succ, msg_succ)
 
             except Exception as e:
+                if FreeCAD.activeDocument():
+                    FreeCAD.activeDocument().abortTransaction()
                 FreeCAD.Console.PrintError(f"Road creation error: {str(e)}\n")
                 err_title = "Error" if lang == "English" else "エラー"
                 err_msg = f"An error occurred during creation:\n{str(e)}" if lang == "English" else f"生成中にエラーが発生しました:\n{str(e)}"

@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language
+from Core.Undo import undo_step
 
 class Tool_Magatama:
     def GetResources(self):
@@ -132,22 +133,23 @@ class Tool_Magatama:
             bar.update(95, translate_text("シーム（結合線）を消去してツルツルに最適化中...", lang))
             magatama_final = magatama_final.removeSplitter()
 
-            obj = doc.addObject("Part::Feature", label_prefix)
-            obj.Shape = magatama_final
+            with undo_step(doc, "CreateMagatama"):
+                obj = doc.addObject("Part::Feature", label_prefix)
+                obj.Shape = magatama_final
             
-            # タイプ別の標準カラーリング
-            if type_idx == 1:
-                obj.ViewObject.ShapeColor = (0.15, 0.55, 0.35)  # 濃い翡翠色
-            elif type_idx == 2:
-                obj.ViewObject.ShapeColor = (0.35, 0.75, 0.65)  # アマゾナイトブルー
-            else:
-                obj.ViewObject.ShapeColor = (0.20, 0.70, 0.40)  # 明るい翡翠色
+                # タイプ別の標準カラーリング
+                if type_idx == 1:
+                    obj.ViewObject.ShapeColor = (0.15, 0.55, 0.35)  # 濃い翡翠色
+                elif type_idx == 2:
+                    obj.ViewObject.ShapeColor = (0.35, 0.75, 0.65)  # アマゾナイトブルー
+                else:
+                    obj.ViewObject.ShapeColor = (0.20, 0.70, 0.40)  # 明るい翡翠色
 
-            obj.ViewObject.DisplayMode = "Flat Lines"
+                obj.ViewObject.DisplayMode = "Flat Lines"
             
-            bar.update(100, translate_text("画面を更新しています...", lang))
+                bar.update(100, translate_text("画面を更新しています...", lang))
             
-            doc.recompute()
+                doc.recompute()
             FreeCADGui.activeView().fitAll()
 
 FreeCADGui.addCommand('Ring_Magatama', Tool_Magatama())

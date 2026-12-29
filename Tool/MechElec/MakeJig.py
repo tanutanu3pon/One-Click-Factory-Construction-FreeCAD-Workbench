@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language
+from Core.Undo import undo_step
 
 # 【修正】TranslatedDialog を継承させて自動翻訳を有効化
 class JigOptionDialog(TranslatedDialog):
@@ -86,7 +87,10 @@ class Tool_MakeJig:
             QtWidgets.QMessageBox.warning(None, translate_text("エラー", lang), translate_text("有効な形状を持たないオブジェクトです。", lang))
             return
 
-        bbox = target_obj.Shape.BoundBox
+        # Part などの入れ物ごと動かしてあっても、見えている位置で測る
+        shape = target_obj.Shape.copy()
+        shape.Placement = target_obj.getGlobalPlacement()
+        bbox = shape.BoundBox
         size_x = bbox.XMax - bbox.XMin
         size_y = bbox.YMax - bbox.YMin
         size_z = bbox.ZMax - bbox.ZMin
@@ -117,14 +121,15 @@ class Tool_MakeJig:
             
             bar.update(80, translate_text("表示プロパティを調整中...", lang))
             
-            obj_jig = doc.addObject("Part::Feature", f"CardboardBox_for_{target_obj.Name}")
-            obj_jig.Shape = enclosing_box
+            with undo_step(doc, "CreateCardboardBox"):
+                obj_jig = doc.addObject("Part::Feature", f"CardboardBox_for_{target_obj.Name}")
+                obj_jig.Shape = enclosing_box
             
-            obj_jig.ViewObject.ShapeColor = (0.6, 0.8, 1.0)
-            obj_jig.ViewObject.Transparency = 75 
+                obj_jig.ViewObject.ShapeColor = (0.6, 0.8, 1.0)
+                obj_jig.ViewObject.Transparency = 75 
             
-            bar.update(100, translate_text("完了", lang))
-            doc.recompute()
+                bar.update(100, translate_text("完了", lang))
+                doc.recompute()
             FreeCADGui.activeView().fitAll()
 
         final_volume = jig_w * jig_l * jig_h

@@ -2661,5 +2661,15 @@
   "定規・三角スケールの作成": "Ruler & Triangular Scale Maker",
   "長さ・幅・厚みを指定して、定規・縮尺定規・三角スケールを作成します": "Create a ruler, a flat scale ruler or a triangular scale from length, width and thickness",
   "写真から3Dスキャン": "Photo to 3D Scan",
-  "カッティングマットの上の小物を周りから撮った写真を読み込み、立体にします": "Turn photos of a small object on a cutting mat into a 3D model"
+  "カッティングマットの上の小物を周りから撮った写真を読み込み、立体にします": "Turn photos of a small object on a cutting mat into a 3D model",
+    "線に沿って道路を作成": "Road Along a Line",
+    "ドラフトで描いた線や、読み込んだDXFなどの線を選んで、その線に沿った道路を作ります": "Select Draft lines or lines imported from DXF, and create a road that follows them",
+  "VRに書き出す": "Export to VR",
+  "作った物を、VRChat・cluster・Resonite・Questのブラウザーで使える形に変換します": "Convert your models for VRChat, cluster, Resonite and the Quest browser",
+  "ほかのCADに渡す": "Send to Another CAD",
+  "作った物を、SolidWorks・Fusion 360・ライノセラス・KiCadで開ける形で書き出します": "Export your models for SolidWorks, Fusion 360, Rhinoceros and KiCad",
+  "マインクラフトに建てる": "Build in Minecraft",
+  "作った物をブロックに置き換えて、パソコン版のマインクラフトに命令1つで建てます": "Turn your models into blocks and build them in Minecraft on a PC with one command",
+  "VRoid・VRMを読み込む": "Import VRoid / VRM",
+  "VRoid StudioのキャラクターやVRMのアバターを、色の付いた形として読み込みます": "Import VRoid Studio characters and VRM avatars as colored meshes"
 }

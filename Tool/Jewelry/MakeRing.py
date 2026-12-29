@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language
+from Core.Undo import undo_step
 
 class Tool_MakeRing:
     def GetResources(self):
@@ -113,12 +114,13 @@ class Tool_MakeRing:
 
             bar.update(90, translate_text("FreeCADオブジェクトへリングデータを登録中...", lang))
             type_labels = ["Flat", "SemiRound", "Round"]
-            obj = doc.addObject("Part::Feature", f"Size{size_num}_{type_labels[type_idx]}_{angle}deg")
-            obj.Shape = ring_shape
+            with undo_step(doc, "CreateRing"):
+                obj = doc.addObject("Part::Feature", f"Size{size_num}_{type_labels[type_idx]}_{angle}deg")
+                obj.Shape = ring_shape
             
-            bar.update(100, translate_text("画面を更新しています...", lang))
+                bar.update(100, translate_text("画面を更新しています...", lang))
 
-            doc.recompute()
+                doc.recompute()
             FreeCADGui.activeView().viewAxometric()
             FreeCADGui.activeView().fitAll()
 

@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language
+from Core.Undo import undo_step
 
 class Tool_ConnectJewelry:
     def GetResources(self):
@@ -61,10 +62,10 @@ class Tool_ConnectJewelry:
 
             # グローバル座標を正確に反映した形状を複製
             shape1 = obj1.Shape.copy()
-            shape1.transformShape(obj1.getGlobalPlacement().toMatrix())
+            shape1.Placement = obj1.getGlobalPlacement()
             
             shape2 = obj2.Shape.copy()
-            shape2.transformShape(obj2.getGlobalPlacement().toMatrix())
+            shape2.Placement = obj2.getGlobalPlacement()
 
             # サイズが大きい方を「指輪」、小さい方を「ダイヤ/飾り」として自動判定
             diag1 = shape1.BoundBox.DiagonalLength
@@ -122,18 +123,19 @@ class Tool_ConnectJewelry:
                 return
 
             new_label = f"Set_{obj_ring.Label}_{obj_daiya.Label}"
-            jewelry_obj = doc.addObject("Part::Feature", new_label)
-            jewelry_obj.Shape = fused_shape
+            with undo_step(doc, "ConnectJewelry"):
+                jewelry_obj = doc.addObject("Part::Feature", new_label)
+                jewelry_obj.Shape = fused_shape
             
-            if hasattr(obj_ring, "ViewObject") and hasattr(obj_ring.ViewObject, "ShapeColor"):
-                jewelry_obj.ViewObject.ShapeColor = obj_ring.ViewObject.ShapeColor
+                if hasattr(obj_ring, "ViewObject") and hasattr(obj_ring.ViewObject, "ShapeColor"):
+                    jewelry_obj.ViewObject.ShapeColor = obj_ring.ViewObject.ShapeColor
             
-            obj_ring.ViewObject.Visibility = False
-            obj_daiya.ViewObject.Visibility = False
+                obj_ring.ViewObject.Visibility = False
+                obj_daiya.ViewObject.Visibility = False
             
-            bar.update(100, translate_text("画面を更新しています...", lang))
+                bar.update(100, translate_text("画面を更新しています...", lang))
 
-            doc.recompute()
+                doc.recompute()
             FreeCADGui.Selection.clearSelection()
             FreeCADGui.Selection.addSelection(jewelry_obj)
             FreeCADGui.activeView().fitAll()

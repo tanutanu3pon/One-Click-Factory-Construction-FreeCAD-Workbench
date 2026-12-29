@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (C) 2026 Hori Lab (Representative: Kenji Horishima)
+     Made with ClickFactory Workbench for FreeCAD -->
+<html lang="@@LANG@@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@@TITLE@@</title>
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#cfdde8;font-family:"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;color:#1b2730}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;left:16px;top:14px;right:16px;pointer-events:none}
+h1{font-size:20px;line-height:1.3;margin:0 0 4px;font-weight:700}
+#info{font-size:14px;line-height:1.6}
+#bar{position:fixed;left:16px;bottom:20px;right:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;font-size:17px;font-weight:700;padding:12px 22px;border:0;border-radius:8px;background:#12507d;color:#fff;cursor:pointer}
+button.sub{background:#fff;color:#12507d}
+button:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+button[hidden]{display:none}
+#note{font-size:14px;line-height:1.5;max-width:46em;background:rgba(255,255,255,.86);padding:8px 12px;border-radius:8px}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<header><h1 id="title"></h1><div id="info"></div></header>
+<div id="bar"><button id="enter" hidden></button><button id="walk" class="sub"></button><div id="note"></div></div>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>
+"use strict";
+(() => {
+const D = JSON.parse(document.getElementById("data").textContent);
+const T = (ja, en) => D.english ? en : ja;
+const $ = id => document.getElementById(id);
+const size = [0, 1, 2].map(k => D.high[k] - D.low[k]);
+const centre = [0, 1, 2].map(k => (D.high[k] + D.low[k]) / 2);
+const reach = Math.max(Math.hypot(size[0], size[1], size[2]) / 2, 0.001);
+const show = v => v >= 1 ? v.toFixed(2) + " m" : (v * 1000).toFixed(v < 0.1 ? 1 : 0) + " mm";
+$("title").textContent = D.title;
+$("info").textContent = T(`幅 ${show(size[0])} × 奥行 ${show(size[2])} × 高さ ${show(size[1])}`,
+  `${show(size[0])} wide × ${show(size[2])} deep × ${show(size[1])} high`);
+
+const canvas = $("view");
+const gl = canvas.getContext("webgl2", {antialias: true, xrCompatible: false});
+if (!gl) { $("note").textContent = T("このブラウザーでは3D表示ができません。", "This browser cannot show 3D."); return; }
+
+// ---------------------------------------------------------------- 描画
+const compile = (type, text) => {
+  const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+};
+const program = gl.createProgram();
+gl.attachShader(program, compile(gl.VERTEX_SHADER, `#version 300 es
+layout(location=0) in vec3 p; layout(location=1) in vec3 n;
+uniform mat4 proj, view; uniform vec3 shift;
+out vec3 w, v;
+void main(){ w = p + shift; v = n; gl_Position = proj * view * vec4(w, 1.0); }`));
+gl.attachShader(program, compile(gl.FRAGMENT_SHADER, `#version 300 es
+precision highp float;
+in vec3 w, v; out vec4 o;
+uniform vec4 color; uniform vec3 eye; uniform float metal, rough, floorCell, fade;
+void main(){
+  vec3 sky = vec3(.812,.867,.910);
+  if (floorCell > 0.0) {
+    vec2 q = w.xz / floorCell, d = fwidth(q) * 1.2;
+    vec2 a = abs(fract(q - .5) - .5) / max(d, vec2(1e-6));
+    float line = (1.0 - min(min(a.x, a.y), 1.0)) * (1.0 - smoothstep(.25, .8, max(d.x, d.y)));
+    float far = clamp(length(w.xz - eye.xz) / fade, 0.0, 1.0);
+    o = vec4(mix(mix(vec3(.72,.77,.80), vec3(.47,.55,.61), line * .8), sky, far * far), 1.0);
+    return;
+  }
+  vec3 n = normalize(v), e = normalize(eye - w);
+  if (dot(n, e) < 0.0) n = -n;
+  vec3 l = normalize(vec3(.45,.85,.55)), h = normalize(l + e);
+  float sun = max(dot(n, l), 0.0), up = n.y * .5 + .5;
+  vec3 base = pow(color.rgb, vec3(2.2));
+  float shine = pow(max(dot(n, h), 0.0), mix(180.0, 6.0, rough)) * mix(1.1, .06, rough);
+  float edge = pow(1.0 - max(dot(n, e), 0.0), 4.0);
+  vec3 r = reflect(-e, n);
+  vec3 env = mix(vec3(.30,.29,.27), vec3(.80,.88,.96), smoothstep(-.3, .6, r.y));
+  vec3 lit = base * (sun * .95 + mix(vec3(.24,.22,.20), vec3(.52,.58,.64), up)) * (1.0 - metal * .75)
+           + mix(vec3(1.0), base, metal) * shine + env * mix(vec3(.04 + edge * .25), base * .9, metal) * (1.0 - rough * .7);
+  o = vec4(pow(min(lit, vec3(1.0)), vec3(1.0 / 2.2)), min(1.0, color.a + edge * .3 * step(color.a, .99)));
+}`));
+gl.linkProgram(program);
+if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+const U = {};
+for (const n of ["proj", "view", "shift", "color", "eye", "metal", "rough", "floorCell", "fade"]) U[n] = gl.getUniformLocation(program, n);
+
+const bytes = text => Uint8Array.from(atob(text), c => c.charCodeAt(0)).buffer;
+const solid = (verts, index) => {
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  return vao;
+};
+const parts = D.parts.map(p => {
+  const index = new Uint32Array(bytes(p.i)), verts = new Float32Array(bytes(p.v));
+  return {verts, index, vao: solid(verts, index), n: index.length, c: p.c, m: p.m, r: p.r};
+});
+const far = Math.max(60, reach * 12);
+const floor = solid(new Float32Array([-1, 0, -1, 0, 1, 0, 1, 0, -1, 0, 1, 0, 1, 0, 1, 0, 1, 0, -1, 0, 1, 0, 1, 0].map((v, i) => i % 6 < 3 ? v * far : v)),
+  new Uint32Array([0, 2, 1, 0, 3, 2]));
+gl.enable(gl.DEPTH_TEST); gl.clearColor(.812, .867, .910, 1);
+gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+// ---------------------------------------------------------------- 足元の高さ（道路や床の上を歩けるように）
+const big = reach > 2, G = 64, cells = new Map();
+const gx = Math.max(size[0], 1e-6) / G, gz = Math.max(size[2], 1e-6) / G;
+const spot = (v, k, g) => Math.max(0, Math.min(G - 1, Math.floor((v - D.low[k]) / g)));
+if (big) for (const p of parts) for (let i = 0; i < p.index.length; i += 3) {
+  const t = [0, 1, 2].map(k => { const o = p.index[i + k] * 6; return [p.verts[o], p.verts[o + 1], p.verts[o + 2]]; });
+  const up = (t[1][2] - t[0][2]) * (t[2][0] - t[0][0]) - (t[1][0] - t[0][0]) * (t[2][2] - t[0][2]);
+  if (up < 1e-9) continue;               // 上を向いた面だけ
+  const xs = t.map(q => q[0]), zs = t.map(q => q[2]);
+  for (let a = spot(Math.min(...xs), 0, gx); a <= spot(Math.max(...xs), 0, gx); a++)
+    for (let b = spot(Math.min(...zs), 2, gz); b <= spot(Math.max(...zs), 2, gz); b++) {
+      const key = a * G + b; if (!cells.has(key)) cells.set(key, []); cells.get(key).push(t);
+    }
+}
+const surface = (x, z, top) => {         // top より低い所で一番高い面。なければ null
+  let best = null;
+  for (const [a, b, c] of cells.get(spot(x, 0, gx) * G + spot(z, 2, gz)) || []) {
+    const d = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+    const u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / d, v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / d;
+    if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
+    const y = u * a[1] + v * b[1] + (1 - u - v) * c[1];
+    if (y <= top && (best === null || y > best)) best = y;
+  }
+  return best;
+};
+const ground = (x, z, now) => { const y = big ? surface(x, z, now + .6) : null; return y === null ? D.low[1] : Math.max(y, D.low[1]); };
+
+// 小さな物は、VR では目の前の高さに浮かべる
+const small = size[1] < 0.6 && reach < 0.8;
+let lift = 0, cell = 1;
+const draw = (proj, view, eye) => {
+  gl.uniformMatrix4fv(U.proj, false, proj); gl.uniformMatrix4fv(U.view, false, view); gl.uniform3fv(U.eye, eye);
+  gl.uniform1f(U.floorCell, cell); gl.uniform1f(U.fade, far * .9);
+  gl.disable(gl.BLEND); gl.depthMask(true);
+  gl.uniform3f(U.shift, 0, (lift ? 0 : D.low[1]) - 0.002 * Math.min(reach, 1), 0);
+  gl.bindVertexArray(floor); gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_INT, 0);
+  gl.uniform1f(U.floorCell, 0); gl.uniform3f(U.shift, 0, lift, 0);
+  for (const p of parts) {
+    const clear = p.c[3] < .999;
+    if (clear) { gl.enable(gl.BLEND); gl.depthMask(false); } else { gl.disable(gl.BLEND); gl.depthMask(true); }
+    gl.uniform4fv(U.color, p.c); gl.uniform1f(U.metal, p.m); gl.uniform1f(U.rough, p.r);
+    gl.bindVertexArray(p.vao); gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_INT, 0);
+  }
+  gl.depthMask(true);
+};
+
+// ---------------------------------------------------------------- 行列
+const persp = (fov, aspect, near, far) => {
+  const f = 1 / Math.tan(fov / 2), q = 1 / (near - far);
+  return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * q, -1, 0, 0, 2 * far * near * q, 0]);
+};
+const look = (eye, yaw, pitch) => {      // yaw=0 で -z を向く
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const x = [cy, 0, -sy], y = [sy * sp, cp, cy * sp], z = [sy * cp, -sp, cy * cp];
+  const d = a => -(a[0] * eye[0] + a[1] * eye[1] + a[2] * eye[2]);
+  return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, d(x), d(y), d(z), 1]);
+};
+const times = (a, b) => {
+  const o = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++)
+    for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k];
+  return o;
+};
+
+// ---------------------------------------------------------------- 画面での操作（回して見る／歩く）
+const orbit = {yaw: .6, pitch: -.45, dist: reach * 2.7};
+const person = {pos: [0, 1.6, 0], yaw: 0, pitch: 0};
+let walking = false, dirty = true;
+const keys = new Set();
+const startPlace = () => {              // [x, 足元の高さ, z, 向き]
+  const outside = [centre[0], D.low[1], centre[2] + size[2] / 2 + Math.max(1.0, Math.min(3, reach)), 0];
+  if (!big || size[1] > Math.max(size[0], size[2]) * .25) return outside;
+  const k = size[0] >= size[2] ? 0 : 2, near = [], next = [];
+  for (let i = 0; i < 90; i++) for (let j = 0; j < 90; j++) {      // 平たい物は、端の上に立って始める
+    const x = D.low[0] + size[0] * (i + .5) / 90, z = D.low[2] + size[2] * (j + .5) / 90, y = surface(x, z, Infinity);
+    if (y === null) continue;
+    const t = ((k ? z : x) - D.low[k]) / size[k];
+    if (t > .01 && t < .05) near.push([x, y, z]); else if (t > .07 && t < .16) next.push([x, y, z]);
+  }
+  if (!near.length || !next.length) return outside;
+  const mean = (a, i) => a.reduce((s, q) => s + q[i], 0) / a.length, mx = mean(near, 0), mz = mean(near, 2);
+  const at = near.reduce((a, q) => Math.hypot(q[0] - mx, q[2] - mz) < Math.hypot(a[0] - mx, a[2] - mz) ? q : a);
+  return [at[0], at[1], at[2], Math.atan2(at[0] - mean(next, 0), at[2] - mean(next, 2))];
+};
+const texts = () => {
+  $("walk").textContent = walking ? T("回して見る", "Orbit view") : T("人の目線で歩く", "Walk around");
+  const sub = walking ? T("W・A・S・D か矢印キーで移動（Shiftで速く）、ドラッグで見回します。", "Move with W A S D or arrow keys (Shift: faster). Drag to look around.")
+                      : T("ドラッグで回転、ホイールで拡大・縮小します。", "Drag to rotate, scroll to zoom.");
+  $("note").textContent = sub + vrNote;
+};
+let vrNote = "";
+$("walk").onclick = () => {
+  walking = !walking;
+  if (walking) { const s = startPlace(); person.pos = [s[0], s[1] + 1.6, s[2]]; person.yaw = s[3]; person.pitch = small ? -.6 : -.05; }
+  texts(); dirty = true;
+};
+const fingers = new Map(); let pinch = 0;
+canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); });
+for (const n of ["pointerup", "pointercancel"]) canvas.addEventListener(n, e => { fingers.delete(e.pointerId); pinch = 0; });
+canvas.addEventListener("pointermove", e => {
+  const old = fingers.get(e.pointerId); if (!old) return;
+  const dx = e.clientX - old[0], dy = e.clientY - old[1];
+  fingers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (fingers.size === 2) {
+    const [a, b] = [...fingers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch) orbit.dist *= pinch / d; pinch = d;
+  } else {
+    const t = walking ? person : orbit, s = walking ? .0035 : .008;
+    t.yaw += dx * s * (walking ? 1 : -1); t.pitch += dy * s * (walking ? 1 : -1);
+    t.pitch = Math.max(-1.5, Math.min(walking ? 1.5 : 1.2, t.pitch));
+  }
+  orbit.dist = Math.max(reach * .3, Math.min(reach * 10, orbit.dist)); dirty = true;
+});
+canvas.addEventListener("wheel", e => { e.preventDefault(); orbit.dist = Math.max(reach * .3, Math.min(reach * 10, orbit.dist * Math.exp(e.deltaY * .001))); dirty = true; }, {passive: false});
+addEventListener("keydown", e => { keys.add(e.code); if (walking && e.code.startsWith("Arrow")) e.preventDefault(); });
+addEventListener("keyup", e => keys.delete(e.code));
+addEventListener("blur", () => keys.clear());
+addEventListener("resize", () => dirty = true);
+const pressed = (...c) => c.some(k => keys.has(k)) ? 1 : 0;
+let last = 0;
+const frame = now => {
+  if (session) return;
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (walking) {
+    const f = pressed("KeyW", "ArrowUp") - pressed("KeyS", "ArrowDown"), r = pressed("KeyD", "ArrowRight") - pressed("KeyA", "ArrowLeft");
+    if (f || r) {
+      const v = (pressed("ShiftLeft", "ShiftRight") ? 8 : 2) * dt / Math.hypot(f, r), c = Math.cos(person.yaw), s = Math.sin(person.yaw);
+      person.pos[0] += (-s * f + c * r) * v; person.pos[2] += (-c * f - s * r) * v;
+      person.pos[1] = ground(person.pos[0], person.pos[2], person.pos[1] - 1.6) + 1.6; dirty = true;
+    }
+  }
+  if (dirty) {
+    dirty = false; lift = 0;
+    const q = Math.min(devicePixelRatio || 1, 2), w = Math.max(1, Math.round(innerWidth * q)), h = Math.max(1, Math.round(innerHeight * q));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    cell = walking ? 1 : [.001, .01, .1, 1, 10, 100].find(c => reach / c < 14) || 100;
+    let eye, view, near = Math.max(reach * .02, .0005);
+    if (walking) { eye = person.pos; view = look(eye, person.yaw, person.pitch); near = .02; }
+    else {
+      const cp = Math.cos(orbit.pitch), d = orbit.dist * Math.max(1, .75 * h / w + .25);
+      eye = [centre[0] + Math.sin(orbit.yaw) * cp * d, centre[1] - Math.sin(orbit.pitch) * d, centre[2] + Math.cos(orbit.yaw) * cp * d];
+      view = look(eye, orbit.yaw, orbit.pitch);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(program); draw(persp(.9, w / h, near, far * 3), view, eye);
+  }
+  requestAnimationFrame(frame);
+};
+
+// ---------------------------------------------------------------- VR
+let session = null, space = null, rig = null, turned = false;
+const enter = async () => {
+  try {
+    const s = await navigator.xr.requestSession("immersive-vr", {optionalFeatures: ["local-floor"]});
+    await gl.makeXRCompatible();
+    s.updateRenderState({baseLayer: new XRWebGLLayer(s, gl), depthNear: .02, depthFar: far * 3});
+    let floorLevel = true;
+    try { space = await s.requestReferenceSpace("local-floor"); }
+    catch (e) { space = await s.requestReferenceSpace("local"); floorLevel = false; }
+    const p = startPlace();
+    lift = small ? 1.3 - D.low[1] : 0; cell = 1;
+    const raise = floorLevel ? 0 : 1.6;
+    rig = small ? {x: centre[0], y: raise, z: centre[2] + size[2] / 2 + .55, yaw: 0, foot: 0, extra: raise}
+                : {x: p[0], y: p[1] + raise, z: p[2], yaw: p[3], foot: p[1], extra: raise};
+    session = s; last = 0;
+    s.addEventListener("end", () => { session = null; lift = 0; dirty = true; requestAnimationFrame(frame); });
+    s.requestAnimationFrame(vrFrame);
+  } catch (e) { vrNote = " " + T("VRを始められませんでした: ", "Could not start VR: ") + e.message; texts(); }
+};
+const vrFrame = (now, f) => {
+  const s = f.session; s.requestAnimationFrame(vrFrame);
+  const pose = f.getViewerPose(space); if (!pose) return;
+  const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
+  for (const src of s.inputSources) {
+    const a = src.gamepad && src.gamepad.axes; if (!a || a.length < 2) continue;
+    const x = a.length > 3 ? a[2] : a[0], y = a.length > 3 ? a[3] : a[1];
+    if (src.handedness === "right") {        // 右: 左右で向きを変える、上下で高さを変える
+      if (Math.abs(x) > .7 && !turned) {
+        turned = true;
+        const h = pose.transform.position, c0 = Math.cos(rig.yaw), s0 = Math.sin(rig.yaw);
+        const hx = rig.x + c0 * h.x + s0 * h.z, hz = rig.z - s0 * h.x + c0 * h.z;
+        rig.yaw -= Math.sign(x) * Math.PI / 6;
+        const c1 = Math.cos(rig.yaw), s1 = Math.sin(rig.yaw);
+        rig.x = hx - c1 * h.x - s1 * h.z; rig.z = hz + s1 * h.x - c1 * h.z;
+      } else if (Math.abs(x) < .4) turned = false;
+      if (Math.abs(y) > .3) rig.extra -= y * 1.5 * dt;
+    } else if (Math.hypot(x, y) > .15) {     // 左: 見ている方向へ移動
+      const m = pose.transform.matrix, yaw = Math.atan2(m[8], m[10]) + rig.yaw, c = Math.cos(yaw), q = Math.sin(yaw), v = 2.5 * dt;
+      rig.x += (c * x + q * y) * v; rig.z += (-q * x + c * y) * v;
+    }
+  }
+  if (big) {                             // 足元の面に合わせて上下する
+    const h = pose.transform.position, a = Math.cos(rig.yaw), b = Math.sin(rig.yaw);
+    rig.foot = ground(rig.x + a * h.x + b * h.z, rig.z - b * h.x + a * h.z, rig.foot);
+  }
+  rig.y = rig.foot + rig.extra;
+  const c = Math.cos(rig.yaw), q = Math.sin(rig.yaw);
+  const back = new Float32Array([c, 0, q, 0, 0, 1, 0, 0, -q, 0, c, 0, -(c * rig.x - q * rig.z), -rig.y, -(q * rig.x + c * rig.z), 1]);
+  const layer = s.renderState.baseLayer;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(program);
+  for (const v of pose.views) {
+    const r = layer.getViewport(v); gl.viewport(r.x, r.y, r.width, r.height);
+    const p = v.transform.position;
+    draw(v.projectionMatrix, times(v.transform.inverse.matrix, back), [rig.x + c * p.x + q * p.z, rig.y + p.y, rig.z - q * p.x + c * p.z]);
+  }
+};
+$("enter").textContent = T("VRで見る", "Enter VR");
+$("enter").onclick = enter;
+if (!window.isSecureContext || location.protocol === "file:")
+  vrNote = " " + T("VRで見るには、このファイルを https:// で始まるページに置いて、Questのブラウザーで開いてください。", "For VR, put this file on an https:// page and open it in the Quest browser.");
+else if (navigator.xr)
+  navigator.xr.isSessionSupported("immersive-vr").then(ok => {
+    $("enter").hidden = !ok;
+    if (ok) vrNote = " " + T("VRでは、左スティックで移動、右スティックで向きと高さを変えます。", "In VR: left stick moves, right stick turns and changes height.");
+    texts();
+  });
+texts();
+requestAnimationFrame(frame);
+window.__viewer = {parts: parts.length, get session() { return session; }, get rig() { return rig; }};
+})();
+</script>
+</body>
+</html>
