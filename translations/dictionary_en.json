@@ -2671,5 +2671,9 @@
   "マインクラフトに建てる": "Build in Minecraft",
   "作った物をブロックに置き換えて、パソコン版のマインクラフトに命令1つで建てます": "Turn your models into blocks and build them in Minecraft on a PC with one command",
   "VRoid・VRMを読み込む": "Import VRoid / VRM",
-  "VRoid StudioのキャラクターやVRMのアバターを、色の付いた形として読み込みます": "Import VRoid Studio characters and VRM avatars as colored meshes"
+  "VRoid StudioのキャラクターやVRMのアバターを、色の付いた形として読み込みます": "Import VRoid Studio characters and VRM avatars as colored meshes",
+  "Jw_cadの図面を読み込む": "Import a Jw_cad Drawing",
+  "Jw_cadの図面（.jww）を、DXFに変えずにそのまま実寸で読み込みます": "Import Jw_cad drawings (.jww) at real size, without converting them to DXF",
+  "Jw_cadに書き出す": "Export to Jw_cad",
+  "作った物を、用紙と縮尺を選んでJw_cadの図面（.jww）にします。立体は三面図にもできます": "Turn your models into a Jw_cad drawing (.jww) with the paper and scale you choose. Solids can be drawn as three views"
 }

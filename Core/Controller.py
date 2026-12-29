@@ -318,8 +318,10 @@ RING_CATEGORIES = [
         "icon_file": "cat_convert.png",
         "icon_from_cmd": "Ring_ExportVR",
         "tools": [
+            {"module": "ImportJWW", "id": "Ring_ImportJWW"},
             {"module": "ImportVRM", "id": "Ring_ImportVRM"},
             {"module": "ExportVR", "id": "Ring_ExportVR"},
+            {"module": "ExportJWW", "id": "Ring_ExportJWW"},
             {"module": "ExportCAD", "id": "Ring_ExportCAD"},
             {"module": "ExportMinecraft", "id": "Ring_ExportMinecraft"},
         ],

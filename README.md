@@ -10,7 +10,11 @@ Designed for both beginners and professionals, it generates accurate 3D models i
 
 ---
 
-## What's New in 2026.12.31
+## What's New in 2027.01.01
+- **Jw_cad (.jww) import and export (experimental)**: opens drawings of Jw_cad, a popular 2D CAD in Japan, directly at real size, and writes plans, elevations and three-view drawings. No DXF needed.
+- Three-view drawings also work with free-form surfaces and meshes, such as VRoid characters.
+
+### 2026.12.31
 - **Road along a line**: follows any drawn or DXF-imported line, with clothoid transitions, superelevation, widening, road marking and quantities.
 - **New Import / Export menu**: VRoid / VRM characters in color, VR (VRChat, cluster, Resonite, Quest browser), other CAD software (STEP for SolidWorks, Fusion 360 and Rhinoceros; STEP and board outline DXF for KiCad), and Minecraft on a PC (experimental).
 - Undo now takes back a whole operation in one step in 9 more tools.
@@ -36,6 +40,7 @@ Designed for both beginners and professionals, it generates accurate 3D models i
 - **Import & Export (VR)**: One-click export for VRChat (OBJ for Unity), cluster, Resonite (GLB), and the Quest browser (a single HTML file with a built-in WebXR viewer; walk on your own road at real size).
 - **Other CAD Software**: STEP with colors for SolidWorks, Fusion 360 and Rhinoceros, plus STEP and board outline DXF for KiCad.
 - **Minecraft (experimental)**: Turns your models into blocks and exports files for Java and Bedrock (Windows) that build them with one command. Not an official Minecraft product.
+- **Jw_cad (.jww) Import & Export (experimental)**: Opens Jw_cad drawings directly at real size, without DXF. Writes lines, solids and meshes (plan, front, right side or three views) as a Jw_cad drawing with the paper and scale you choose.
 - **VRoid / VRM Import**: Brings VRoid Studio characters (.vrm / .fvp) into FreeCAD as colored meshes.
 - **Presentation & Estimation**: Turntable camera orbit presentation with lighting/palette styling, and weight estimation for precious metals & 3D printing resins.
 
@@ -96,6 +101,10 @@ FreeCAD向けの多機能3Dモデリング拡張パッケージです。ジュ�
 
 ![ClickFactory 全体紹介](img/title1.png)
 
+### 2027.01.01 の新しい点
+- **Jw_cad（.jww）の読み込みと書き出し（試験版）**: DXFに変えずに、図面を実寸でそのまま読み込み。平面図・正面図・右側面図・三面図をJw_cadの図面として書き出し
+- 三面図は、滑らかな曲面の物や、VRoidのキャラクターなどのメッシュにも対応しました。
+
 ### 2026.12.31 の新しい点
 - **線に沿って道路を作成**: 描いた線やDXFの線に沿った道路。クロソイド曲線・片勾配・拡幅・白線・数量計算に対応しました。
 - **「読込・書出」メニューを新設**: VRoid・VRMのキャラクターを色付きで読み込み、VR（VRChat・cluster・Resonite・Questのブラウザー）、ほかのCAD（SolidWorks・Fusion 360・ライノセラス用のSTEP、KiCad用のSTEPと基板外形DXF）、パソコン版マインクラフト（試験版）への書き出し
@@ -121,6 +130,7 @@ FreeCAD向けの多機能3Dモデリング拡張パッケージです。ジュ�
 - **読込・書出（VR）**: VRChat（Unity用のOBJ）・cluster・Resonite（GLB）・Questのブラウザー（HTML 1つ。作った道路の上を実物大で歩けます）へのワンクリック書き出し
 - **ほかのCADへの書き出し**: SolidWorks・Fusion 360・ライノセラス用の色付きSTEP、KiCad用のSTEPと基板外形DXF
 - **マインクラフト（試験版）**: 作った物をブロックに置き換え、Java版・統合版（Windows）で命令1つで建てられるファイルを書き出し（Minecraftの公式製品ではありません）
+- **Jw_cad（.jww）の読み込みと書き出し（試験版）**: 図面をDXFに変えずにそのまま実寸で読み込み。線・立体・メッシュ（平面図・正面図・右側面図・三面図）を、用紙と縮尺を選んでJw_cadの図面に書き出し
 - **VRoid・VRMの読み込み**: VRoid Studioのキャラクター（.vrm / .fvp）を、色の付いたメッシュとして読み込み
 - **演出・重量試算**: 光源調整・カラーパレット着色・カメラ旋回演出プレゼンター、貴金属および3Dプリント樹脂の重量計算
 
