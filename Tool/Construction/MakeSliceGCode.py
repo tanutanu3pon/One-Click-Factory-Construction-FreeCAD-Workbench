@@ -17,6 +17,209 @@ from Core.Language import get_language
 # モードレスダイアログがGCで破棄されないようモジュールスコープで保持
 _slice_dialog_window = None
 
+# 寸法表示の色 (赤 0〜1, 緑 0〜1, 青 0〜1)
+RISE_COLOR = (1.0, 0.45, 0.0)      # 段が上がる区間
+DIM_COLOR = (0.80, 0.08, 0.22)     # 寸法線と吹き出し
+DIM_FONT_SIZE = 12
+DIM_NODE_NAME = "RingSliceDimensions"
+
+
+def _fmt_mm(value):
+    """12.0 -> "12"、12.34 -> "12.3" のように表示用に丸める"""
+    return f"{round(float(value), 1):g}"
+
+
+def _path_length(pts):
+    return sum((pts[i] - pts[i - 1]).Length for i in range(1, len(pts)))
+
+
+def _point_on_path(pts, ratio):
+    """折れ線の全長に対する割合 (0〜1) の位置を返す"""
+    target = _path_length(pts) * ratio
+    acc = 0.0
+    for i in range(1, len(pts)):
+        seg = (pts[i] - pts[i - 1]).Length
+        if seg > 1e-9 and acc + seg >= target:
+            return pts[i - 1] + (pts[i] - pts[i - 1]) * ((target - acc) / seg)
+        acc += seg
+    return pts[-1]
+
+
+def _side_vector(p1, p2):
+    """進行方向の右側（反時計回りの経路では外側）を向く水平な単位ベクトル"""
+    dx, dy = p2.x - p1.x, p2.y - p1.y
+    length = math.hypot(dx, dy)
+    if length < 1e-9:
+        return None
+    return FreeCAD.Vector(dy / length, -dx / length, 0.0)
+
+
+def _offset_path(pts, dist):
+    """経路に沿った寸法線を描くため、折れ線を水平方向の外側へずらす"""
+    sides = [_side_vector(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+    known = [s for s in sides if s is not None]
+    if not known:
+        return [FreeCAD.Vector(p.x, p.y, p.z) for p in pts]
+    last = known[0]
+    for i, side in enumerate(sides):
+        if side is None:
+            sides[i] = last
+        last = sides[i]
+
+    result = []
+    for i, p in enumerate(pts):
+        before = sides[max(0, i - 1)]
+        after = sides[min(i, len(sides) - 1)]
+        mx, my = before.x + after.x, before.y + after.y
+        m_len = math.hypot(mx, my)
+        if m_len < 1e-6:
+            mx, my, scale = after.x, after.y, 1.0
+        else:
+            mx, my = mx / m_len, my / m_len
+            scale = min(2.0, 1.0 / max(0.5, mx * after.x + my * after.y))
+        result.append(FreeCAD.Vector(p.x + mx * dist * scale, p.y + my * dist * scale, p.z))
+    return result
+
+
+def _arrow_lines(tip, toward, size):
+    """tip を先端とし、toward の方向から来る矢印の羽根2本"""
+    d = toward - tip
+    if d.Length < 1e-9:
+        return []
+    d = d * (1.0 / d.Length)
+    wing = FreeCAD.Vector(-d.y, d.x, 0.0)
+    if wing.Length < 0.1:  # 縦向きの寸法線
+        wing = FreeCAD.Vector(1.0, 0.0, 0.0)
+    wing = wing * (1.0 / wing.Length)
+    return [[tip, tip + d * size + wing * (size * 0.35)],
+            [tip, tip + d * size - wing * (size * 0.35)]]
+
+
+def build_rise_annotation(rise, model_size, is_en=False):
+    """1か所の段上がりについて、寸法線の折れ線と文字の位置を計算する
+
+    戻り値: (lines, labels)  lines = [[点, 点, ...], ...]  labels = [(位置, [行, ...]), ...]
+    """
+    lines, labels = [], []
+    ramp, flat = rise["ramp_pts"], rise["flat_pts"]
+    pitch = rise["next_z"] - rise["base_z"]
+    dist = max(model_size * 0.035, 1.0)
+    head = model_size * 0.010
+    side = None
+
+    def _add_path_dim(pts, text):
+        length = _path_length(pts)
+        off = _offset_path(pts, dist)
+        for a, b in ((pts[0], off[0]), (pts[-1], off[-1])):
+            lines.append([a, a + (b - a) * 1.25])
+        lines.append(off)
+        size = min(head, length * 0.25)
+        lines.extend(_arrow_lines(off[0], _point_on_path(off, 0.05), size))
+        lines.extend(_arrow_lines(off[-1], _point_on_path(off, 0.95), size))
+        labels.append((_point_on_path(off, 0.5), [text]))
+
+    if len(ramp) >= 2:
+        _add_path_dim(ramp, _fmt_mm(rise["ramp_len"]))
+    if len(flat) >= 2:
+        _add_path_dim(flat, _fmt_mm(rise["flat_len"]))
+
+    # 段差（積層ピッチ）の縦の寸法線: 次の段が始まる位置の外側に描く
+    end = rise["end"]
+    for pts in (flat, ramp, rise["last_seg"]):
+        if len(pts) >= 2:
+            side = _side_vector(pts[-2], pts[-1])
+            if side is not None:
+                break
+    if side is None:
+        side = FreeCAD.Vector(1.0, 0.0, 0.0)
+    foot = FreeCAD.Vector(end.x, end.y, rise["base_z"]) + side * (dist * 2.2)
+    top = FreeCAD.Vector(end.x, end.y, rise["next_z"]) + side * (dist * 2.2)
+    lines.append([FreeCAD.Vector(end.x, end.y, rise["base_z"]), foot + side * (dist * 0.25)])
+    lines.append([FreeCAD.Vector(end.x, end.y, rise["next_z"]), top + side * (dist * 0.25)])
+    lines.append([foot, top])
+    v_head = min(head, max(pitch, 0.0) * 0.3)
+    lines.extend(_arrow_lines(foot, top, v_head))
+    lines.extend(_arrow_lines(top, foot, v_head))
+    labels.append((top + side * (dist * 1.1), [_fmt_mm(pitch)]))
+
+    # 吹き出し: 上がる区間の中央から、外側の上へ引き出す
+    if len(ramp) >= 2:
+        anchor = _point_on_path(ramp, 0.5)
+        c_side = _side_vector(_point_on_path(ramp, 0.45), _point_on_path(ramp, 0.55)) or side
+    else:
+        anchor, c_side = top - side * (dist * 2.2), side
+    back = FreeCAD.Vector(c_side.y, -c_side.x, 0.0)  # 進んできた方向（色分けした区間を隠さない）
+    box = (
+        anchor + c_side * (model_size * 0.08) + back * (model_size * 0.20)
+        + FreeCAD.Vector(0, 0, model_size * 0.16)
+    )
+    lines.append([anchor, box])
+
+    layer = rise["layer"]
+    z1, z2 = _fmt_mm(rise["base_z"]), _fmt_mm(rise["next_z"])
+
+    def _with_setting(actual, setting):
+        text = f"{_fmt_mm(actual)} mm"
+        if abs(actual - setting) > 0.05:
+            text += f" (set {_fmt_mm(setting)})" if is_en else f"（設定 {_fmt_mm(setting)}）"
+        return text
+
+    if is_en:
+        rows = [f"Layer {layer} to {layer + 1}", f"Z {z1} to {z2} (+{_fmt_mm(pitch)}) mm"]
+        if len(ramp) >= 2:
+            rows.append("Ramp " + _with_setting(rise["ramp_len"], rise["ramp_set"]))
+            rows.append("Interval " + _with_setting(rise["flat_len"], rise["flat_set"]))
+    else:
+        rows = [f"{layer}段目 → {layer + 1}段目", f"高さ Z {z1} → {z2} mm（+{_fmt_mm(pitch)}）"]
+        if len(ramp) >= 2:
+            rows.append("助走 " + _with_setting(rise["ramp_len"], rise["ramp_set"]))
+            rows.append("平坦 " + _with_setting(rise["flat_len"], rise["flat_set"]))
+    labels.append((box, rows))
+    return lines, labels
+
+
+def _make_line_node(coin, polylines, color, width):
+    sep = coin.SoSeparator()
+    base = coin.SoBaseColor()
+    base.rgb.setValue(*color)
+    style = coin.SoDrawStyle()
+    style.lineWidth.setValue(width)
+    pts = [(p.x, p.y, p.z) for line in polylines for p in line]
+    coords = coin.SoCoordinate3()
+    coords.point.setValues(0, len(pts), pts)
+    line_set = coin.SoLineSet()
+    line_set.numVertices.setValues(0, len(polylines), [len(line) for line in polylines])
+    for node in (base, style, coords, line_set):
+        sep.addChild(node)
+    return sep
+
+
+def _make_label_node(coin, pos, rows, color):
+    """画面の向きに関係なく読める枠付きの文字（使えない環境では普通の文字）"""
+    sep = coin.SoSeparator()
+    move = coin.SoTranslation()
+    move.translation.setValue(pos.x, pos.y, pos.z)
+    sep.addChild(move)
+    try:
+        label = coin.SoType.fromName("SoFrameLabel").createInstance()
+        label.string.setValues(0, len(rows), rows)
+        label.textColor.setValue(1.0, 1.0, 1.0)
+        label.backgroundColor.setValue(*color)
+        label.size.setValue(DIM_FONT_SIZE)
+        label.horAlignment.setValue(coin.SoImage.CENTER)
+        label.vertAlignment.setValue(coin.SoImage.HALF)
+        sep.addChild(label)
+    except Exception:
+        base = coin.SoBaseColor()
+        base.rgb.setValue(*color)
+        font = coin.SoFont()
+        font.size.setValue(DIM_FONT_SIZE + 4)
+        text = coin.SoText2()
+        text.string.setValues(0, len(rows), rows)
+        for node in (base, font, text):
+            sep.addChild(node)
+    return sep
+
 
 class SliceGCodeDialog(TranslatedDialog):
     """開いたまま3Dビューを操作でき、閉じた後もスライス経路を保持できるスライサーダイアログ"""
@@ -171,6 +374,28 @@ class SliceGCodeDialog(TranslatedDialog):
         self.chk_keep_path.setChecked(True)
         main_layout.addWidget(self.chk_keep_path)
 
+        # 段が上がる箇所の寸法線と吹き出し（画面表示だけ。ファイルやGコードには入らない）
+        dim_row = QtWidgets.QHBoxLayout()
+        self.chk_dims = QtWidgets.QCheckBox(
+            "Show dimensions where the path rises" if is_en
+            else "段が上がる箇所に寸法線を表示する"
+        )
+        self.chk_dims.setChecked(True)
+        self.spin_dim_layer = QtWidgets.QSpinBox()
+        self.spin_dim_layer.setRange(1, 1)
+        self.spin_dim_layer.setValue(1)
+        self.spin_dim_layer.setPrefix("Layer " if is_en else "")
+        self.spin_dim_layer.setSuffix("" if is_en else " 段目")
+        self.spin_dim_layer.setToolTip(
+            "Layer whose rise to the next layer is dimensioned" if is_en
+            else "この段から次の段へ上がる箇所の寸法を表示します"
+        )
+        self.chk_dims.toggled.connect(self.on_dimension_option_changed)
+        self.spin_dim_layer.valueChanged.connect(self.on_dimension_option_changed)
+        dim_row.addWidget(self.chk_dims, 1)
+        dim_row.addWidget(self.spin_dim_layer)
+        main_layout.addLayout(dim_row)
+
         msg = (
             "<p style='color:green; margin-top:4px; margin-bottom:4px;'>"
             "※このウィンドウを開いたまま3D画面を回転・拡大して確認できます。<br>"
@@ -230,6 +455,24 @@ class SliceGCodeDialog(TranslatedDialog):
             "keep_path": self.chk_keep_path.isChecked(),
         }
 
+    def on_dimension_option_changed(self, *_args):
+        self.spin_dim_layer.setEnabled(self.chk_dims.isChecked())
+        self._refresh_dimensions()
+
+    def _refresh_dimensions(self):
+        """計算済みの経路から寸法線を描き直す（経路は計算し直さない）"""
+        doc, _ = self._get_target_obj()
+        if doc is None:
+            return
+        layers = self.tool.get_rise_layers(doc)
+        if layers and self.spin_dim_layer.maximum() != layers[-1]:
+            blocked = self.spin_dim_layer.blockSignals(True)
+            self.spin_dim_layer.setRange(1, layers[-1])
+            self.spin_dim_layer.blockSignals(blocked)
+        self.tool.show_dimensions(
+            doc, self.spin_dim_layer.value(), self.chk_dims.isChecked()
+        )
+
     def on_reselect_target(self):
         lang = get_language()
         sel = FreeCADGui.Selection.getSelection()
@@ -288,6 +531,7 @@ class SliceGCodeDialog(TranslatedDialog):
         res = self.tool.build_and_show_slice_path(doc, target_obj, vals, parent_widget=self)
         if res is not None:
             _, layers_count, pts_count = res
+            self._refresh_dimensions()
             self._apply_target_transparency(vals["make_transparent"])
             if lang == "English":
                 self.lbl_status.setText(
@@ -325,6 +569,7 @@ class SliceGCodeDialog(TranslatedDialog):
         )
         if saved:
             if vals["keep_path"]:
+                self._refresh_dimensions()
                 self._apply_target_transparency(vals["make_transparent"])
                 if lang == "English":
                     self.lbl_status.setText(
@@ -363,9 +608,86 @@ class Tool_MakeSliceGCode:
             'ToolTip': "選択したモデルから建設3Dプリンター用の連続スパイラル経路とGコードを作成します"
         }
 
+    def get_rise_layers(self, doc):
+        """段が上がる箇所を計算済みの段番号の一覧（doc の経路でなければ空）"""
+        if doc is None or getattr(self, "_rise_doc", None) != doc.Name:
+            return []
+        return [r["layer"] for r in getattr(self, "_rises", [])]
+
+    def clear_dimensions(self, doc):
+        """経路オブジェクトに付けた寸法線の表示を取り除く"""
+        obj = doc.getObject("Slice_Path_Preview") if doc is not None else None
+        if obj is None or getattr(obj, "ViewObject", None) is None:
+            return
+        try:
+            root = obj.ViewObject.RootNode
+            for i in range(root.getNumChildren() - 1, -1, -1):
+                name = root.getChild(i).getName()
+                name = name.getString() if hasattr(name, "getString") else str(name)
+                if name == DIM_NODE_NAME:
+                    root.removeChild(i)
+        except Exception as e:
+            FreeCAD.Console.PrintWarning(f"Slice dimensions: {e}\n")
+
+    def show_dimensions(self, doc, layer, visible=True):
+        """段が上がる区間の色分けと、選んだ段の寸法線・吹き出しを3D画面に描く
+
+        3D画面の表示部品だけを使うので、モデル・保存ファイル・Gコードは変わらない。
+        """
+        self.clear_dimensions(doc)
+        if not visible or not self.get_rise_layers(doc):
+            return False
+        obj = doc.getObject("Slice_Path_Preview")
+        if obj is None or getattr(obj, "ViewObject", None) is None:
+            return False
+
+        try:
+            from pivy import coin
+
+            rise = next((r for r in self._rises if r["layer"] == layer), None)
+            if rise is None:
+                rise = min(self._rises, key=lambda r: abs(r["layer"] - layer))
+            lines, labels = build_rise_annotation(
+                rise, self._rise_model_size, get_language() == "English"
+            )
+
+            # 壁の裏側に隠れないよう、いつも手前に描く
+            group = coin.SoAnnotation()
+            pick = coin.SoPickStyle()
+            pick.style.setValue(coin.SoPickStyle.UNPICKABLE)
+            light = coin.SoLightModel()
+            light.model.setValue(coin.SoLightModel.BASE_COLOR)
+            group.addChild(pick)
+            group.addChild(light)
+            ramps = [r["ramp_pts"] for r in self._rises if len(r["ramp_pts"]) >= 2]
+            if ramps:
+                group.addChild(_make_line_node(coin, ramps, RISE_COLOR, 5.0))
+            group.addChild(_make_line_node(coin, lines, DIM_COLOR, 2.0))
+            for pos, rows in labels:
+                group.addChild(_make_label_node(coin, pos, rows, DIM_COLOR))
+
+            # ツリーで経路を非表示にしたら、寸法線も一緒に消えるようにする
+            switch = coin.SoSwitch()
+            switch.setName(DIM_NODE_NAME)
+            for _ in range(16):
+                switch.addChild(group)
+            try:
+                switch.whichChild.connectFrom(obj.ViewObject.SwitchNode.whichChild)
+            except Exception:
+                switch.whichChild.setValue(0)
+            obj.ViewObject.RootNode.addChild(switch)
+            FreeCADGui.updateGui()
+            return True
+        except Exception as e:
+            FreeCAD.Console.PrintWarning(f"Slice dimensions: {e}\n")
+            return False
+
     def remove_preview_object(self, doc=None):
         doc = doc or FreeCAD.activeDocument()
         if doc is not None:
+            if getattr(self, "_rise_doc", None) == doc.Name:
+                self._rises = []
+                self._rise_doc = None
             old_preview = doc.getObject("Slice_Path_Preview")
             if old_preview is not None:
                 try:
@@ -517,6 +839,7 @@ class Tool_MakeSliceGCode:
         slice_width=0.0, inward_offset=False, progress_cb=None, lang="日本語"
     ):
         """モデルを水平切断し、Z軸を補間しながら一番上まで1本の連続した線を計算する"""
+        self._new_rises = []  # 段が上がる箇所の記録（寸法線の表示用）
         if not shape or shape.isNull():
             return [], 0
 
@@ -680,10 +1003,43 @@ class Tool_MakeSliceGCode:
 
                     prev_pt = new_pt
 
+                if total_length > 0.0 and layer_idx < layers_count - 1 and next_z - base_z > 1e-6:
+                    self._new_rises.append(self._make_rise_record(
+                        layer_idx + 1, final_points, base_z, next_z, flat_length, ramp_end_length,
+                        eff_ramp > 0.001 and ramp_span > 1e-6, float(ramp_dist), float(interval_dist)
+                    ))
+
             except Exception as e:
                 FreeCAD.Console.PrintError(f"Layer {layer_idx} 切断エラー: {str(e)}\n")
 
         return spiral_points, layers_count
+
+    @staticmethod
+    def _make_rise_record(layer, final_points, base_z, next_z, rise_start, rise_end,
+                          has_ramp, ramp_set, flat_set):
+        """1つの段の「上がる区間」と「登り切った後の平坦な区間」を取り出す"""
+        eps = 1e-6
+        ramp_pts, flat_pts = [], []
+        span = max(rise_end - rise_start, eps)
+        if has_ramp:
+            for pt, c_len in final_points:
+                if rise_start - eps <= c_len <= rise_end + eps:
+                    ratio = min(1.0, max(0.0, (c_len - rise_start) / span))
+                    ramp_pts.append(FreeCAD.Vector(pt.x, pt.y, base_z + ratio * (next_z - base_z)))
+                if c_len >= rise_end - eps:
+                    flat_pts.append(FreeCAD.Vector(pt.x, pt.y, next_z))
+        last_pt, total = final_points[-1]
+        if total - rise_end < 0.05:
+            flat_pts = []
+        return {
+            "layer": layer, "base_z": base_z, "next_z": next_z,
+            "ramp_pts": ramp_pts, "flat_pts": flat_pts,
+            "ramp_len": rise_end - rise_start if has_ramp else 0.0,
+            "flat_len": total - rise_end if has_ramp else 0.0,
+            "ramp_set": ramp_set, "flat_set": flat_set,
+            "end": FreeCAD.Vector(last_pt.x, last_pt.y, next_z),
+            "last_seg": [p for p, _ in final_points[-2:]],
+        }
 
     def _upsert_slice_object(self, doc, spiral_points):
         """Slice_Path_Preview オブジェクトを消さずに作成・更新し、視認性を最大化する"""
@@ -694,6 +1050,9 @@ class Tool_MakeSliceGCode:
             preview_obj = doc.addObject("Part::Feature", "Slice_Path_Preview")
 
         preview_obj.Shape = polygon_shape
+        self._rises = list(getattr(self, "_new_rises", []))
+        self._rise_doc = doc.Name
+        self._rise_model_size = max(polygon_shape.BoundBox.DiagonalLength, 1.0)
         if hasattr(preview_obj, "ViewObject") and preview_obj.ViewObject is not None:
             preview_obj.ViewObject.Visibility = True
             preview_obj.ViewObject.LineColor = (0.0, 0.45, 1.0)

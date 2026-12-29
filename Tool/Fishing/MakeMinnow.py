@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language
+from Core.Parts import begin_parts, bundle_parts
 
 
 def _exec_dialog(dlg):
@@ -557,6 +558,7 @@ class Tool_MakeMinnow:
 
         doc = FreeCAD.activeDocument() or FreeCAD.newDocument("LureDesign")
         doc.openTransaction("CreateMinnow")
+        begin_parts(doc)
         committed = False
 
         try:
@@ -738,6 +740,7 @@ class Tool_MakeMinnow:
                                 pass
 
                 doc.recompute()
+                bundle_parts(doc, "ミノー・クランク")
                 doc.commitTransaction()
                 committed = True
                 bar.update(100, translate_text("完了", lang))

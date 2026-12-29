@@ -2651,5 +2651,15 @@
   "ルアー生成中にエラーが発生しました": "An error occurred while creating: Minnow / Crankbait Lure",
   "ロッドスタンド生成中にエラーが発生しました": "An error occurred while creating: Fishing Rod Stand",
   "オモリ生成中にエラーが発生しました": "An error occurred while creating: Sinkers & Balance Rig",
-  "モールド生成中にエラーが発生しました": "An error occurred while creating: Soft Lure Mold"
+  "モールド生成中にエラーが発生しました": "An error occurred while creating: Soft Lure Mold",
+  "点字プレート作成": "Braille Plate Maker",
+  "かな・数字・英字を点字に変換し、JISの寸法に合わせた点字プレートを作成します": "Convert kana, numbers and letters to braille and create a plate with JIS dimensions",
+  "QRコードプレート作成": "QR Code Plate Maker",
+  "URL・文章・Wi-Fiの設定からQRコードを作り、ボタン1つで立体のプレートにします": "Create a QR code from a URL, text or Wi-Fi settings and turn it into a 3D plate with one click",
+  "測量鋲・境界標の作成": "Survey Marker Maker",
+  "測量鋲、傘（明示板）、境界プレート、プラスチック杭、コンクリート杭を作成します": "Create survey nails, colored umbrella discs, boundary plates, and plastic or concrete boundary piles",
+  "定規・三角スケールの作成": "Ruler & Triangular Scale Maker",
+  "長さ・幅・厚みを指定して、定規・縮尺定規・三角スケールを作成します": "Create a ruler, a flat scale ruler or a triangular scale from length, width and thickness",
+  "写真から3Dスキャン": "Photo to 3D Scan",
+  "カッティングマットの上の小物を周りから撮った写真を読み込み、立体にします": "Turn photos of a small object on a cutting mat into a 3D model"
 }

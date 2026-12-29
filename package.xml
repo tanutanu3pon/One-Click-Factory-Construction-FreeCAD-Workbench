@@ -2,8 +2,8 @@
 <package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
   <name>ClickFactory Workbench</name>
   <description>Jewelry, Accessories, Daily Goods, and Civil Engineering Structure Design Workbench for FreeCAD.</description>
-  <version>2026.12.29</version>
-  <date>2026-12-29</date>
+  <version>2026.12.30</version>
+  <date>2026-12-30</date>
 
   <!-- 管理者・作者情報（屋号: Hori Lab／代表: 堀島健司） -->
   <maintainer email="horishima.lab@gmail.com">Hori Lab</maintainer>
@@ -14,7 +14,8 @@
 
   <!-- リポジトリ・ウェブサイト情報 -->
   <url type="repository" branch="main">https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench</url>
-  <url type="readme">https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench/blob/main/README.md</url>
+  <url type="readme">https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench/raw/main/README.md</url>
+  <url type="bugtracker">https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench/issues</url>
 
   <!-- アイコン情報 -->
   <icon>icons/main.png</icon>

@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language
+from Core.Parts import begin_parts, bundle_parts
 
 
 def _exec_dialog(dlg):
@@ -184,6 +185,7 @@ class Tool_MakeWormMold:
 
         doc = FreeCAD.activeDocument() or FreeCAD.newDocument("WormMoldDesign")
         doc.openTransaction("CreateWormMold")
+        begin_parts(doc)
         committed = False
 
         try:
@@ -274,6 +276,7 @@ class Tool_MakeWormMold:
                         o_w.ViewObject.DisplayMode = "Shaded"
 
                 doc.recompute()
+                bundle_parts(doc, "ワーム用モールド（型）")
                 doc.commitTransaction()
                 committed = True
                 bar.update(100, translate_text("完了", lang))

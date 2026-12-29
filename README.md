@@ -10,15 +10,23 @@ Designed for both beginners and professionals, it generates accurate 3D models i
 
 ---
 
+## What's New in 2026.12.30
+- New tools: braille plates, QR code plates, survey markers, rulers & triangular scales, and photo to 3D scan (experimental).
+- 45 tools that create several parts now put them in one Part container. Thanks to SedatK for the suggestion.
+- The G-code slicer shows dimensions where the path rises to the next layer.
+
+---
+
 ## Features & Capabilities
 
 ### 1. Click Factory (Jewelry, Tableware & Daily Goods)
 ![Click Factory Features](img/title2.png)
 - **Jewelry & Ring Design**: Precision ring generation based on JIS sizes, custom cross-sections, polygon diamond creation, side-fit boolean setting, and inner-wall variable-pitch engraving (Japanese, English, Numbers).
-- **3D Text, Stamps & Image Modeling**: Multi-line 3D text/nameplates with die-cut bases, traditional Japanese seals & stamps (`Inkan`) from text or images, color image K-Means 3D segmentation, and auto-traced cookie cutters.
+- **3D Text, Stamps & Image Modeling**: Multi-line 3D text/nameplates with die-cut bases, traditional Japanese seals & stamps (`Inkan`) from text or images, color image K-Means 3D segmentation, auto-traced cookie cutters, braille plates with JIS T 0921 dimensions (Japanese kana / uncontracted English), and QR code plates.
 - **Tableware & Kitchen Items**: Customizable mugs, wavy teacups, sake cups, wine glasses, bowls/plates, spoons, forks, chopsticks, chopstick rests, patterned coasters, and 3D-printable assembly pizza cutters.
 - **Daily Goods, Desk & Mechanical Parts**: Gap-fit storage boxes with drop-proof lids, battery holders (D/AA/AAA), S-hooks, clothing buttons, card stands, receipt spikes, spiral vases, packaging bounding-box calculators, and planetary gears with live animation control.
 - **Charms, Nature & Fishing Gear**: Magatama beads, water drops, crescents, 3D hearts, stars, acorns, flowers/petals, pill bugs (`Dangomushi`), slimes, spine-curve 3D fish, trout spoon lures, and watertight hollow fishing floats (`Uki`).
+- **Measuring & 3D Scan (experimental)**: Rulers and triangular scales in any length, and a rough outer shape of a small object carved from phone photos taken on a cutting mat with a printed grid (140 x 210 mm frame). Holes, dents and fine details are not reproduced.
 - **Presentation & Estimation**: Turntable camera orbit presentation with lighting/palette styling, and weight estimation for precious metals & 3D printing resins.
 
 ### 2. Construction (Civil Engineering, Terrain & BIM/CIM)
@@ -26,7 +34,8 @@ Designed for both beginners and professionals, it generates accurate 3D models i
 - **Retaining Walls & Box Culverts**: Continuous generation of uniform-slope or twisted gravity retaining walls, multi-span box culverts with joint fillers, and automatic calculation of concrete volume and formwork surface area.
 - **Infrastructure & Site Safety**: Multi-layer road modeling (asphalt, upper/lower base, center lines) with longitudinal slopes, wave-dissipating blocks (Tetrapods), and traffic cones/bars with automatic alignment along curves and closed boundaries.
 - **Terrain & Earthwork Volume**: 3D TIN surface mesh generation from Excel/CSV XYZ coordinates, solid boolean cut/fill volume calculation, and high-speed DEM earthwork calculation with boundary clipping, inpainting, and 7-color LOD heatmaps.
-- **BIM/CIM & Construction 3D Printing**: Standard IFC4 export, LandXML v1.2 / J-LandXML (Plane Rectangular CS Zones 1-19) surface export, and continuous spiral G-code slicing for construction 3D printers.
+- **Survey Markers**: Survey nails with umbrellas, boundary plates, and boundary stakes.
+- **BIM/CIM & Construction 3D Printing**: Standard IFC4 export, LandXML v1.2 / J-LandXML (Plane Rectangular CS Zones 1-19) surface export, and continuous spiral G-code slicing for construction 3D printers, with on-screen dimensions where the path rises to the next layer.
 
 ---
 
@@ -77,16 +86,22 @@ FreeCAD向けの多機能3Dモデリング拡張パッケージです。ジュ�
 
 ![ClickFactory 全体紹介](img/title1.png)
 
+### 2026.12.30 の新しい点
+- 新しいツール: 点字プレート、QRコードプレート、測量鋲・境界標、定規・三角スケール、写真から3Dスキャン（試験版）
+- 複数の部品ができる45個のツールで、部品を1つのPart（入れ物）にまとめるようにしました（SedatKさんのご提案）。
+- Gコードスライサーに、段が上がる箇所の寸法を表示するようにしました。
+
 ### 主な機能
 
 #### 1. Click Factory (ジュエリー・食器・生活雑貨)
 ![Click Factory の機能](img/title2.png)
 
 - **指輪・ジュエリー設計**: JIS規格（号数）・断面指定のリング生成、多角形ダイヤモンド作成、リング側面への自動フィット減算結合、リング内壁への可変ピッチ文字刻印（日本語・英数字）
-- **3Dテキスト・印鑑・画像造形**: フォントプレビュー＆ダイカット台座対応の3D文字・銘板作成、文字/画像からの印鑑・持ち手付きスタンプ作成、カラー画像の色別3Dセグメント成形、画像からのクッキー型枠自動トレース
+- **3Dテキスト・印鑑・画像造形**: フォントプレビュー＆ダイカット台座対応の3D文字・銘板作成、文字/画像からの印鑑・持ち手付きスタンプ作成、カラー画像の色別3Dセグメント成形、画像からのクッキー型枠自動トレース、JIS T 0921の寸法に合わせた点字プレート作成（かな・数字・英字）、QRコードプレート作成
 - **食器・キッチン用品**: マグカップ・湯呑み・おちょこ・ワイングラス、茶碗・お皿、スプーン、フォーク、お箸、箸置き、模様入りコースター、3Dプリント組立対応ピザカッター
 - **生活雑貨・デスク・機構パーツ**: 落ちないふた付き隙間収納ケース、電池ボックス（単1/単3/単4）、S字フック、服飾ボタン、カードスタンド、レシート刺し、スパイラル壺、梱包外包体積計算、アニメーション制御付き遊星ギア
 - **チャーム・自然・釣具モデル**: 勾玉、水滴、三日月、立体ハート、立体星、どんぐり、花びら・花、ダンゴムシ、スライム、背骨ラインからの魚類3D生成、トラウト用スプーンルアー、水密中空ウキ（浮き）
+- **計測・3Dスキャン（試験版）**: 長さを自由に決められる定規・三角スケール、方眼付きカッティングマット（枠140×210mm）の上でスマホ撮影した写真からの、小物の大まかな外形づくり（穴・くぼみ・細かい凹凸は再現できません）
 - **演出・重量試算**: 光源調整・カラーパレット着色・カメラ旋回演出プレゼンター、貴金属および3Dプリント樹脂の重量計算
 
 #### 2. Construction (土木構造物・地形解析・BIM/CIM)
@@ -95,7 +110,8 @@ FreeCAD向けの多機能3Dモデリング拡張パッケージです。ジュ�
 - **擁壁・ボックスカルバート・数量計算**: 勾配統一/ねじれ変断面の重力式擁壁連続生成、目地材付きボックスカルバート自動割付け、コンクリート体積・型枠面積の自動算出
 - **インフラ・保安施設**: 多層構造（舗装・上層/下層路盤・白線）および縦断勾配対応の連続道路生成、消波ブロック（テトラポッド）生成、カラーコーン＆バー作成および線分・閉曲線への自動整列配置
 - **地形・切盛土量計算**: Excel/CSVのXYZ座標からの3D地形（TINメッシュ）構築、基準GLソリッド化ブーリアン土量計算、境界クリッピング・欠損補間・7色LODヒートマップ対応の高速DEM土量計算
-- **BIM/CIM出力・建設3Dプリント**: IFC4エクスポート、LandXML v1.2 / J-LandXML（平面直角座標系 第1系～第19系対応）エクスポート、建設3Dプリンター向け完全一筆書きスパイラルGコードスライサー
+- **測量・境界標**: 測量鋲と傘、境界プレート、境界杭の作成
+- **BIM/CIM出力・建設3Dプリント**: IFC4エクスポート、LandXML v1.2 / J-LandXML（平面直角座標系 第1系～第19系対応）エクスポート、建設3Dプリンター向け完全一筆書きスパイラルGコードスライサー（段が上がる箇所の寸法表示付き）
 
 ### 特徴
 - **日英バイリンガル対応**: FreeCAD本体の言語設定に合わせて日本語・英語表示を自動適用します。
@@ -142,6 +158,8 @@ This program is free software, licensed under the GNU General Public License ver
 - Full license text: [LICENSE](LICENSE)
 - Additional terms (author attribution, origin, names and trademarks): [ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md)
 - 3D models that you create with this workbench are yours. You may use and sell them freely.
+
+QR Code is a registered trademark of DENSO WAVE INCORPORATED. / QRコードは株式会社デンソーウェーブの登録商標です。
 
 本プログラムは GPL-3.0-or-later で提供します。第7条に基づく追加条件（作者名の表示、出どころ、名前と商標の扱い）は [ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md) をご覧ください。このワークベンチで作成した3Dモデルは、作成した方が自由に利用・販売できます。
 

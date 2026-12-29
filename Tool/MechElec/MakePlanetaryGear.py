@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language
+from Core.Parts import begin_parts, bundle_parts
 
 # 歯先に残す平らな幅の最小値（モジュールに対する比率）
 MIN_TIP_LAND = 0.1
@@ -736,9 +737,11 @@ class Tool_MakePlanetaryGear:
 
         # 全部品をまとめて「元に戻す」1回で取り消せるようにする
         doc.openTransaction("CreatePlanetaryGear")
+        begin_parts(doc)
         try:
             names = self._build_parts(doc, params)
             doc.recompute()
+            bundle_parts(doc, "遊星ギア")
             doc.commitTransaction()
         except Exception as e:
             doc.abortTransaction()

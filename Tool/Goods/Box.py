@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language
+from Core.Parts import begin_parts, bundle_parts
 
 
 def _exec_dialog(dlg):
@@ -244,6 +245,7 @@ class Tool_MakeBox:
     ):
         doc = FreeCAD.activeDocument() or FreeCAD.newDocument("BoxDesign")
         doc.openTransaction("CreatePerfectFitBox")
+        begin_parts(doc)
 
         try:
             with Progress.ProgressManager() as bar:
@@ -328,6 +330,7 @@ class Tool_MakeBox:
                     obj_lid.Shape = full_lid_shape.removeSplitter()
                     obj_lid.ViewObject.ShapeColor = (0.2, 0.6, 0.8)
 
+                bundle_parts(doc, "隙間にはまる箱")
                 doc.commitTransaction()
                 doc.recompute()
                 bar.update(100, translate_text("完了", lang))

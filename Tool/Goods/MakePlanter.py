@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language
+from Core.Parts import begin_parts, bundle_parts
 
 
 def _exec_dialog(dlg):
@@ -247,6 +248,7 @@ class Tool_MakePlanter:
 
         doc = FreeCAD.activeDocument() or FreeCAD.newDocument("FashionDesign")
         doc.openTransaction("CreateDesignerPlanter")
+        begin_parts(doc)
         committed = False
 
         try:
@@ -313,6 +315,7 @@ class Tool_MakePlanter:
                         obj_s.ViewObject.DisplayMode = "Shaded"
 
                 doc.recompute()
+                bundle_parts(doc, "水受け皿付きデザイン植木鉢")
                 doc.commitTransaction()
                 committed = True
                 bar.update(100, translate_text("完了しました！", lang))

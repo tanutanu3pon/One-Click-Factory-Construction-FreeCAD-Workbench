@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text, resolve_icon_path
 from Core.Language import get_language
+from Core.Parts import begin_parts, bundle_parts
 
 
 def _exec_dialog(dlg):
@@ -184,6 +185,7 @@ class Tool_MakeMediaCase:
 
         doc = FreeCAD.activeDocument() or FreeCAD.newDocument("GadgetDesign")
         doc.openTransaction("Ring_MakeMediaCase")
+        begin_parts(doc)
         committed = False
         try:
             with Progress.ProgressManager() as bar:
@@ -193,6 +195,7 @@ class Tool_MakeMediaCase:
                 )
                 items = self._build(v, bar, lang)
                 _finalize_doc(doc, items)
+                bundle_parts(doc, "SD・USB収納ケース")
                 doc.commitTransaction()
                 committed = True
                 bar.update(100, translate_text("完了", lang))

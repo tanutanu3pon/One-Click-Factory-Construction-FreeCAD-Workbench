@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text, resolve_icon_path
 from Core.Language import get_language
+from Core.Parts import begin_parts, bundle_parts
 
 
 def _exec_dialog(dlg):
@@ -108,6 +109,7 @@ class Tool_MakeSandingBlock:
 
         doc = FreeCAD.activeDocument() or FreeCAD.newDocument("HandToolDesign")
         doc.openTransaction("CreateSandingBlock")
+        begin_parts(doc)
         committed = False
 
         try:
@@ -191,6 +193,7 @@ class Tool_MakeSandingBlock:
                         o.ViewObject.DisplayMode = "Shaded"
 
                 doc.recompute()
+                bundle_parts(doc, "紙やすり（サンディング）ブロック")
                 doc.commitTransaction()
                 committed = True
                 bar.update(100, translate_text("完了", lang))

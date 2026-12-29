@@ -117,6 +117,8 @@ RING_CATEGORIES = [
             {"module": "Make3DText", "id": "Ring_Make3DText"},
             {"module": "Inkan", "id": "Ring_Inkan"},
             {"module": "MakeImage3D", "id": "Ring_MakeImage3D"},
+            {"module": "MakeBraille", "id": "Ring_MakeBraille"},
+            {"module": "MakeQRCode", "id": "Ring_MakeQRCode"},
         ],
     },
     {
@@ -179,7 +181,8 @@ RING_CATEGORIES = [
         "tools": [
             {"module": "Weight", "id": "Ring_Weight"},
             {"module": "ModelPresenter", "id": "Ring_ModelPresenter"},
-            {"module": "ImportScanSolid", "id": "Ring_ImportScanSolid"},
+            {"module": "MakeRuler", "id": "Ring_MakeRuler"},
+            {"module": "PhotoScan", "id": "Ring_PhotoScan"},
         ],
     },
     {
@@ -335,6 +338,7 @@ CONSTRUCTION_CATEGORIES = [
             {"module": "MakeRoad", "id": "Construction_MakeRoad"},
             {"module": "MakeColorCone", "id": "Construction_MakeColorCone"},
             {"module": "AlignColorCone", "id": "Construction_AlignColorCone"},
+            {"module": "MakeSurveyMarker", "id": "Construction_MakeSurveyMarker"},
         ],
     },
     {

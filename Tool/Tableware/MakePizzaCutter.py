@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language
+from Core.Parts import begin_parts, bundle_parts
 
 _pizza_anim_window = None
 
@@ -231,6 +232,7 @@ class Tool_MakePizzaCutter:
         WASHER_THICKNESS = 3.0  # 厚み3.0mm（固定）
 
         doc.openTransaction("CreatePizzaCutter")
+        begin_parts(doc)
         obj_blade = None
 
         try:
@@ -484,6 +486,7 @@ class Tool_MakePizzaCutter:
 
                 bar.update(100, translate_text("完了しました！", lang))
 
+            bundle_parts(doc, "ピザカッター")
             doc.commitTransaction()
             doc.recompute()
             if FreeCADGui.activeView():
