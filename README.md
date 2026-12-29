@@ -39,6 +39,17 @@ Designed for both beginners and professionals, it generates accurate 3D models i
 
 ## Installation
 
+### Addon Manager (recommended: Windows, macOS, Linux)
+
+1. In FreeCAD, open *Edit* -> *Preferences* -> *Addon Manager* -> *Addon Manager Options* (on macOS: *FreeCAD* -> *Preferences*).
+2. Under **Custom repositories**, press the green **+** button, enter the following, and press **OK**:
+   - Repository URL: `https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench`
+   - Branch: `main`
+3. Open *Tools* -> *Addon Manager*, search for **ClickFactory**, and press **Install**.
+4. Restart FreeCAD. **"Click Factory"** and **"Construction"** will appear in the workbench selector. Later updates can also be installed from the Addon Manager.
+
+If you installed an earlier version with `install.bat` or by hand, remove the `Ring` folder from the `Mod` folder first. Two copies must not be installed at the same time.
+
 ### Windows (easy install)
 
 1. Click the `Code` button -> `Download ZIP`, then extract the whole ZIP file.
@@ -92,6 +103,16 @@ FreeCAD向けの多機能3Dモデリング拡張パッケージです。ジュ�
 - **高耐久な処理と保護機構**: 重いブーリアン演算やロフト処理中も画面フリーズを防ぎ、エラー時のトランザクション復旧を自動で行います。
 
 ### インストール方法
+
+#### アドオンマネージャー（おすすめ。Windows・macOS・Linux）
+1. FreeCADの「編集」→「設定」→「アドオンマネージャー」（Addon Manager Options）を開きます。
+2. **Custom repositories（カスタムリポジトリ）** の緑の **＋** を押し、次の2つを入力して **OK** を押します。
+   - Repository URL: `https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench`
+   - Branch: `main`
+3. 「ツール」→「アドオンマネージャー」を開き、**ClickFactory** を探して **インストール** を押します。
+4. FreeCADを再起動すると、ワークベンチ選択メニューに **「Click Factory」** と **「Construction」** が追加されます。以後の更新も、アドオンマネージャーからできます。
+
+以前に `install.bat` や手動で入れた方は、先に `Mod` フォルダの中の `Ring` フォルダを取り除いてください。2つ同時には入れられません。
 
 #### Windows（かんたんインストール）
 1. `Code` ボタンから **Download ZIP** を選び、ZIPファイルをすべて展開します。
