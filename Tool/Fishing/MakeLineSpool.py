@@ -128,7 +128,7 @@ class Tool_MakeLineSpool:
                 if s_type == 0:
                     # H型仕掛け巻き
                     base = Part.makeBox(size, W, T, FreeCAD.Vector(-size * 0.5, -W * 0.5, 0.0))
-                    u_r = max(5.0, W * 0.28)
+                    u_r = max(4.0, min(W * 0.28, size * 0.18))
                     u_depth = min(size * 0.22, u_r * 1.6)
 
                     # 両端のU字切り欠き ＋ 外周の道糸巻き溝
@@ -148,9 +148,12 @@ class Tool_MakeLineSpool:
                         cutters.append(Part.makeBox(size + 4.0, groove_d + 2.0, groove_h, FreeCAD.Vector(-size * 0.5 - 2.0, gy, flange_t)))
 
                     # 中央の肉抜き窓 ＋ 針掛けブリッジ棒
-                    win_lx = max(14.0, size - (u_depth + u_r) * 2.0 - 16.0)
+                    win_lx = size - (u_depth + u_r) * 2.0 - 16.0
+                    has_window = win_lx >= 10.0  # 短い巻き具では、両端の切り欠きとつながるので窓を付けない
+                    win_lx = max(10.0, win_lx)
                     win_ly = max(8.0, W - groove_d * 2.0 - 14.0)
-                    cutters.append(Part.makeBox(win_lx, win_ly, T + 4.0, FreeCAD.Vector(-win_lx * 0.5, -win_ly * 0.5, -2.0)))
+                    if has_window:
+                        cutters.append(Part.makeBox(win_lx, win_ly, T + 4.0, FreeCAD.Vector(-win_lx * 0.5, -win_ly * 0.5, -2.0)))
 
                     # 糸止め極細スリット
                     for k in range(min(4, n_notches)):
@@ -161,7 +164,7 @@ class Tool_MakeLineSpool:
 
                     # 窓内部に針先を掛ける丸ピンを追加
                     n_pins = max(2, min(5, n_notches // 2 + 1))
-                    for i in range(n_pins):
+                    for i in range(n_pins if has_window else 0):
                         px = -win_lx * 0.34 + i * (win_lx * 0.68 / float(max(1, n_pins - 1)))
                         pin = Part.makeCylinder(1.3, win_ly + 4.0, FreeCAD.Vector(px, -win_ly * 0.5 - 2.0, T * 0.5), FreeCAD.Vector(0.0, 1.0, 0.0))
                         spool = spool.fuse(pin)

@@ -65,6 +65,90 @@ PLANE_ZONES_EN = [
 ]
 
 DEFAULT_ZONE = 9  # 初期選択: 第9系（東京都・関東・福島県）
+J_VERSION = "MlitLandXmlVer.1.8"        # 沿っている基準（令和8年7月）
+PHASES = ("概略A", "概略B", "予備A", "予備B", "詳細", "施工", "維持管理")
+SURFACE_KINDS = (                       # J-LandXML のサーフェスの種類
+    ("ExistingGround", "現況地形", "Existing ground"),
+    ("FinishedGrade", "道路面・計画堤防面", "Finished grade"),
+    ("SubBase", "路床面", "Subbase"),
+    ("SubGrade", "路体面", "Subgrade"),
+    ("ExtraFill", "余盛堤防面", "Extra fill"),
+    ("Excavation", "掘削面", "Excavation"),
+    ("SoilLayer", "地層境界面", "Soil layer"),
+    ("Other", "その他", "Other"),
+)
+
+
+def _t(ja, en):
+    return en if get_language() == "English" else ja
+
+
+def _own_version():
+    """package.xml に書いてある、このワークベンチの版"""
+    base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    try:
+        with open(os.path.join(base_dir, "package.xml"), encoding="utf-8") as f:
+            return re.search(r"<version>([^<]+)</version>", f.read()).group(1)
+    except (OSError, AttributeError):
+        return "1.0"
+
+
+def read_surface(obj, scale):
+    """(点の一覧, 三角形の一覧)。三角形の番号は 1 から"""
+    mesh, shape = getattr(obj, "Mesh", None), getattr(obj, "Shape", None)
+    if mesh is not None and hasattr(mesh, "Topology"):
+        raw_pts, raw_tri = mesh.Topology
+    elif shape is not None and not shape.isNull():
+        raw_pts, raw_tri = shape.tessellate(0.1 if scale < 1.0 else 0.01)
+    else:
+        return [], []
+    return ([(p.x * scale, p.y * scale, p.z * scale) for p in raw_pts],
+            [(t[0] + 1, t[1] + 1, t[2] + 1) for t in raw_tri])
+
+
+def build_tree(surfaces, unit, language, zone, phase, project_name, now=None):
+    """surfaces: [(名前, 種類, 点, 三角形), ...]。zone が 1〜19 なら J-LandXML、0 なら LandXML 1.2"""
+    now = now or datetime.datetime.now()
+    root = ET.Element("LandXML", {
+        "xmlns": "http://www.landxml.org/schema/LandXML-1.2",
+        "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+        "xsi:schemaLocation": "http://www.landxml.org/schema/LandXML-1.2 "
+                              "http://www.landxml.org/schema/LandXML-1.2/LandXML-1.2.xsd",
+        "version": "1.2", "date": now.strftime("%Y-%m-%d"), "time": now.strftime("%H:%M:%S"),
+        "language": language, "readOnly": "false"})
+    units = ET.SubElement(root, "Units")
+    ET.SubElement(units, "Metric", {
+        "areaUnit": "squareMeter", "linearUnit": unit, "volumeUnit": "cubicMeter",
+        "temperatureUnit": "celsius", "pressureUnit": "HPA",
+        "angularUnit": "decimal dd.mm.ss", "directionUnit": "decimal dd.mm.ss"})
+    if zone:
+        ET.SubElement(root, "CoordinateSystem", {
+            "name": "CRS1", "horizontalDatum": "JGD2011", "verticalDatum": "T.P",
+            "horizontalCoordinateSystemName": f"{zone}(X,Y)", "desc": f"第{zone}系"})
+        project = ET.SubElement(root, "Project", {"name": project_name or "FreeCAD"})
+        feature = ET.SubElement(project, "Feature")
+        ET.SubElement(feature, "Property", {"label": "projectPhase", "value": phase})
+        ET.SubElement(feature, "Property", {"label": "applicationCriterion", "value": J_VERSION})
+    ET.SubElement(root, "Application", {"name": "ClickFactory for FreeCAD", "version": _own_version()})
+    group, used = ET.SubElement(root, "Surfaces"), set()
+    for name, kind, points, faces in surfaces:
+        base, number = name or "Surface", 2
+        name = base
+        while name in used:                         # 同じ名前があると、読む側で区別できない
+            name, number = f"{base}-{number}", number + 1
+        used.add(name)
+        attributes = {"name": name}
+        if kind:
+            attributes["desc"] = kind
+        surface = ET.SubElement(group, "Surface", attributes)
+        definition = ET.SubElement(surface, "Definition", {"surfType": "TIN"})
+        pnts = ET.SubElement(definition, "Pnts")
+        for i, p in enumerate(points, 1):           # 測量の決まりで、北（Y）を先に書く
+            ET.SubElement(pnts, "P", {"id": str(i)}).text = f"{p[1]:.4f} {p[0]:.4f} {p[2]:.4f}"
+        body = ET.SubElement(definition, "Faces")
+        for f in faces:
+            ET.SubElement(body, "F").text = f"{f[0]} {f[1]} {f[2]}"
+    return root
 
 
 class Tool_ExportLandXML:
@@ -89,6 +173,7 @@ class Tool_ExportLandXML:
             )
             return
 
+        targets = list(sel)
         target_obj = sel[0]
 
         # 1. 規格タイプの選択
@@ -142,11 +227,17 @@ class Tool_ExportLandXML:
                 return
 
         # 3. 単位スケールの選択
-        scale_options = [
-            "1/1000 スケーリング (FreeCAD: mm → XML: 米/メートル) [推奨]",
-            "等倍スケーリング (FreeCAD: mm → XML: mm)"
-        ]
-
+        if is_jlandxml:                             # J-LandXML の長さは、メートルと決められている
+            scale_options = [
+                _t("モデルは mm 単位（1/1000 にして、メートルで出力）[推奨]", "Model is in mm (divide by 1000, export in meters) [recommended]"),
+                _t("モデルは m 単位（そのままの数字を、メートルとして出力）", "Model is in m (export the same numbers as meters)"),
+            ]
+        else:
+            scale_options = [
+                "1/1000 スケーリング (FreeCAD: mm → XML: 米/メートル) [推奨]",
+                "等倍スケーリング (FreeCAD: mm → XML: mm)"
+            ]
+        shown = [translate_text(opt, lang) for opt in scale_options]
         scale_choice, ok = TranslatedInputDialog.getItem(
             None,
             "出力単位の確認",
@@ -156,15 +247,27 @@ class Tool_ExportLandXML:
         )
         if not ok or not scale_choice:
             return
-
-        trans_scale_options = [translate_text(opt, lang) for opt in scale_options]
-        is_m_scale = (
-            ("1/1000" in scale_choice)
-            or (scale_choice == scale_options[0])
-            or (scale_choice in trans_scale_options and trans_scale_options.index(scale_choice) == 0)
-        )
+        is_m_scale = shown.index(scale_choice) == 0 if scale_choice in shown else True
         scale_factor = 0.001 if is_m_scale else 1.0
-        unit_str = "meter" if is_m_scale else "millimeter"
+        unit_str = "meter" if is_m_scale or is_jlandxml else "millimeter"
+
+        # J-LandXML で決められた、事業の段階とサーフェスの種類
+        phase, kinds = "", [""] * len(targets)
+        if is_jlandxml:
+            phase, ok = QtWidgets.QInputDialog.getItem(
+                None, _t("事業の段階", "Project phase"),
+                _t("この設計データの、事業の段階を選んでください。", "Choose the project phase of this data."),
+                list(PHASES), PHASES.index("詳細"), False)
+            if not ok or not phase:
+                return
+            names = [_t(ja, en) for _, ja, en in SURFACE_KINDS]
+            for number, obj in enumerate(targets):
+                kind, ok = QtWidgets.QInputDialog.getItem(
+                    None, _t("サーフェスの種類", "Surface type"),
+                    _t(f"「{obj.Label}」は、どの面ですか？", f"What kind of surface is \"{obj.Label}\"?"), names, 0, False)
+                if not ok or kind not in names:
+                    return
+                kinds[number] = SURFACE_KINDS[names.index(kind)][0]
 
         # 4. 出力先のファイルパス選択
         save_title = "LandXMLファイルの保存" if lang == "日本語" else "Save LandXML File"
@@ -185,38 +288,15 @@ class Tool_ExportLandXML:
                     initial_text=translate_text("サーフェス要素を抽出中...", lang)
                 )
 
-                points = []
-                faces = []
-
-                if hasattr(target_obj, "Mesh") and target_obj.Mesh:
-                    bar.update(20, translate_text("メッシュの節点・要素を解析中...", lang))
-                    raw_pts, raw_tri = target_obj.Mesh.Topology
-
-                    for p in raw_pts:
-                        points.append((
-                            p.x * scale_factor,
-                            p.y * scale_factor,
-                            p.z * scale_factor
-                        ))
-
-                    for tri in raw_tri:
-                        faces.append((tri[0] + 1, tri[1] + 1, tri[2] + 1))
-
-                elif hasattr(target_obj, "Shape") and target_obj.Shape and not target_obj.Shape.isNull():
-                    bar.update(20, translate_text("形状からメッシュ（TIN）を生成中...", lang))
-                    raw_pts, raw_tri = target_obj.Shape.tessellate(0.1)
-
-                    for p in raw_pts:
-                        points.append((
-                            p.x * scale_factor,
-                            p.y * scale_factor,
-                            p.z * scale_factor
-                        ))
-
-                    for tri in raw_tri:
-                        faces.append((tri[0] + 1, tri[1] + 1, tri[2] + 1))
-
-                if not points or not faces:
+                surfaces, skipped = [], []
+                for number, obj in enumerate(targets):
+                    bar.update(20 + int(35 * number / len(targets)), translate_text("メッシュの節点・要素を解析中...", lang))
+                    points, faces = read_surface(obj, scale_factor)
+                    if points and faces:
+                        surfaces.append((obj.Label, kinds[number], points, faces))
+                    else:
+                        skipped.append(obj.Label)
+                if not surfaces:
                     QtWidgets.QMessageBox.warning(
                         None,
                         translate_text("エラー", lang),
@@ -226,49 +306,10 @@ class Tool_ExportLandXML:
 
                 bar.update(60, translate_text("LandXMLツリー構造を生成中...", lang))
 
-                today_str = datetime.date.today().strftime("%Y-%m-%d")
-                root_attrs = {
-                    'xmlns': 'http://www.landxml.org/schema/LandXML-1.2',
-                    'version': '1.2',
-                    'date': today_str,
-                    'language': 'Japanese' if lang == "日本語" else 'English'
-                }
-
-                if is_jlandxml:
-                    root_attrs['readOnly'] = 'false'
-
-                root = ET.Element('LandXML', root_attrs)
-
-                units = ET.SubElement(root, 'Units')
-                ET.SubElement(units, 'Metric', {
-                    'linearUnit': unit_str,
-                    'areaUnit': 'squareMeter',
-                    'volumeUnit': 'cubicMeter',
-                    'temperatureUnit': 'celsius'
-                })
-
-                if is_jlandxml and crs_zone > 0:
-                    ET.SubElement(root, 'CoordinateSystem', {
-                        'name': f'JGD2011 / 平面直角座標第{crs_zone}系',
-                        'horizontalDatum': 'JGD2011',
-                        'verticalDatum': 'T.P.'
-                    })
-
-                surfaces = ET.SubElement(root, 'Surfaces')
-                surface = ET.SubElement(surfaces, 'Surface', {'name': target_obj.Label})
-                definition = ET.SubElement(surface, 'Definition', {'surfType': 'TIN'})
-
-                pnts = ET.SubElement(definition, 'Pnts')
-                total_pts = len(points)
-                for i, pt in enumerate(points):
-                    p_elem = ET.SubElement(pnts, 'P', {'id': str(i + 1)})
-                    p_elem.text = f"{pt[1]:.4f} {pt[0]:.4f} {pt[2]:.4f}"
-
-                faces_elem = ET.SubElement(definition, 'Faces')
-                total_faces = len(faces)
-                for f in faces:
-                    f_elem = ET.SubElement(faces_elem, 'F')
-                    f_elem.text = f"{f[0]} {f[1]} {f[2]}"
+                root = build_tree(surfaces, unit_str, "Japanese" if lang == "日本語" else "English",
+                                  crs_zone if is_jlandxml else 0, phase, targets[0].Document.Label)
+                total_pts = sum(len(points) for _, _, points, _ in surfaces)
+                total_faces = sum(len(faces) for _, _, _, faces in surfaces)
 
                 bar.update(85, translate_text("XMLファイルの書き出し中...", lang))
 
@@ -305,6 +346,13 @@ class Tool_ExportLandXML:
                     f"・Total Faces: {total_faces:,} Faces"
                 )
 
+            succ_msg += _t(f"\n・サーフェスの数: {len(surfaces)}", f"\n・Surfaces: {len(surfaces)}")
+            if skipped:
+                succ_msg += _t(f"\n※面がないため出力していないもの: {'、'.join(skipped)}",
+                               f"\n* Not exported (no faces): {', '.join(skipped)}")
+            if is_jlandxml:
+                succ_msg += _t("\n\n納品する前に、発注者が指定するチェックソフトで確かめてください。",
+                               "\n\nBefore an official delivery, check the file with the software your client requires.")
             QtWidgets.QMessageBox.information(None, succ_title, succ_msg)
 
         except Exception as e:

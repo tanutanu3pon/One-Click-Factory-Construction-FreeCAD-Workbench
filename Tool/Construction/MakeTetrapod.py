@@ -107,7 +107,9 @@ class Tool_MakeTetrapod:
                     parts_list.append(cone)
 
                 bar.update(70, translate_text("パーツを複合化中...", lang))
-                final_shape = Part.makeCompound(parts_list)
+                final_shape = parts_list[0].multiFuse(parts_list[1:]).removeSplitter()
+                if not final_shape.Solids:
+                    raise ValueError("The legs could not be joined." if lang == "English" else "4本の足を1つにまとめられませんでした。")
 
                 bar.update(95, translate_text("FreeCADへ形状を出力中...", lang))
                 

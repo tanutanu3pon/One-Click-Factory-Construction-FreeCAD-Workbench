@@ -262,7 +262,9 @@ class Tool_MakePlanter:
 
                 bar.update(45, translate_text("内部の土入れ空間と底面水抜き穴を加工中...", lang))
                 # 外装の溝深さを考慮して肉厚貫通しない安全な内径を設定
-                safe_in_off = wall + (2.4 if pattern in (0, 2) else 1.8)
+                # 多面体は面の中央が角より内側へ来るので、そのぶんも引く
+                sides = max(8, min(18, vals["ribs"]))
+                safe_in_off = wall + (2.4 if pattern in (0, 2) else r_top * (1.0 - math.cos(math.pi / sides)))
                 r_in_bot = max(10.0, r_bot - safe_in_off)
                 r_in_top = max(r_in_bot + 4.0, r_top - safe_in_off)
                 inner_cav = Part.makeCone(

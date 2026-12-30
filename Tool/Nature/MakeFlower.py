@@ -57,7 +57,7 @@ class FlowerDialog(TranslatedDialog):
 
         layout.addRow("<b>出力モード:</b>", self.combo_mode)
         layout.addRow("<b>花の種類:</b>", self.combo_type)
-        layout.addRow("<b>サイズ (花びらの長さ/花径):</b>", self.spin_size)
+        layout.addRow("<b>花びらの長さ (花全体の幅は約2倍):</b>", self.spin_size)
         layout.addRow("<b>花びらの肉厚:</b>", self.spin_thick)
         layout.addRow(QtWidgets.QLabel("<hr>"))
 

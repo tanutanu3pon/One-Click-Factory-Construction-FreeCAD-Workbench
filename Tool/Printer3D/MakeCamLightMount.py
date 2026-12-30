@@ -105,7 +105,7 @@ class Tool_MakeCamLightMount:
                 )
 
                 # 1. フレームクリップベース（M5止めねじ穴付き）
-                clamp = Part.makeBox(fw + wall * 2.0, fw + wall, W, FreeCAD.Vector(-fw - wall, -fw * 0.5 - wall, 0.0))
+                clamp = Part.makeBox(fw + wall * 2.0, fw + wall * 2.0, W, FreeCAD.Vector(-fw - wall, -fw * 0.5 - wall, 0.0))
                 clamp = clamp.cut(Part.makeBox(fw, fw, W + 2.0, FreeCAD.Vector(-fw, -fw * 0.5, -1.0)))
                 clamp = clamp.cut(Part.makeBox(fw * 0.7, wall + 4.0, W + 2.0, FreeCAD.Vector(-fw * 0.85, fw * 0.5 - 1.0, -1.0)))
                 clamp = clamp.cut(Part.makeCylinder(2.6, wall + 6.0, FreeCAD.Vector(-fw - wall - 2.0, 0.0, W * 0.5), FreeCAD.Vector(1.0, 0.0, 0.0)))

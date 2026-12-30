@@ -139,6 +139,9 @@ class Tool_MakeSlideLatch:
             guides.extend([arch, stem])
         base = _safe_fuse_seq(plate, guides)
         cutters = [Part.makeCylinder(r_rod + clr, L + 6.0, FreeCAD.Vector(-3.0, 0.0, zc), FreeCAD.Vector(1.0, 0.0, 0.0))]
+        # 後ろ側のガイドの上に、ツマミの軸が通る溝をあける（棒より狭いので、棒は外れない）
+        slot = r_rod * 1.3 + clr * 2.0 + 0.4
+        cutters.append(Part.makeBox(24.0, slot, r_arch + 2.0, FreeCAD.Vector(-1.0, -slot * 0.5, zc)))
         for bx in (13.0, L - 13.0):
             for sy in (-1.0, 1.0):
                 cutters.append(Part.makeCylinder(2.1, base_t + 3.0, FreeCAD.Vector(bx, sy * (W * 0.5 - 5.5), -1.0)))

@@ -140,7 +140,9 @@ class Tool_MakeCornerGuard:
             # 斜め面取りコーナーカットで当たりを柔らかく
             ch = Part.makeBox(arm * 0.6, arm * 0.6, outer_h + 4.0, FreeCAD.Vector(-arm * 0.3, -arm * 0.3, -t - 2.0))
             ch.rotate(FreeCAD.Vector(0.0, 0.0, 0.0), FreeCAD.Vector(0.0, 0.0, 1.0), 45.0)
-            ch.translate(FreeCAD.Vector(-t - arm * 0.30, -t - arm * 0.30, 0.0))
+            # 角から対角方向へ肉厚の6割だけ削る（残りは内側の角まで0.8倍の厚み）
+            shift = t + (arm * 0.30 - t * 0.6) / math.sqrt(2.0)
+            ch.translate(FreeCAD.Vector(-shift, -shift, 0.0))
             guard = _safe_cut_seq(guard, [ch])
             return [(_ground_z(guard), "CornerGuard_Table", (0.94, 0.88, 0.74))]
         else:

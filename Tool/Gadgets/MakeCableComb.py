@@ -151,7 +151,7 @@ class Tool_MakeCableComb:
             jaw_l = 22.0
             clip = Part.makeBox(total_w, arm_t, dt + arm_t * 2.0, FreeCAD.Vector(-total_w * 0.5, -depth * 0.5 - arm_t, -(dt + arm_t)))
             bot_jaw = Part.makeBox(total_w, jaw_l, arm_t, FreeCAD.Vector(-total_w * 0.5, -depth * 0.5 - arm_t, -(dt + arm_t)))
-            top_lip = Part.makeBox(total_w, jaw_l, arm_t, FreeCAD.Vector(-total_w * 0.5, -depth * 0.5 - arm_t, 0.0))
+            top_lip = Part.makeBox(total_w, jaw_l, base_t, FreeCAD.Vector(-total_w * 0.5, -depth * 0.5 - arm_t, 0.0))
             comb = _safe_fuse_seq(comb, [clip, bot_jaw, top_lip])
             comb.rotate(FreeCAD.Vector(0.0, 0.0, 0.0), FreeCAD.Vector(0.0, 1.0, 0.0), 90.0)
 

@@ -17,6 +17,7 @@ from Core.QtCompat import QtCore, QtGui, QtWidgets
 PLASTER = (0.95, 0.94, 0.91)
 FIRST = ("Apple", "Vase", "Hanging cloth", "Fluted column", "Drilled cube", "Faceted egg")
 PICTURES, SHOT, ACROSS = "plaster_preview.png", 176, 8     # 下絵を1枚にまとめた絵。1つの画素数と、横に並ぶ数
+THIN = {"Vase": 0.0199, "Jar with handles": 0.027, "Goblet": 0.0258, "Bowl": 0.035, "Mug": 0.045}      # 器の壁の、いちばん薄い所（大きさ 1 あたり）
 # 大きさ 1 あたりの (幅, 奥行)。SOLIDS と同じ順。形を直したら、下絵と一緒に作り直す
 SPREAD = (
     (0.942, 0.941), (0.641, 0.639), (1.0, 0.66), (1.056, 0.484), (0.98, 0.944), (0.764, 0.765), (0.661, 0.661),
@@ -124,6 +125,11 @@ class SolidsDialog(Kit.KitDialog):
             notes.append(t(f"サポートを付けて印刷: {names}", f"Print with supports: {names}"))
         if any(SOLIDS[i][0] == 1 for i in v["picks"]):
             notes.append(t("器は見て描くための物です。食器には使わないでください。", "The vessels are for drawing only, not for food or drink."))
+        thin = [t(SOLIDS[i][1], SOLIDS[i][2]) for i in v["picks"] if THIN.get(SOLIDS[i][2], 1.0) * v["size"] < 1.2]
+        if thin:
+            names = t("、", ", ").join(thin)
+            notes.append(t(f"器の壁が 1.2 mm より薄くなり、うまく印刷できないことがあります。大きくしてください: {names}",
+                            f"The walls will be under 1.2 mm and may not print well. Make them larger: {names}"))
         if max(wide, deep) > 250:
             notes.append(t("一度に全部は乗らないことがあります。分けて印刷してください。", "They may not fit at once. Print them separately."))
         return lines, notes, bool(places)

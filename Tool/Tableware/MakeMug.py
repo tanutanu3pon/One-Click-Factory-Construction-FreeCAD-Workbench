@@ -145,9 +145,10 @@ class Tool_MakeMugSimple:
                     handle_r = min(w_val * 0.8, handle_h * 0.25)
                     z_center = h_val / 2.0
 
-                    p1 = FreeCAD.Vector(r_outer - 0.5, 0, z_center + handle_h / 2.0)
+                    embed = max(0.5, w_val * 0.6)  # 丸い胴に食い込ませて、付け根の端まで接着させる
+                    p1 = FreeCAD.Vector(r_outer - embed, 0, z_center + handle_h / 2.0)
                     p2 = FreeCAD.Vector(r_outer + handle_w, 0, z_center)
-                    p3 = FreeCAD.Vector(r_outer - 0.5, 0, z_center - handle_h / 2.0)
+                    p3 = FreeCAD.Vector(r_outer - embed, 0, z_center - handle_h / 2.0)
 
                     arc = Part.Arc(p1, p2, p3)
                     wire_path = Part.Wire([arc.toShape()])
@@ -164,6 +165,7 @@ class Tool_MakeMugSimple:
                 # --- 2. 湯呑み (口元フィレット一体成形型) ---
                 elif type_idx == 1:
                     bar.update(30, translate_text("手にフィットする波型胴体を計算中...", lang))
+                    h_val -= w_val * 0.35  # 口の丸みの頂点を「全体の高さ」に合わせる
                     num_pts = 60
                     profile_pts = []
                     wave_amp = min(1.2, w_val * 0.35)
@@ -199,8 +201,8 @@ class Tool_MakeMugSimple:
                 # --- 3. おちょこ (日本酒用テーパー型) ---
                 elif type_idx == 2:
                     bar.update(30, translate_text("おちょこの広がり輪郭を計算中...", lang))
-                    r_bottom_out = max(r_inner + 0.4, r_outer * 0.70)
-                    r_bottom_in = max(0.3, min(r_bottom_out - w_val, r_inner))
+                    r_bottom_out = r_outer * 0.70
+                    r_bottom_in = max(0.3, r_bottom_out - w_val)
 
                     outer_cone = Part.makeCone(r_bottom_out, r_outer, h_val)
                     inner_cone = Part.makeCone(r_bottom_in, r_inner, h_val, FreeCAD.Vector(0, 0, w_val))
@@ -225,6 +227,8 @@ class Tool_MakeMugSimple:
                 else:
                     bar.update(20, translate_text("ワイングラスの優美な断面プロファイルを計算中...", lang))
 
+                    safe_w = min(w_val, r_outer * 0.82 * 0.5)
+                    h_val -= safe_w / 3.0  # 口の丸みの頂点を「全体の高さ」に合わせる
                     base_h = min(3.5, h_val * 0.15)
                     stem_h = h_val * 0.42
                     bowl_h = max(h_val * 0.25, h_val - base_h - stem_h)
@@ -239,14 +243,15 @@ class Tool_MakeMugSimple:
                     p3 = FreeCAD.Vector(r_stem, 0, base_h)
                     p4 = FreeCAD.Vector(r_stem, 0, base_h + stem_h)
 
-                    p5 = FreeCAD.Vector(r_max, 0, base_h + stem_h + bowl_h * 0.38)
+                    # 曲線は制御点まで届かないので、いちばん張り出す所が最大外径になる位置へ置く
+                    r_ctrl = r_max + math.sqrt(max(0.0, (r_max - r_stem) * (r_max - r_rim)))
+                    p5 = FreeCAD.Vector(r_ctrl, 0, base_h + stem_h + bowl_h * 0.38)
                     p6 = FreeCAD.Vector(r_rim, 0, h_val)
 
-                    safe_w = min(w_val, r_rim * 0.5)
                     p_rim_mid = FreeCAD.Vector(r_rim - safe_w / 2.0, 0, h_val + safe_w / 3.0)
                     p7 = FreeCAD.Vector(max(0.4, r_rim - safe_w), 0, h_val)
 
-                    p8 = FreeCAD.Vector(max(0.5, r_max - safe_w), 0, base_h + stem_h + bowl_h * 0.40)
+                    p8 = FreeCAD.Vector(max(0.5, r_ctrl - safe_w), 0, base_h + stem_h + bowl_h * 0.40)
                     p9 = FreeCAD.Vector(0, 0, min(h_val - 0.5, base_h + stem_h + safe_w * 1.8))
 
                     l_bot = Part.makeLine(p0, p1)

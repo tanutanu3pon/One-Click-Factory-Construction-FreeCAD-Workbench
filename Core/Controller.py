@@ -350,11 +350,19 @@ RING_CATEGORIES = [
             {"module": "ImportDXF", "id": "Ring_ImportDXF"},
             {"module": "ExportSection", "id": "Ring_ExportSection"},
             {"module": "ImportJWW", "id": "Ring_ImportJWW"},
+            {"module": "ImportSXF", "id": "Ring_ImportSXF"},
             {"module": "ImportVRM", "id": "Ring_ImportVRM"},
             {"module": "ExportVR", "id": "Ring_ExportVR"},
             {"module": "ExportJWW", "id": "Ring_ExportJWW"},
+            {"module": "ExportSXF", "id": "Ring_ExportSXF"},
+            {"module": "Export3MF", "id": "Ring_Export3MF"},
             {"module": "ExportCAD", "id": "Ring_ExportCAD"},
             {"module": "ExportMinecraft", "id": "Ring_ExportMinecraft"},
+            {"module": "ExportTeardown", "id": "Ring_ExportTeardown"},
+            {"module": "ExportRoblox", "id": "Ring_ExportRoblox"},
+            {"module": "ExportGameEngine", "id": "Ring_ExportGameEngine"},
+            {"module": "ExportCities", "id": "Ring_ExportCities"},
+            {"module": "ExportFortnite", "id": "Ring_ExportFortnite"},
         ],
     },
 ]
@@ -987,7 +995,9 @@ def register_workbench(base_path):
             try:
                 return importlib.import_module(mod_path)
             except (ImportError, ModuleNotFoundError) as e:
-                last_err = e
+                # 道具そのものがない場合より、道具の中での失敗のほうを、本当の理由として残す
+                if last_err is None or getattr(e, "name", None) != mod_path:
+                    last_err = e
         if last_err is not None:
             raise last_err
         return None
@@ -1012,7 +1022,8 @@ def register_workbench(base_path):
                             loaded_children.append(tool["legacy_id"])
                         else:
                             loaded_children.append(tool["id"])
-                    except (ImportError, ModuleNotFoundError):
+                    except (ImportError, ModuleNotFoundError) as e:     # 黙って消えると、原因が分からない
+                        FreeCAD.Console.PrintWarning(f"[ClickFactory] Tool not loaded [{mod_name}]: {e}\n")
                         continue
                     except Exception as e:
                         FreeCAD.Console.PrintWarning(f"[ClickFactory] Tool skipped [{mod_name}]: {str(e)}\n")

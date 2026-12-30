@@ -215,7 +215,7 @@ class ModelPresenterDialog(TranslatedDialog):
             vo = getattr(obj, "ViewObject", None)
             if vo is not None and hasattr(vo, "ShapeColor"):
                 if obj.Name not in self._orig_obj_colors:
-                    self._orig_obj_colors[obj.Name] = tuple(vo.ShapeColor)
+                    self._orig_obj_colors[obj.Name] = (tuple(vo.ShapeColor), list(getattr(vo, "DiffuseColor", None) or []))
                 vo.ShapeColor = color
 
         # Coin3D ライト設定の変更
@@ -262,7 +262,9 @@ class ModelPresenterDialog(TranslatedDialog):
             rot = coin.SbRotation(coin.SbVec3f(0.0, 0.0, 1.0), step_rad)
             pos = cam.position.getValue()
             ori = cam.orientation.getValue()
-            new_pos = rot.multVec(pos)
+            # 原点ではなく、カメラが見ている所（モデル）を中心に回る
+            focus = pos + ori.multVec(coin.SbVec3f(0.0, 0.0, -1.0)) * cam.focalDistance.getValue()
+            new_pos = focus + rot.multVec(pos - focus)
             new_ori = ori * rot
             cam.position.setValue(new_pos)
             cam.orientation.setValue(new_ori)
@@ -315,11 +317,13 @@ class ModelPresenterDialog(TranslatedDialog):
 
         if self.doc_name and self.doc_name in FreeCAD.listDocuments():
             doc = FreeCAD.getDocument(self.doc_name)
-            for obj_name, orig_col in self._orig_obj_colors.items():
+            for obj_name, (orig_col, face_cols) in self._orig_obj_colors.items():
                 obj = doc.getObject(obj_name)
                 if obj is not None and hasattr(obj, "ViewObject") and hasattr(obj.ViewObject, "ShapeColor"):
                     try:
                         obj.ViewObject.ShapeColor = orig_col
+                        if len(face_cols) > 1:           # 面ごとに色を分けた物は、その色も戻す
+                            obj.ViewObject.DiffuseColor = face_cols
                     except Exception:
                         pass
 

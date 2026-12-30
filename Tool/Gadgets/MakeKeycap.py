@@ -146,12 +146,17 @@ class Tool_MakeKeycap:
         top_d = bot_d - 4.6
         wall = 1.5
 
+        # 傾きとくぼみで削る深さだけ、裏の空洞も低くする
+        slope = math.tan(math.radians(tilt)) if tilt > 0.2 else 0.0
+        drop = max(slope * (top_d * 0.75 - wall), 0.85 if v["dish"] else 0.0)
+        ceiling = max(2.0, h - wall - drop)
+
         w_out = [self._rect_wire(bot_w, bot_d, 0.0), self._rect_wire(top_w, top_d, h)]
-        w_in = [self._rect_wire(bot_w - wall * 2.0, bot_d - wall * 2.0, -0.5), self._rect_wire(top_w - wall * 2.0, top_d - wall * 2.0, h - wall)]
+        w_in = [self._rect_wire(bot_w - wall * 2.0, bot_d - wall * 2.0, -0.5), self._rect_wire(top_w - wall * 2.0, top_d - wall * 2.0, ceiling)]
         cap = _safe_cut_seq(Part.makeLoft(w_out, True, True), [Part.makeLoft(w_in, True, True)])
 
         # MX十字ステム（外径φ5.5mm、十字スリット 4.1×1.17mm + 公差）
-        stem_h = h - wall
+        stem_h = ceiling
         stem = Part.makeCylinder(2.75, stem_h, FreeCAD.Vector(0.0, 0.0, 0.4))
         c_len = 4.15 + clr
         c_th = 1.18 + clr

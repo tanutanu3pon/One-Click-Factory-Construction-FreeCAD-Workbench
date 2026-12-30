@@ -92,6 +92,8 @@ class Tool_MakeSlime:
             doc.openTransaction("CreateSlime")
             try:
                 r_max = W / 2.0
+                # 曲線は制御点より内側を通るので、お腹が指定の幅になるように補う
+                r_pole = r_max * 1.0874
                 
                 # ---------------------------------------------------------
                 # 1. スライムボディ断面プロフィール（BSpline）
@@ -100,11 +102,11 @@ class Tool_MakeSlime:
                 
                 pts = [
                     FreeCAD.Vector(0, 0, 0),
-                    FreeCAD.Vector(r_max * 0.70, 0, H * 0.02),
-                    FreeCAD.Vector(r_max, 0, H * 0.28),
-                    FreeCAD.Vector(r_max * 0.85, 0, H * 0.55),
-                    FreeCAD.Vector(r_max * 0.40, 0, H * 0.78),
-                    FreeCAD.Vector(r_max * 0.22, 0, H * 0.90),
+                    FreeCAD.Vector(r_pole * 0.70, 0, H * 0.02),
+                    FreeCAD.Vector(r_pole, 0, H * 0.28),
+                    FreeCAD.Vector(r_pole * 0.85, 0, H * 0.55),
+                    FreeCAD.Vector(r_pole * 0.40, 0, H * 0.78),
+                    FreeCAD.Vector(r_pole * 0.22, 0, H * 0.90),
                     FreeCAD.Vector(0, 0, H)
                 ]
 
@@ -130,7 +132,7 @@ class Tool_MakeSlime:
                     eye_r = W * 0.075
                     eye_dist = W * 0.18
                     eye_z = H * 0.42
-                    eye_y = -r_max * 0.82
+                    eye_y = -r_max * 0.90
 
                     eye_left = Part.makeSphere(eye_r, FreeCAD.Vector(-eye_dist, eye_y, eye_z))
                     eye_right = Part.makeSphere(eye_r, FreeCAD.Vector(eye_dist, eye_y, eye_z))

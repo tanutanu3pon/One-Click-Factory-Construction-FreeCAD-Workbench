@@ -125,32 +125,44 @@ class Tool_MakeWhistle:
     def _build(self, v, bar, lang):
         L, W, H, dual = v["l"], v["w"], v["h"], v["dual"]
         wall = 1.6
-        in_h = max(3.0, H - wall * 2.0)
         body = Part.makeBox(L, W, H, FreeCAD.Vector(0.0, -W * 0.5, 0.0))
         # 先端ストラップ丸耳
         ear = Part.makeCylinder(W * 0.34, H, FreeCAD.Vector(L, 0.0, 0.0))
         body = _safe_fuse_seq(body, [ear])
 
         cutters = [Part.makeCylinder(2.6, H + 4.0, FreeCAD.Vector(L + W * 0.08, 0.0, -2.0))]
+        # 吹き口から細い息の通り道を通し、窓の向こうの薄い刃に当てて鳴らす
+        x_win = L * 0.36
+        win = 4.0
+        jet = 1.3                                       # 息の通り道の高さ
+        z_jet = H - wall - jet
+        z_edge = H - wall - jet * 0.5 - 0.2             # 刃先は、息の流れの真ん中
+        lip = 0.4                                       # 印刷で消えない刃先の厚み
+        ramp = (H - z_edge - lip) / math.tan(math.radians(25.0))
+        x_edge = x_win + win
+
+        def _voice(y0, cw, end):
+            """1つの音の部屋。end は部屋の奥の x"""
+            blade = Part.Face(Part.makePolygon([
+                FreeCAD.Vector(x_edge, y0, z_edge + lip), FreeCAD.Vector(x_edge + ramp, y0, H),
+                FreeCAD.Vector(x_edge + ramp, y0, H + 1.0), FreeCAD.Vector(x_edge, y0, H + 1.0),
+                FreeCAD.Vector(x_edge, y0, z_edge + lip),
+            ])).extrude(FreeCAD.Vector(0.0, cw, 0.0))
+            return [
+                Part.makeBox(x_win + 1.5, cw, jet, FreeCAD.Vector(-1.0, y0, z_jet)),
+                Part.makeBox(end - x_win, cw, z_edge - wall, FreeCAD.Vector(x_win, y0, wall)),
+                Part.makeBox(win, cw, H, FreeCAD.Vector(x_win, y0, z_edge - 0.5)),
+                blade,
+            ]
+
         if dual:
             cw = (W - wall * 3.0) * 0.5
-            # 左室(長め:低中音) / 右室(短め:高音)
-            cutters.extend([
-                Part.makeBox(L * 0.38, cw, in_h, FreeCAD.Vector(-1.0, wall * 0.5, wall)),
-                Part.makeBox(L * 0.38, cw, in_h, FreeCAD.Vector(-1.0, -wall * 0.5 - cw, wall)),
-                # 共鳴チャンバー
-                Part.makeBox(L * 0.52, cw, in_h, FreeCAD.Vector(L * 0.38, wall * 0.5, wall)),
-                Part.makeBox(L * 0.36, cw, in_h, FreeCAD.Vector(L * 0.38, -wall * 0.5 - cw, wall)),
-                # ラビウム窓（上部開口＋エッジ）
-                Part.makeBox(6.5, cw, wall + 2.0, FreeCAD.Vector(L * 0.36, wall * 0.5, H - wall - 0.5)),
-                Part.makeBox(6.5, cw, wall + 2.0, FreeCAD.Vector(L * 0.36, -wall * 0.5 - cw, H - wall - 0.5)),
-            ])
+            # 左室(長め:低い音) / 右室(短め:高い音)
+            cutters.extend(_voice(wall * 0.5, cw, L * 0.90))
+            cutters.extend(_voice(-wall * 0.5 - cw, cw, L * 0.80))
         else:
             cw = W - wall * 2.0
-            cutters.extend([
-                Part.makeBox(L * 0.88, cw, in_h, FreeCAD.Vector(-1.0, -cw * 0.5, wall)),
-                Part.makeBox(7.0, cw, wall + 2.0, FreeCAD.Vector(L * 0.35, -cw * 0.5, H - wall - 0.5)),
-            ])
+            cutters.extend(_voice(-cw * 0.5, cw, L * 0.88))
 
         whistle = _safe_cut_seq(body, cutters)
         return [(_ground_z(whistle), "Emergency_Whistle", (0.96, 0.42, 0.10))]

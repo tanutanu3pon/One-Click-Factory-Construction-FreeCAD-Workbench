@@ -45,6 +45,9 @@ _MATERIALS = [
 ]
 
 
+SHELL_DENSITY = 1.24      # カプセルの殻に使う樹脂 (PLA) の比重
+
+
 class SinkerDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(SinkerDialog, self).__init__(parent)
@@ -178,6 +181,67 @@ class Tool_MakeSinker:
         scale = (target_vol_mm3 / max(1.0, unit_s.Volume)) ** (1.0 / 3.0)
         return _make_at(scale)
 
+    def _build_sinker(self, vals, vol_mm3):
+        """体積 vol_mm3 の本体に、翼・アイ・空洞を付ける。戻り値: (形, 底フタ, 高さ, 半径, 重さ g)"""
+        s_type, rho = vals["s_type"], vals["rho"]
+        if s_type == 1:
+            sinker, h, rm = self._build_nasu_sinker(vol_mm3)
+        else:
+            sinker, h, rm = self._build_hex_sinker(vol_mm3)
+
+        # ウイング付きジェット風オモリ
+        if s_type == 2:
+            wing_t = max(1.8, rm * 0.16)
+            wing_span = rm * 2.15
+            for idx in range(3):
+                pts_w = [
+                    FreeCAD.Vector(rm * 0.4, 0.0, h * 0.12),
+                    FreeCAD.Vector(wing_span, 0.0, h * 0.16),
+                    FreeCAD.Vector(rm * 0.35, 0.0, h * 0.80),
+                ]
+                pts_w.append(pts_w[0])
+                wf = Part.Face(Part.makePolygon(pts_w)).extrude(FreeCAD.Vector(0.0, wing_t, 0.0))
+                wf.translate(FreeCAD.Vector(0.0, -wing_t * 0.5, 0.0))
+                wf.rotate(FreeCAD.Vector(0.0, 0.0, 0.0), FreeCAD.Vector(0.0, 0.0, 1.0), idx * 120.0)
+                sinker = sinker.fuse(wf)
+
+        # 上部アイリング結合
+        eye_in_r = vals["eye_d"] * 0.5
+        ring_t = max(1.8, eye_in_r * 0.95)
+        eye_tab = Part.makeCylinder(
+            eye_in_r + ring_t, ring_t * 1.3,
+            FreeCAD.Vector(0.0, -ring_t * 0.65, h + eye_in_r * 0.7),
+            FreeCAD.Vector(0.0, 1.0, 0.0),
+        )
+        eye_neck = Part.makeCylinder(eye_in_r + ring_t * 0.8, eye_in_r + 3.0, FreeCAD.Vector(0.0, 0.0, h - 2.0))
+        eye_hole = Part.makeCylinder(
+            eye_in_r, ring_t * 3.0,
+            FreeCAD.Vector(0.0, -ring_t * 1.5, h + eye_in_r * 0.7),
+            FreeCAD.Vector(0.0, 1.0, 0.0),
+        )
+        sinker = sinker.fuse(eye_neck).fuse(eye_tab).cut(eye_hole)
+
+        # 中空充填カプセル加工（底栓パーツ付き）
+        plug_shape = None
+        weight = sinker.Volume / 1000.0 * rho
+        if vals["capsule"]:
+            if rm < 6.5:
+                raise ValueError(
+                    "This weight is too small for a hollow capsule. Use a larger number or turn the capsule off."
+                    if get_language() == "English" else
+                    "この号数は小さすぎて、中空にできません。号数を大きくするか、カプセルをやめてください。")
+            cav_r = max(2.6, rm * 0.40)
+            cav_h = max(8.0, h * 0.66)
+            sinker = sinker.cut(Part.makeCylinder(cav_r, cav_h, FreeCAD.Vector(0.0, 0.0, -1.0)))
+            plug_base = Part.makeCylinder(cav_r + 1.8, 2.2)
+            plug_insert = Part.makeCylinder(cav_r - 0.18, 5.0, FreeCAD.Vector(0.0, 0.0, 2.2))
+            plug_shape = plug_base.fuse(plug_insert)
+            # 詰める素材（底フタの差し込み分を除く）と、樹脂の殻の重さ
+            fill = math.pi * cav_r ** 2 * max(0.0, cav_h - 1.0 - 5.0)
+            weight = (fill * rho + (sinker.Volume + plug_shape.Volume) * SHELL_DENSITY) / 1000.0
+            plug_shape.translate(FreeCAD.Vector(rm * 2.5 + 8.0, 0.0, 0.0))
+        return sinker, plug_shape, h, rm, weight
+
     def Activated(self):
         lang = get_language()
         dlg = SinkerDialog(FreeCADGui.getMainWindow())
@@ -189,7 +253,7 @@ class Tool_MakeSinker:
         grams = vals["gou"] * 3.75
         vol_mm3 = (grams / vals["rho"]) * 1000.0
         if vals["capsule"]:
-            vol_mm3 *= 1.45
+            vol_mm3 *= 2.5          # はじめの見当。このあと重さを測って合わせる
 
         doc = FreeCAD.activeDocument() or FreeCAD.newDocument("SinkerDesign")
         doc.openTransaction("CreateSinker")
@@ -203,54 +267,17 @@ class Tool_MakeSinker:
                     initial_text=translate_text("目標号数に合わせて体積逆算モデリング中...", lang),
                 )
 
-                if s_type == 1:
-                    sinker, h, rm = self._build_nasu_sinker(vol_mm3)
+                # アイ・翼・空洞の分も入れた重さが、目標の号数になるまで本体の大きさを直す
+                for _ in range(12):
+                    sinker, plug_shape, h, rm, weight = self._build_sinker(vals, vol_mm3)
+                    if abs(weight / grams - 1.0) < 0.005:
+                        break
+                    vol_mm3 *= min(3.0, max(0.2, grams / weight))
                 else:
-                    sinker, h, rm = self._build_hex_sinker(vol_mm3)
-
-                # ウイング付きジェット風オモリ
-                if s_type == 2:
-                    wing_t = max(1.8, rm * 0.16)
-                    wing_span = rm * 2.15
-                    for idx in range(3):
-                        pts_w = [
-                            FreeCAD.Vector(rm * 0.4, 0.0, h * 0.12),
-                            FreeCAD.Vector(wing_span, 0.0, h * 0.16),
-                            FreeCAD.Vector(rm * 0.35, 0.0, h * 0.80),
-                        ]
-                        pts_w.append(pts_w[0])
-                        wf = Part.Face(Part.makePolygon(pts_w)).extrude(FreeCAD.Vector(0.0, wing_t, 0.0))
-                        wf.translate(FreeCAD.Vector(0.0, -wing_t * 0.5, 0.0))
-                        wf.rotate(FreeCAD.Vector(0.0, 0.0, 0.0), FreeCAD.Vector(0.0, 0.0, 1.0), idx * 120.0)
-                        sinker = sinker.fuse(wf)
-
-                # 上部アイリング結合
-                eye_in_r = vals["eye_d"] * 0.5
-                ring_t = max(1.8, eye_in_r * 0.95)
-                eye_tab = Part.makeCylinder(
-                    eye_in_r + ring_t, ring_t * 1.3,
-                    FreeCAD.Vector(0.0, -ring_t * 0.65, h + eye_in_r * 0.7),
-                    FreeCAD.Vector(0.0, 1.0, 0.0),
-                )
-                eye_neck = Part.makeCylinder(eye_in_r + ring_t * 0.8, eye_in_r + 3.0, FreeCAD.Vector(0.0, 0.0, h - 2.0))
-                eye_hole = Part.makeCylinder(
-                    eye_in_r, ring_t * 3.0,
-                    FreeCAD.Vector(0.0, -ring_t * 1.5, h + eye_in_r * 0.7),
-                    FreeCAD.Vector(0.0, 1.0, 0.0),
-                )
-                sinker = sinker.fuse(eye_neck).fuse(eye_tab).cut(eye_hole)
-
-                # 中空充填カプセル加工（底栓パーツ付き）
-                plug_shape = None
-                if vals["capsule"] and rm >= 6.5:
-                    bar.update(60, translate_text("中空充填室と底フタを加工中...", lang))
-                    cav_r = max(3.0, rm * 0.52)
-                    cav_h = max(8.0, h * 0.66)
-                    sinker = sinker.cut(Part.makeCylinder(cav_r, cav_h, FreeCAD.Vector(0.0, 0.0, -1.0)))
-                    plug_base = Part.makeCylinder(cav_r + 1.8, 2.2)
-                    plug_insert = Part.makeCylinder(cav_r - 0.18, 5.0, FreeCAD.Vector(0.0, 0.0, 2.2))
-                    plug_shape = plug_base.fuse(plug_insert)
-                    plug_shape.translate(FreeCAD.Vector(rm * 2.5 + 8.0, 0.0, 0.0))
+                    raise ValueError(
+                        f"The target weight of {grams:.1f} g could not be reached. Use a smaller eye or a larger number."
+                        if lang == "English" else
+                        f"目標の {grams:.1f} g に合わせられませんでした。アイ穴を小さくするか、号数を大きくしてください。")
 
                 o_s = doc.addObject("Part::Feature", f"Sinker_{int(vals['gou'])}Gou")
                 o_s.Shape = sinker

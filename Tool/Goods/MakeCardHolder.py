@@ -151,6 +151,8 @@ class Tool_MakeCardHolder:
                 
                 # --- カッター（カード挿入溝）生成関数 ---
                 def create_slot_cutter(s_width, s_depth, s_length, angle_deg, pos_vector):
+                    # 傾けても上まで抜けるよう、傾きのぶん溝を長くする
+                    s_depth = s_depth / math.cos(math.radians(angle_deg)) + s_width
                     box = Part.makeBox(s_length, s_width, s_depth)
                     box.translate(FreeCAD.Vector(-s_length / 2.0, -s_width / 2.0, 0))
                     

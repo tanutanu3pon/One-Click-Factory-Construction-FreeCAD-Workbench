@@ -249,14 +249,16 @@ class Tool_MakeMotorMount:
         body = vert_wall.fuse(base_plate)
         return self._normalize_positive_solid(body)
 
-    def _build_motor_holes(self, vals, z_center):
+    def _build_motor_holes(self, vals, z_center, pilot_depth=None):
         """モーターのパイロット穴と4隅ボルト穴カッター"""
         cutters = []
         r_pilot = vals["pilot_d"] * 0.5
+        # pilot_depth があれば、モーター側（y=0）からその深さまでで止める
+        far = vals["thick"] + 4.0 if pilot_depth is None else pilot_depth
         cutters.append(
             Part.makeCylinder(
-                r_pilot, vals["thick"] + 8.0,
-                FreeCAD.Vector(0.0, vals["thick"] + 4.0, z_center),
+                r_pilot, far + 4.0,
+                FreeCAD.Vector(0.0, far, z_center),
                 FreeCAD.Vector(0.0, -1.0, 0.0)
             )
         )
@@ -318,6 +320,26 @@ class Tool_MakeMotorMount:
         base_len = max(32.0, plate_w * 0.85)
         z_center = max(t + vals["pilot_d"] * 0.5 + 4.0, height * 0.56)
 
+        # 取付穴を黙って動かしたり省いたりせず、入らないときは知らせる
+        if style in (0, 2):
+            half, edge = vals["pitch"] * 0.5, vals["bolt_d"] * 0.5 + 1.0
+            need_w = (half + edge) * 2.0
+            need_h = z_center + max(half + edge, vals["pilot_d"] * 0.5 + 2.0)
+            is_en = lang == "English"
+            text = ""
+            if need_w > plate_w:
+                text = (f"The bolt holes do not fit. Make the bracket at least {math.ceil(need_w)} mm wide." if is_en
+                        else f"取付穴が入りません。ブラケット幅を {math.ceil(need_w)} mm 以上にしてください。")
+            elif need_h > height:
+                text = (f"The motor holes do not fit. Make the wall higher (about {math.ceil(need_h) + 4} mm or more)." if is_en
+                        else f"モーターの穴が入りません。立壁を高くしてください（{math.ceil(need_h) + 4} mm 以上が目安）。")
+            elif z_center - half - edge < t:
+                text = ("The lower bolt holes hit the base. Make the wall higher." if is_en
+                        else "下の取付穴が底板にかかります。立壁を高くしてください。")
+            if text:
+                QtWidgets.QMessageBox.warning(None, translate_text("寸法エラー", lang), text)
+                return
+
         doc = FreeCAD.activeDocument() or FreeCAD.newDocument("MechanicalDesign")
         doc.openTransaction("CreateMotorMount")
         committed = False
@@ -337,10 +359,11 @@ class Tool_MakeMotorMount:
                     add_parts.extend(self._make_gussets(plate_w, t, base_len, height))
 
                 if style in (0, 2):
-                    cutters.extend(self._build_motor_holes(vals, z_center))
+                    # 一体型は、奥の軸受の座を削らないように、逃げ穴をモーターの凸部の深さまでにする
+                    cutters.extend(self._build_motor_holes(vals, z_center, min(2.5, t - 1.0) if style == 2 else None))
 
                 if style in (1, 2):
-                    z_b = z_center if style == 1 else max(t + vals["bearing_od"] * 0.5 + 2.0, height * 0.34)
+                    z_b = z_center          # 一体型では、モーターの軸を軸受で支えるので同じ高さにする
                     boss, b_cuts = self._build_bearing_boss_and_cutters(vals, z_b)
                     add_parts.append(boss)
                     cutters.extend(b_cuts)

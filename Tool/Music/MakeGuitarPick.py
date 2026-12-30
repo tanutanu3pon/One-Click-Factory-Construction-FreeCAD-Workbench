@@ -94,6 +94,8 @@ def grip_marks(points, v):
     """すべり止めの位置。つぶつぶは [(x, y)], 横すじは [(y, 半分の長さ)]"""
     y0, _, tall = text_place(points, v)
     low = -v["high"] * 0.16
+    if v["tip"] < v["thick"] - 0.02:                # 先を薄くするときは、斜めの所に粒が浮かないよう、平らな所だけに付ける
+        low = -v["high"] * 0.12 + 0.9
     keep = (y0 - tall / 2 - 1.2, y0 + tall / 2 + 1.2) if v["text"] else None
     out = []
     if v["grip"] == 1:

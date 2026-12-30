@@ -133,7 +133,9 @@ class Tool_Hoshi:
 
             if has_hole:
                 bar.update(85, translate_text("上部エッジ付近の紐通し穴をくり抜き（Cut）中...", lang))
-                hole_y = r_out * 0.72
+                # 腕は先へ行くほど細い。穴のふちと腕のふちの間に肉が残る高さまで下げる
+                wall = max(0.5, r_out * 0.04)
+                hole_y = max(r_out * 0.30, min(r_out * 0.72, r_out - (r_hole + wall) / math.sin(math.radians(18.0))))
                 hole_x = 0.0
                 
                 hole_cyl = Part.makeCylinder(r_hole, t + 4.0)

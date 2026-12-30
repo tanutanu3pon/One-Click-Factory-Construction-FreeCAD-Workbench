@@ -168,8 +168,11 @@ def _floats(rows):
     return struct.pack(f"<{len(data)}f", *data)
 
 
-def glb(pieces, title="ClickFactory"):
-    """glTF 2.0 のバイナリ（.glb）"""
+def glb(pieces, title="ClickFactory", groups=None, double=False):
+    """glTF 2.0 のバイナリ（.glb）。groups を [(名前, [Piece, ...]), ...] で渡すと、その単位で1つの物にする。
+    double なら、裏側も見えるようにする"""
+    if groups is None:
+        groups = [(p.name, [p]) for p in pieces]
     blob, views, accessors, meshes, nodes, materials, known = bytearray(), [], [], [], [], [], {}
 
     def _view(data, target):
@@ -180,9 +183,8 @@ def glb(pieces, title="ClickFactory"):
         return len(views) - 1
 
     names = set()
-    for p in pieces:
-        if not p.triangles:
-            continue
+
+    def _part(p):
         key = p.material.key()
         if key not in known:
             known[key] = len(materials)
@@ -191,6 +193,8 @@ def glb(pieces, title="ClickFactory"):
                 "metallicFactor": p.material.metallic, "roughnessFactor": p.material.roughness}}
             if p.material.alpha < 0.999:
                 m["alphaMode"] = "BLEND"
+            if double:
+                m["doubleSided"] = True
             materials.append(m)
         low, high = [math.inf] * 3, [-math.inf] * 3
         small = array("f", [v for q in p.positions for v in q])       # 32ビットに丸めた後の最小・最大
@@ -207,12 +211,17 @@ def glb(pieces, title="ClickFactory"):
         wide = n > 65535
         accessors.append({"bufferView": _view(struct.pack(f"<{len(flat)}{'I' if wide else 'H'}", *flat), 34963),
                           "componentType": 5125 if wide else 5123, "count": len(flat), "type": "SCALAR"})
-        name, k = p.name, 2
+        return {"attributes": {"POSITION": first, "NORMAL": first + 1}, "indices": first + 2, "material": known[key]}
+
+    for label, some in groups:
+        some = [p for p in some if p.triangles]
+        if not some:
+            continue
+        name, k = label, 2
         while name in names:
-            name, k = f"{p.name}_{k}", k + 1
+            name, k = f"{label}_{k}", k + 1
         names.add(name)
-        meshes.append({"name": name, "primitives": [{
-            "attributes": {"POSITION": first, "NORMAL": first + 1}, "indices": first + 2, "material": known[key]}]})
+        meshes.append({"name": name, "primitives": [_part(p) for p in some]})
         nodes.append({"name": name, "mesh": len(meshes) - 1})
     if not nodes:
         raise ValueError("no triangles")

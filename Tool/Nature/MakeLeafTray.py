@@ -158,6 +158,14 @@ class LeafTrayDialog(TranslatedDialog):
         btn_box.accepted.connect(self.accept)
         btn_box.rejected.connect(self.reject)
         layout.addRow(btn_box)
+        self.spin_size.valueChanged.connect(self._limit_by_size)
+        self._limit_by_size()
+
+    def _limit_by_size(self, *args):
+        """葉の大きさに対して作れる深さと厚みまでにする（これを超えると、指定より浅く・薄くなる）"""
+        size = self.spin_size.value()
+        self.spin_depth.setMaximum(max(6.0, min(35.0, size * 0.22)))
+        self.spin_thick.setMaximum(max(2.5, min(10.0, size * 0.13)))
 
     def get_values(self):
         return {

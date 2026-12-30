@@ -110,7 +110,7 @@ class Tool_MakeFilamentGuide:
                 if v["mount"] in (0, 1):
                     fw = 20.3 if v["mount"] == 0 else 30.3
                     wall = 4.2
-                    clip = Part.makeBox(fw + wall * 2.0, fw + wall, H, FreeCAD.Vector(-fw - wall, -fw * 0.5 - wall, 0.0))
+                    clip = Part.makeBox(fw + wall * 2.0, fw + wall * 2.0, H, FreeCAD.Vector(-fw - wall, -fw * 0.5 - wall, 0.0))
                     cut_in = Part.makeBox(fw, fw, H + 2.0, FreeCAD.Vector(-fw, -fw * 0.5, -1.0))
                     cut_open = Part.makeBox(fw * 0.72, wall + 4.0, H + 2.0, FreeCAD.Vector(-fw * 0.86, fw * 0.5 - 1.0, -1.0))
                     # Vスロット噛み込み凸リブ

@@ -313,6 +313,18 @@ class Tool_MakeTray:
 
                 tray_shape = outer_solid.cut(inner_cavity)
 
+                # 左右の持ち手くり抜き穴（仕切り板まで切らないよう、仕切りより先に開ける）
+                if vals["with_handles"]:
+                    bar.update(78, translate_text("持ち手くり抜き穴を加工中...", lang))
+                    h_cut = self._create_handle_cutters(w_top, d_bot, h, wall)
+                    if h_cut is not None:
+                        try:
+                            cut_res = tray_shape.cut(h_cut)
+                            if cut_res and not cut_res.isNull() and cut_res.Solids:
+                                tray_shape = cut_res
+                        except Exception:
+                            pass
+
                 # 仕切り板の追加
                 if vals["div_mode"] > 0:
                     bar.update(60, translate_text("ランチトレイ仕切りを生成・結合中...", lang))
@@ -326,18 +338,6 @@ class Tool_MakeTray:
                             fused = tray_shape.fuse(div_solid)
                             if fused and not fused.isNull() and fused.Solids:
                                 tray_shape = fused
-                        except Exception:
-                            pass
-
-                # 左右の持ち手くり抜き穴
-                if vals["with_handles"]:
-                    bar.update(78, translate_text("持ち手くり抜き穴を加工中...", lang))
-                    h_cut = self._create_handle_cutters(w_top, d_bot, h, wall)
-                    if h_cut is not None:
-                        try:
-                            cut_res = tray_shape.cut(h_cut)
-                            if cut_res and not cut_res.isNull() and cut_res.Solids:
-                                tray_shape = cut_res
                         except Exception:
                             pass
 

@@ -64,6 +64,16 @@ class LevelingPadDialog(TranslatedDialog):
         btn_box.rejected.connect(self.reject)
         layout.addRow(btn_box)
 
+        for spin in (self.spin_od, self.spin_pocket_d, self.spin_tilt):
+            spin.valueChanged.connect(self._sync_height)
+        self._sync_height()
+
+    def _sync_height(self, *_args):
+        # いちばん薄い所でも、上下のポケットの間に 2mm 残る高さを下限にする
+        r = self.spin_od.value() * 0.5
+        reach = r + min(r - 3.0, self.spin_pocket_d.value() * 0.5)
+        self.spin_h.setMinimum(7.2 + reach * math.tan(math.radians(self.spin_tilt.value())))
+
     def get_values(self):
         return {
             "od": float(self.spin_od.value()),
@@ -108,7 +118,11 @@ class Tool_MakeLevelingPad:
 
                 # 下広がり安定テーパーベース＋上面防振ゴム収容ポケット＋下面防振シートポケット
                 pad = Part.makeCone(R + 3.0, R, H)
-                top_pock = Part.makeCylinder(rp, 4.5, FreeCAD.Vector(0.0, 0.0, H - 3.5))
+                # 天面とポケットの底を、同じ角度で傾ける
+                z_top = H - math.tan(math.radians(tilt)) * R
+                top_pock = Part.makeCylinder(rp, 4.5 + R, FreeCAD.Vector(0.0, 0.0, -3.5))
+                top_pock.rotate(FreeCAD.Vector(0.0, 0.0, 0.0), FreeCAD.Vector(0.0, 1.0, 0.0), tilt)
+                top_pock.translate(FreeCAD.Vector(0.0, 0.0, z_top))
                 bot_pock = Part.makeCylinder(R * 0.78, 2.2, FreeCAD.Vector(0.0, 0.0, -0.5))
                 thru_hole = Part.makeCylinder(2.6, H + 4.0, FreeCAD.Vector(0.0, 0.0, -2.0))
                 pad = pad.cut(top_pock).cut(bot_pock).cut(thru_hole)
@@ -117,7 +131,7 @@ class Tool_MakeLevelingPad:
                     # 傾き補正用の斜め天面カット
                     cut_b = Part.makeBox(R * 4.0, R * 4.0, R * 2.0, FreeCAD.Vector(-R * 2.0, -R * 2.0, 0.0))
                     cut_b.rotate(FreeCAD.Vector(0.0, 0.0, 0.0), FreeCAD.Vector(0.0, 1.0, 0.0), tilt)
-                    cut_b.translate(FreeCAD.Vector(0.0, 0.0, H - math.tan(math.radians(tilt)) * R * 0.6))
+                    cut_b.translate(FreeCAD.Vector(0.0, 0.0, z_top))
                     pad = pad.cut(cut_b)
 
                 o_p = doc.addObject("Part::Feature", "LevelingPad_Base")

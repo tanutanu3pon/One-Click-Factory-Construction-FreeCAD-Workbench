@@ -13,6 +13,22 @@ import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language
 
+def _fit_width(poles, half_width, movable):
+    """制御点で作る曲線は、制御点まで届かず細くなる。いちばん太い所が half_width になるまで、
+    movable 番目の制御点の x を広げる"""
+    poles = [FreeCAD.Vector(p) for p in poles]
+    for _ in range(12):
+        curve = Part.BSplineCurve()
+        curve.buildFromPoles(poles)
+        u0, u1 = curve.FirstParameter, curve.LastParameter
+        widest = max(curve.value(u0 + (u1 - u0) * i / 160.0).x for i in range(161))
+        if widest <= 1e-6 or abs(widest - half_width) < half_width * 0.001:
+            break
+        for i in movable:
+            poles[i].x *= half_width / widest
+    return poles
+
+
 class LureSpoonDialog(TranslatedDialog):
     """トラウト用スプーンルアーの設計ダイアログ"""
     def __init__(self, parent=None):
@@ -152,6 +168,7 @@ class Tool_MakeLureSpoon:
                         FreeCAD.Vector(0, L, 0)
                     ]
 
+                pts_r = _fit_width(pts_r, half_w, range(1, len(pts_r) - 1))
                 c_r = Part.BSplineCurve()
                 c_r.buildFromPoles(pts_r)
                 
@@ -203,19 +220,16 @@ class Tool_MakeLureSpoon:
 
                 # タイプ2 (リッジ溝) のみ、中央へ安全に浅いV字傾斜溝を入れる
                 if type_idx == 1:
-                    v_cut_depth = depth * 0.4
-                    cut_w = W * 0.35
-                    
-                    # 削り過ぎない制御ボックス
-                    v_box_r = Part.makeBox(cut_w, L * 1.2, (depth + thick) * 2.0)
-                    v_box_r.translate(FreeCAD.Vector(cut_w * 0.2, -L * 0.1, -(depth + thick)))
-                    v_box_r.Placement.Rotation = FreeCAD.Rotation(FreeCAD.Vector(0, 1, 0), 12.0)
-                    
-                    v_box_l = Part.makeBox(cut_w, L * 1.2, (depth + thick) * 2.0)
-                    v_box_l.translate(FreeCAD.Vector(-cut_w * 1.2, -L * 0.1, -(depth + thick)))
-                    v_box_l.Placement.Rotation = FreeCAD.Rotation(FreeCAD.Vector(0, 1, 0), -12.0)
-                    
-                    spoon_body = spoon_body.cut(v_box_r).cut(v_box_l)
+                    # 中央の稜線を残し、左右に浅い溝を入れる。反った表面と同じ形を、溝の深さだけ下げて
+                    # 重ねた所を削るので、板を突き抜けない
+                    groove_d = min(depth * 0.4, thick * 0.35)
+                    surface = solid_side.copy()
+                    surface.translate(FreeCAD.Vector(0, 0, thick - groove_d))
+                    cut_w = W * 0.20
+                    box_h = (depth + thick) * 6.0
+                    for x0 in (W * 0.05, -W * 0.05 - cut_w):
+                        strip = Part.makeBox(cut_w, L * 0.52, box_h, FreeCAD.Vector(x0, L * 0.26, -box_h / 2.0))
+                        spoon_body = spoon_body.cut(surface.common(strip))
 
                 # ---------------------------------------------------------
                 # 4. 前後のリング穴（十分な幅がある内側へ正確に配置）

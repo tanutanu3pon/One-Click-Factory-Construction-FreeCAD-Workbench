@@ -104,7 +104,7 @@ class Tool_MakeButton:
                 rim_w = d * 0.15        
                 inner_r = r - rim_w
                 recess_d = t * 0.45     
-                cone_cutter = Part.makeCone(inner_r, inner_r * 0.4, recess_d, FreeCAD.Vector(0, 0, t - recess_d))
+                cone_cutter = Part.makeCone(inner_r * 0.4, inner_r, recess_d, FreeCAD.Vector(0, 0, t - recess_d))
                 button_shape = button_shape.cut(cone_cutter)
                 
             elif design_idx == 2:  # かわいいボタン
@@ -156,7 +156,7 @@ class Tool_MakeButton:
                 rim_w = d * 0.20
                 inner_r = r - rim_w
                 recess_d = t * 0.60
-                cone_cutter = Part.makeCone(inner_r, inner_r * 0.2, recess_d, FreeCAD.Vector(0, 0, t - recess_d))
+                cone_cutter = Part.makeCone(inner_r * 0.2, inner_r, recess_d, FreeCAD.Vector(0, 0, t - recess_d))
                 button_shape = button_shape.cut(cone_cutter)
 
             # --- 糸通し穴の配置と削り出し ---

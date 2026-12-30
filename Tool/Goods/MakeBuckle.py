@@ -191,7 +191,11 @@ class Tool_MakeBuckle:
         h_in = max(3.6, t_strap + 1.8)
         h_out = h_in + 2.0 * wall_z
 
-        l_chamber = max(18.0, w_strap * 0.72)
+        # 腕は薄い板バネ。押し込む量に対して曲げひずみが 2 % 以下になる長さを取る
+        arm_t = 1.8
+        hook_out = min(wall, 3.0)                 # 爪が窓へ出る量
+        arm_len = math.sqrt(1.5 * arm_t * (hook_out + clear) / 0.02)
+        l_chamber = max(w_strap * 0.72, (arm_len + 1.0) / 0.60)
         slot_x = max(3.6, t_strap * 1.65)
         l_fem_loop = slot_x + wall * 2.4
         l_fem = l_chamber + l_fem_loop
@@ -205,8 +209,12 @@ class Tool_MakeBuckle:
             -l_chamber, 2.0, -w_in * 0.5, w_in * 0.5, 1.0, wall_z, h_in
         )
         # 左右ロック爪解除用の指押し窓
-        win_x0 = -l_chamber * 0.74
-        win_x1 = -l_chamber * 0.22
+        d3 = l_chamber * 0.60          # 爪の後ろ（引っ掛かる面）
+        d4 = d3 + 1.0
+        d5 = l_chamber * 0.80          # ここから先が差し込みの斜面
+        d6 = l_chamber - 1.0
+        win_x0 = -(d6 - 0.6)
+        win_x1 = -(d3 - clear * 0.5)
         side_win_cut = self._extrude_rounded_rect(
             win_x0, win_x1, -w_out * 0.70, w_out * 0.70, 2.0, wall_z, h_in
         )
@@ -262,17 +270,9 @@ class Tool_MakeBuckle:
         )
 
         y_neck_out = w_in * 0.5 - clear
-        arm_w = max(2.0, min(3.4, w_in * 0.13))
-        y_in = max(w_guide * 0.5 + 1.6, y_neck_out - arm_w - 0.8)
-        if y_in >= y_neck_out - 1.4:
-            y_in = max(w_guide * 0.5 + 0.8, y_neck_out - 1.6)
-        y_catch_out = w_out * 0.5 + 0.8
+        y_in = y_neck_out - arm_t
+        y_catch_out = w_in * 0.5 + hook_out
         y_tip_out = max(y_in + 1.1, y_neck_out - 1.6)
-
-        d3 = l_chamber * 0.22 + clear
-        d4 = max(d3 + 1.0, l_chamber * 0.30)
-        d5 = max(d4 + 3.0, l_chamber * 0.56)
-        d6 = max(d5 + 3.0, l_chamber - 1.0)
 
         def make_spring_arm(sign_y):
             pts = [

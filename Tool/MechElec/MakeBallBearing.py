@@ -33,6 +33,15 @@ _BEARING_PRESETS = [
 ]
 
 
+def _shield_thickness(B):
+    return max(0.30, min(0.65, B * 0.06))
+
+
+def _shield_offset(B, ch):
+    """端面からシールド板までの距離（内側の面取り ch/2 より奥）"""
+    return max(ch * 0.5 + 0.12, B * 0.08)
+
+
 class BallBearingDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(BallBearingDialog, self).__init__(parent)
@@ -266,13 +275,13 @@ class Tool_MakeBallBearing:
 
     def _create_zz_shields(self, r_sh_in, r_sh_out, B, ch):
         """両側鋼板シールド (ZZ) を回転体で生成"""
-        t_sh = max(0.30, min(0.65, B * 0.06))
+        t_sh = _shield_thickness(B)
         r_id = r_sh_in + 0.22  # 非接触ラビリンス隙間
         r_od = r_sh_out + 0.05
         if r_od <= r_id + 0.8:
             return None
 
-        z_off = max(ch + 0.25, B * 0.08)
+        z_off = _shield_offset(B, ch)
         step = min(0.35, t_sh * 0.7)
         r_mid1 = r_id + (r_od - r_id) * 0.30
         r_mid2 = r_id + (r_od - r_id) * 0.72
@@ -326,6 +335,9 @@ class Tool_MakeBallBearing:
             ball_d = vals["preset_ball_d"]
         else:
             ball_d = min(radial_span * 0.60, B * 0.64)
+            if vals["spec_type"] == 1:      # 鋼球がシールド板に当たらない大きさまで
+                t_sh = _shield_thickness(B)
+                ball_d = min(ball_d, B - 2.0 * (_shield_offset(B, ch) + t_sh + min(0.35, t_sh * 0.7) + 0.1))
         r_ball = max(0.6, ball_d * 0.5)
         r_groove = r_ball * 1.04  # 曲率半径 0.52 * Dw
 

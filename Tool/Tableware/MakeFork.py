@@ -185,8 +185,18 @@ class Tool_MakeFork:
                     FreeCAD.Vector(half_w_head, l_head * 0.55, 0),
                     FreeCAD.Vector(half_w_head * 0.82, l_head, 0)
                 ]
+                # 曲線は制御点まで届かないので、実際の最大幅が入力どおりになるまで頭部の制御点を広げる
                 c_right = Part.BSplineCurve()
-                c_right.buildFromPoles(pts_r)
+                k_head = 1.0
+                for _ in range(8):
+                    c_right.buildFromPoles(pts_r)
+                    u0, u1 = c_right.FirstParameter, c_right.LastParameter
+                    x_max = max(p.x for p in (c_right.value(u0 + (u1 - u0) * i / 120.0) for i in range(121)) if p.y > 0.0)
+                    if abs(x_max - half_w_head) < 0.01 or half_w_head <= half_w_neck:
+                        break
+                    k_head *= half_w_head / x_max
+                    for i in (4, 5):
+                        pts_r[i] = FreeCAD.Vector(half_w_head * k_head * (0.85 if i == 4 else 1.0), pts_r[i].y, 0)
 
                 # 先端の揃えライン（Y=l_head）
                 edge_tip = Part.makeLine(FreeCAD.Vector(half_w_head * 0.82, l_head, 0), FreeCAD.Vector(-half_w_head * 0.82, l_head, 0))
@@ -194,8 +204,8 @@ class Tool_MakeFork:
                 # 左半分の滑らかな曲線
                 pts_l = [
                     FreeCAD.Vector(-half_w_head * 0.82, l_head, 0),
-                    FreeCAD.Vector(-half_w_head, l_head * 0.55, 0),
-                    FreeCAD.Vector(-half_w_head * 0.85, l_head * 0.25, 0),
+                    FreeCAD.Vector(-pts_r[5].x, l_head * 0.55, 0),
+                    FreeCAD.Vector(-pts_r[4].x, l_head * 0.25, 0),
                     FreeCAD.Vector(-half_w_neck, 0, 0),
                     FreeCAD.Vector(-half_w_neck, -l_handle * 0.15, 0),
                     FreeCAD.Vector(-half_w_tail, -l_handle * 0.8, 0),
@@ -209,8 +219,10 @@ class Tool_MakeFork:
                 wire_top = Part.Wire([c_right.toShape(), edge_tip, c_left.toShape(), edge_tail])
                 face_top = Part.Face(wire_top)
 
-                solid_top = face_top.extrude(FreeCAD.Vector(0, 0, (c_h + t_head + t_handle) * 2.0))
-                solid_top.translate(FreeCAD.Vector(0, 0, -(c_h + t_head + t_handle)))
+                # 長い柄は途中が高く反るので、その高さも含めて切り出す
+                z_span = c_h + t_head + t_handle + l_handle * 0.1
+                solid_top = face_top.extrude(FreeCAD.Vector(0, 0, z_span * 2.0))
+                solid_top.translate(FreeCAD.Vector(0, 0, -z_span))
 
                 # ---------------------------------------------------------
                 # 2. 側面プロファイル（Side View - S字＋すくい部）
@@ -261,14 +273,20 @@ class Tool_MakeFork:
                 slot_w_root = unit_w * 0.8         # 根元のスリット幅
                 slot_w_tip = slot_w_root * 1.40    # 先端に向かって広げる（＝歯が細くなる）
 
+                # 切り込みが首まで届くと歯がばらばらになるので、頭部の 7 割までに抑える
+                l_tine = min(l_tine, l_head * 0.70)
+                # 頭部は先端で細くなる。切り込みの間隔も同じ割合で詰め、外側の歯が消えないようにする
+                y_root = l_head - l_tine
+                tip_scale = 1.0 - (1.0 - 0.82) * (l_tine + 10.0) / l_tine
                 cutters = []
                 for i in range(tines - 1):
                     curr_x_root = -half_w_head + (i + 1) * (unit_w * 1.2) + (i + 0.5) * slot_w_root
 
                     # 先端側でスリット幅を広げるV字テーパーカッター
                     p_r_bot = FreeCAD.Vector(curr_x_root - slot_w_root/2.0, l_head - l_tine, 0)
-                    p_r_top = FreeCAD.Vector(curr_x_root - slot_w_tip/2.0, l_head + 10.0, 0)
-                    p_l_top = FreeCAD.Vector(curr_x_root + slot_w_tip/2.0, l_head + 10.0, 0)
+                    curr_x_tip = curr_x_root * tip_scale
+                    p_r_top = FreeCAD.Vector(curr_x_tip - slot_w_tip/2.0, l_head + 10.0, 0)
+                    p_l_top = FreeCAD.Vector(curr_x_tip + slot_w_tip/2.0, l_head + 10.0, 0)
                     p_l_bot = FreeCAD.Vector(curr_x_root + slot_w_root/2.0, l_head - l_tine, 0)
 
                     wire_cutter = Part.makePolygon([p_r_bot, p_r_top, p_l_top, p_l_bot, p_r_bot])

@@ -25,9 +25,9 @@ def _t(ja, en):
 
 
 # ---------------------------------------------------------------- FreeCAD から形を取り出す
-def make_bodies(objects):
+def make_bodies(objects, gap=None):
     """[(三角形, 色, 不透明度, 閉じているか), ...]"""
-    gap = max(total_size(objects) / 1500.0, 1e-4)
+    gap = gap or max(total_size(objects) / 1500.0, 1e-4)
     found = []
 
     def _add(faces, colors, alpha, closed):

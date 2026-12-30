@@ -206,15 +206,17 @@ class Tool_MakeBezel:
 
         r_in_bot = max(0.4, r_stone * 0.72)
         r_seat = r_stone + 0.05
-        lip_overhang = min(0.35, w * 0.35, (r_seat - r_in_bot) * 0.55)
-        r_lip = max(r_in_bot + 0.15, r_seat - lip_overhang)
+        # 石を上から入れるので、縁はまっすぐ立てる（内へ張り出すと石が入らない。留める時に倒す）
+        r_lip = r_seat
 
         r_out_bot = max(r_in_bot + w * 0.95, r_seat + w * 0.55)
         r_out_top = r_seat + w
 
         z_top = h_seat + max(0.5, w * 0.70)
-        z_sheet = h_seat * 0.58
-        z_inner_step = max(0.35, z_sheet - max(0.3, w * 0.35))
+        # 受けの斜面を石の下側の傾きに合わせ、石のいちばん太い所が h_seat の高さに来るようにする
+        slope = min(h_seat * 0.88, r_stone * 0.85) / r_stone
+        z_sheet = h_seat - 0.05
+        z_inner_step = max(0.35, z_sheet - (r_seat - r_in_bot) * slope)
 
         pts = [
             FreeCAD.Vector(r_in_bot, 0.0, 0.0),

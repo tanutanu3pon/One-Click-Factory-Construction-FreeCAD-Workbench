@@ -14,7 +14,23 @@ from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language
 
 
-def build_uki_profile_poles(type_idx, L, W, hole_r, is_hollow, wall_t):
+def _fit_width(poles, half_width, movable):
+    """制御点で作る曲線は、制御点まで届かず細くなる。いちばん太い所が half_width になるまで、
+    movable 番目の制御点の x を広げる"""
+    poles = [FreeCAD.Vector(p) for p in poles]
+    for _ in range(12):
+        curve = Part.BSplineCurve()
+        curve.buildFromPoles(poles)
+        u0, u1 = curve.FirstParameter, curve.LastParameter
+        widest = max(curve.value(u0 + (u1 - u0) * i / 160.0).x for i in range(161))
+        if widest <= 1e-6 or abs(widest - half_width) < half_width * 0.001:
+            break
+        for i in movable:
+            poles[i].x *= half_width / widest
+    return poles
+
+
+def _uki_poles(type_idx, L, W, hole_r, is_hollow, wall_t):
     """ウキの種類と穴径・肉厚に応じた外形Bスプライン制御点リストを生成する"""
     r_max = W / 2.0
 
@@ -72,6 +88,12 @@ def build_uki_profile_poles(type_idx, L, W, hole_r, is_hollow, wall_t):
             FreeCAD.Vector(r_top, 0, L * 0.96),
             FreeCAD.Vector(0, 0, L)
         ]
+
+
+def build_uki_profile_poles(type_idx, L, W, hole_r, is_hollow, wall_t):
+    """外形の制御点。できあがりの最大径が W になるよう、胴の部分を調整する"""
+    movable = ((1, 2, 3, 4), (3, 4), (1, 2, 3), (2, 3, 4))[type_idx if type_idx in (0, 1, 2) else 3]
+    return _fit_width(_uki_poles(type_idx, L, W, hole_r, is_hollow, wall_t), W / 2.0, movable)
 
 
 class UkiDialog(TranslatedDialog):

@@ -212,14 +212,15 @@ class Tool_MakePenStand:
             tray_h = max(18.0, max_h * 0.22)
             cy_tray = min_y - tray_d * 0.32
             cx_tray = 0.5 * (max(c[0] for c in cells) + min(c[0] for c in cells))
+            tray_cut = self._make_rounded_rect_prism(
+                cx_tray, cy_tray, tray_w - wall * 2.0, tray_d - wall * 2.0, 6.0, tray_h + 15.0, wall
+            )
+            # トレイのくり抜きで、手前のポケットの壁まで削らない
+            tray_cut = tray_cut.cut(Part.makeCompound([s.copy() for s in outer_solids]))
             outer_solids.append(
                 self._make_rounded_rect_prism(cx_tray, cy_tray, tray_w, tray_d, 8.0, tray_h, 0.0)
             )
-            inner_cutters.append(
-                self._make_rounded_rect_prism(
-                    cx_tray, cy_tray, tray_w - wall * 2.0, tray_d - wall * 2.0, 6.0, tray_h + 15.0, wall
-                )
-            )
+            inner_cutters.append(tray_cut)
 
         if progress_cb:
             progress_cb(55, translate_text("ハニカム外殻を一体化して内腔をくり抜き中...", lang))

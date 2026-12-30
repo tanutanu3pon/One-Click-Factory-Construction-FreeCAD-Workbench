@@ -294,13 +294,16 @@ class Tool_MakeCookie:
                 bar.update(90, translate_text("中身をくり抜いて空洞にしています...", lang))
                 solid_cookie = solid_outer.cut(solid_inner)
 
-                for name in ["Cookie_Outline_Wire", "Cookie_Cutter_Solid"]:
-                    old_obj = doc.getObject(name)
-                    if old_obj:
-                        doc.removeObject(old_obj.Name)
-
+                # 前に作った型は残し、新しい型はその右に並べる
+                rights = [
+                    o.Shape.BoundBox.XMax for o in doc.Objects
+                    if o.Name.startswith("Cookie_Cutter_Solid") and not o.Shape.isNull()
+                ]
                 obj = doc.addObject("Part::Feature", "Cookie_Cutter_Solid")
                 obj.Shape = solid_cookie
+                if rights:
+                    shift = max(rights) + 10.0 - solid_cookie.BoundBox.XMin
+                    obj.Placement.Base = FreeCAD.Vector(shift, 0, 0)
                 obj.ViewObject.ShapeColor = (1.0, 0.6, 0.2)
                 obj.ViewObject.DisplayMode = "Shaded"
 

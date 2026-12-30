@@ -194,7 +194,9 @@ class Tool_MakeRodStand:
                         tube = self._make_slotted_tube(cx, 0.0, 0.0, H, r_in, wall, slit_w, with_bottom=True)
                         web = Part.makeBox(10.0, back_y, H * 0.85, FreeCAD.Vector(cx - 5.0, 0.0, 0.0))
                         web = web.cut(Part.makeCylinder(r_in, H + 5.0, FreeCAD.Vector(cx, 0.0, wall * 1.4)))
-                        stand = stand.fuse(tube).fuse(web)
+                        # 台座と合わせると水抜き穴がふさがるので、最後に底まで通し直す
+                        stand = stand.fuse(tube).fuse(web).cut(
+                            Part.makeCylinder(min(5.0, r_in * 0.35), base_t + 6.0, FreeCAD.Vector(cx, 0.0, -1.0)))
 
                     obj = doc.addObject("Part::Feature", f"RodStand_{n}Rods")
                     obj.Shape = stand

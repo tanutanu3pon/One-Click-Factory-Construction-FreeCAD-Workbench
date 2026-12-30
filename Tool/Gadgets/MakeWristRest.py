@@ -171,7 +171,7 @@ class Tool_MakeWristRest:
             left = rest.common(box_l)
             right = rest.common(box_r)
             for yc in (-D * 0.24, D * 0.24):
-                left = _safe_fuse_seq(left, [self._dovetail(0.0, yc, hf + (hb - hf) * ((yc + D * 0.5) / D) - 1.5, 0.0)])
+                left = _safe_fuse_seq(left, [self._dovetail(0.0, yc, hf + (hb - hf) * ((yc - 9.5 + D * 0.5) / D) - 0.5, 0.0)])
                 right = _safe_cut_seq(right, [self._dovetail(0.0, yc, hb + 4.0, 0.25)])
             left.translate(FreeCAD.Vector(-6.0, 0.0, 0.0))
             right.translate(FreeCAD.Vector(6.0, 0.0, 0.0))

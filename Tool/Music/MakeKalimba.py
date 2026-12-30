@@ -52,9 +52,18 @@ def plan(v):
 
 
 def bolt_length(v):
-    """必要なねじの長さ。市販の 5 mm きざみに切り上げる"""
-    need = v["deep"] + BOARD + BACK + v["thick"] + BAR_H - 3.0 + 1.0
-    return int(math.ceil(need / 5.0) * 5)
+    """ねじの長さ。市販の 5 mm きざみで、箱の底から出ない、いちばん長い物。M3 で手に入りやすい 50 mm まで（足りない分は、ナットの穴を深くする）"""
+    return min(int(math.floor((stack_height(v) - 0.5) / 5.0) * 5), 50)
+
+
+def stack_height(v):
+    """箱の底から、押さえの棒の上面までの高さ"""
+    return v["deep"] + BOARD + (FRONT + BACK) / 2 + v["thick"] + BAR_H
+
+
+def nut_depth(v):
+    """ナットの穴の深さ。ねじの先が、厚み 2.4 mm のナットを通り抜ける深さにする"""
+    return stack_height(v) - bolt_length(v) + 2.9
 
 
 def build(v, step=None):
@@ -77,7 +86,7 @@ def build(v, step=None):
         tools.append(Part.makeCylinder(BOLT / 2, deep + 2, vec(x, middle, -1)))
         r = NUT / math.sqrt(3)                      # ナットの入る六角の穴（底から）
         ring = [vec(x + r * math.cos(k * math.pi / 3), middle + r * math.sin(k * math.pi / 3), -1) for k in range(6)]
-        tools.append(Part.Face(Part.makePolygon(ring + ring[:1])).extrude(vec(0, 0, 4.0)))
+        tools.append(Part.Face(Part.makePolygon(ring + ring[:1])).extrude(vec(0, 0, 1.0 + nut_depth(v))))
     box = Kit.carve(box, tools)
 
     say(45, t("表の板を作っています...", "Creating the sound board..."))

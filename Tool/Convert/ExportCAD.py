@@ -148,6 +148,16 @@ def edge_items(edge):
     return [("LINE", a, b) for a, b in zip(points, points[1:]) if a != b]
 
 
+def outer_items(items):
+    """となり合う面の境目（同じ線が2回出る所）を除く。残すと、基板がそこで切り分けられてしまう"""
+    def _key(item):
+        if item[0] == "LINE":
+            return ("LINE",) + tuple(sorted(tuple(round(c, 4) + 0.0 for c in p) for p in item[1:]))
+        return (item[0], tuple(round(c, 4) + 0.0 for c in item[1])) + tuple(round(c, 4) + 0.0 for c in item[2:])
+    keys = [_key(i) for i in items]
+    return [i for i, k in zip(items, keys) if keys.count(k) == 1] if len(items) < 3000 else items
+
+
 def dxf_text(items):
     """R12 形式の DXF（ほとんどのソフトが読める）"""
     out = ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1009", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
@@ -211,7 +221,7 @@ def write_all(folder, name, objects, targets):
             f"* KiCad/{name}.step (3D model of a part)\n"
             "Open the footprint properties and add it under \"3D Models\". The origin is the center of the bottom.\n"))
     if "kicad2d" in targets and shapes:
-        items = [i for e in bottom_edges(shapes) for i in edge_items(e)]
+        items = outer_items([i for e in bottom_edges(shapes) for i in edge_items(e)])
         if items:
             with open(_path("KiCad", f"{name}_outline.dxf"), "w", encoding="ascii", newline="\n") as f:
                 f.write(dxf_text(items))

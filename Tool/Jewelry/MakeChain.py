@@ -90,6 +90,7 @@ class ChainDialog(TranslatedDialog):
         layout.addRow(btn_box)
 
         self.combo_style.currentIndexChanged.connect(self._sync_limits)
+        self.combo_layout.currentIndexChanged.connect(self._sync_limits)
         self.spin_wire_d.valueChanged.connect(self._sync_limits)
         self.spin_link_l.valueChanged.connect(self._sync_limits)
         self.spin_link_w.valueChanged.connect(self._sync_limits)
@@ -117,6 +118,9 @@ class ChainDialog(TranslatedDialog):
 
         inner_l = max(d * 2.4, self.spin_link_l.value() - 2.0 * d)
         pitch = 0.75 * inner_l + 0.5 * d
+        # 首回りの輪は、コマが少ないと曲がりきれずにつながらない
+        self.spin_count.setMinimum(
+            min(80, _min_loop_count(self.spin_link_l.value(), pitch)) if self.combo_layout.currentIndex() == 2 else 4)
         approx_len = pitch * self.spin_count.value()
         if lang == "English":
             self.lbl_info.setText(f"Pitch: {pitch:.1f} mm / Approx. total length: {approx_len:.0f} mm")
@@ -132,6 +136,11 @@ class ChainDialog(TranslatedDialog):
             "link_w": float(self.spin_link_w.value()),
             "count": int(self.spin_count.value()),
         }
+
+
+def _min_loop_count(link_l, pitch):
+    """輪にしたとき、となりのコマどうしが離れない最小のコマ数（偶数）"""
+    return int(math.ceil(math.pi * 2.2 * link_l / pitch)) * 2
 
 
 class Tool_MakeChain:
@@ -200,11 +209,10 @@ class Tool_MakeChain:
         count = max(4, vals["count"])
 
         # 閉ループ配置時は交互回転が噛み合うよう偶数コマに揃える
-        if layout == 2 and (count % 2 == 1):
-            count += 1
-
         inner_l = link_l - 2.0 * d
         pitch = 0.75 * inner_l + 0.5 * d
+        if layout == 2:
+            count = max(count + count % 2, _min_loop_count(link_l, pitch))
 
         base_link = self._make_single_link(style, d, link_l, link_w)
         links = []
@@ -219,9 +227,10 @@ class Tool_MakeChain:
         elif layout == 1:  # U字アーチ配置
             total_arc = (count - 1) * pitch
             radius = max(link_l * 2.0, total_arc / math.pi)
+            sweep = total_arc / radius  # コマが少ない時は半円まで広げず、コマの間隔を保つ
             for i in range(count):
                 frac = i / float(max(1, count - 1))
-                ang = -math.pi + frac * math.pi  # 左上 -> 下中央 -> 右上
+                ang = -math.pi * 0.5 + (frac - 0.5) * sweep  # 左上 -> 下中央 -> 右上
                 px = radius * math.cos(ang)
                 py = radius * math.sin(ang) + radius
                 tx = -math.sin(ang)

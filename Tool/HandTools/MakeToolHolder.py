@@ -29,7 +29,7 @@ class ToolHolderDialog(TranslatedDialog):
         self.combo_mode = QtWidgets.QComboBox()
         self.combo_mode.addItems([
             "ひな壇式 六角ビットスタンド (6.35mm標準ビット収納)",
-            "L型六角棒レンチ9本組スタンド (1.5?10mm規格セット)",
+            "L型六角棒レンチ9本組スタンド (1.5〜10mm規格セット)",
             "壁掛けドライバー＆プライヤーホルダー (ビス穴固定式)",
         ])
 

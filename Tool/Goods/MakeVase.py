@@ -82,7 +82,7 @@ class VaseDialog(TranslatedDialog):
     def apply_preset(self, index):
         if index == 0:
             self.spin_height.setValue(150.0)
-            self.spin_max_r.setValue(60.0)
+            self.spin_max_r.setValue(45.0)
             self.spin_top_r.setValue(25.0)
             self.spin_bot_r.setValue(35.0)
             self.spin_thick.setValue(4.0)
@@ -90,7 +90,7 @@ class VaseDialog(TranslatedDialog):
             self.spin_rib_depth.setValue(1.5)
         elif index == 1:
             self.spin_height.setValue(240.0)
-            self.spin_max_r.setValue(50.0)
+            self.spin_max_r.setValue(38.0)
             self.spin_top_r.setValue(20.0)
             self.spin_bot_r.setValue(30.0)
             self.spin_thick.setValue(4.0)
@@ -98,7 +98,7 @@ class VaseDialog(TranslatedDialog):
             self.spin_rib_depth.setValue(1.2)
         elif index == 2:
             self.spin_height.setValue(110.0)
-            self.spin_max_r.setValue(85.0)
+            self.spin_max_r.setValue(63.0)
             self.spin_top_r.setValue(35.0)
             self.spin_bot_r.setValue(45.0)
             self.spin_thick.setValue(4.0)
@@ -106,7 +106,7 @@ class VaseDialog(TranslatedDialog):
             self.spin_rib_depth.setValue(2.0)
         elif index == 3:
             self.spin_height.setValue(80.0)
-            self.spin_max_r.setValue(35.0)
+            self.spin_max_r.setValue(26.0)
             self.spin_top_r.setValue(15.0)
             self.spin_bot_r.setValue(20.0)
             self.spin_thick.setValue(2.5)
@@ -160,6 +160,9 @@ class Tool_MakeVase:
             doc.openTransaction("CreateSpiralVase")
             try:
                 p_bot_out = FreeCAD.Vector(bot_r, 0, 0)
+                # 曲線は制御点まで届かないので、いちばん張り出す所が最大半径になる制御点を求める
+                if max_r > max(top_r, bot_r):
+                    max_r += math.sqrt((max_r - bot_r) * (max_r - top_r))
                 p_mid_out = FreeCAD.Vector(max_r, 0, h * 0.4)
                 p_top_out = FreeCAD.Vector(top_r, 0, h)
                 
@@ -195,7 +198,7 @@ class Tool_MakeVase:
                 
                 for s in range(slices + 1):
                     t = float(s) / slices
-                    z = t * h
+                    z = h * (0.8 * t + 0.2 * t * t)  # 胴の曲線と同じ高さの式。ずれると模様が浮く
                     r_base = (1-t)**2 * bot_r + 2*(1-t)*t * max_r + t**2 * top_r
                     a = t * (turns * 2 * math.pi)
                     w = (math.pi / rib_count) * 0.8

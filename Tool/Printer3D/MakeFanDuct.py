@@ -92,7 +92,7 @@ class Tool_MakeFanDuct:
             "ToolTip": "5015/4010ファンから造形ノズル先端へ風を集束させる冷却ダクトシュラウドを生成します",
         }
 
-    def _rect_wire(self, cx, cy, z, w, h, rot_y_deg=0.0):
+    def _rect_wire(self, cx, cy, z, w, h, rot_y_deg=0.0, corner=0.0):
         hw, hh = w * 0.5, h * 0.5
         pts = [
             FreeCAD.Vector(-hh, -hw, 0.0),
@@ -101,6 +101,11 @@ class Tool_MakeFanDuct:
             FreeCAD.Vector(-hh, hw, 0.0),
             FreeCAD.Vector(-hh, -hw, 0.0),
         ]
+        if corner > 0.0:        # 角を落とした八角形
+            c = min(hw, hh) * corner
+            pts = [FreeCAD.Vector(x, y, 0.0) for x, y in (
+                (-hh + c, -hw), (hh - c, -hw), (hh, -hw + c), (hh, hw - c),
+                (hh - c, hw), (-hh + c, hw), (-hh, hw - c), (-hh, -hw + c), (-hh + c, -hw))]
         wire = Part.makePolygon(pts)
         wire.Placement = FreeCAD.Placement(
             FreeCAD.Vector(cx, cy, z),
@@ -141,15 +146,17 @@ class Tool_MakeFanDuct:
                 )
 
                 # Z=0 がファン接続口、Z=drop へ向かって +X 方向へ曲がりながら絞る（プリント時はZ=0がベッド接地）
+                # 軸流ファンは、四隅の取付穴をふさがないように、入口を正八角形にする
+                c0, c1, c2 = (0.5858, 0.3, 0.1) if fan == 2 else (0.0, 0.0, 0.0)
                 w_out_list = [
-                    self._rect_wire(0.0, 0.0, 0.0, in_w + wall * 2.0, in_h + wall * 2.0, 0.0),
-                    self._rect_wire(reach * 0.35, 0.0, drop * 0.48, (in_w + ow) * 0.5 + wall * 2.0, (in_h + oh) * 0.5 + wall * 2.0, 28.0),
-                    self._rect_wire(reach, 0.0, drop, ow + wall * 2.0, oh + wall * 2.0, 62.0),
+                    self._rect_wire(0.0, 0.0, 0.0, in_w + wall * 2.0, in_h + wall * 2.0, 0.0, c0),
+                    self._rect_wire(reach * 0.35, 0.0, drop * 0.48, (in_w + ow) * 0.5 + wall * 2.0, (in_h + oh) * 0.5 + wall * 2.0, 28.0, c1),
+                    self._rect_wire(reach, 0.0, drop, ow + wall * 2.0, oh + wall * 2.0, 62.0, c2),
                 ]
                 w_in_list = [
-                    self._rect_wire(0.0, 0.0, -1.5, in_w, in_h, 0.0),
-                    self._rect_wire(reach * 0.35, 0.0, drop * 0.48, (in_w + ow) * 0.5, (in_h + oh) * 0.5, 28.0),
-                    self._rect_wire(reach + 1.8, 0.0, drop + 1.0, ow, oh, 62.0),
+                    self._rect_wire(0.0, 0.0, -1.5, in_w, in_h, 0.0, c0),
+                    self._rect_wire(reach * 0.35, 0.0, drop * 0.48, (in_w + ow) * 0.5, (in_h + oh) * 0.5, 28.0, c1),
+                    self._rect_wire(reach + 1.8, 0.0, drop + 1.0, ow, oh, 62.0, c2),
                 ]
 
                 outer_loft = Part.makeLoft(w_out_list, True, True)

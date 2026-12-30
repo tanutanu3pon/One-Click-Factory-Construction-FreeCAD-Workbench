@@ -135,19 +135,19 @@ class Tool_MakeCableReel:
 
         # 内部スプール（中央に2つ折りケーブルを掛けるS字スリット）
         bot = Part.makeCylinder(R, ft)
-        hub = Part.makeCylinder(rc, h + ft)
-        top = Part.makeCylinder(R, ft, FreeCAD.Vector(0.0, 0.0, h))
+        hub = Part.makeCylinder(rc, h + ft * 2.0)
+        top = Part.makeCylinder(R, ft, FreeCAD.Vector(0.0, 0.0, h + ft))
         spool = _safe_fuse_seq(bot, [hub, top])
         spool = _safe_cut_seq(spool, [
-            Part.makeBox(R * 2.4, cd, h + ft, FreeCAD.Vector(-R * 1.2, -cd * 0.5, ft)),
-            Part.makeCylinder(rc * 0.55, h + ft + 4.0, FreeCAD.Vector(0.0, 0.0, -1.0)),
+            Part.makeBox(R * 2.4, cd, h + ft * 2.0, FreeCAD.Vector(-R * 1.2, -cd * 0.5, ft)),
+            Part.makeCylinder(rc * 0.55, h + ft * 2.0 + 4.0, FreeCAD.Vector(0.0, 0.0, -1.0)),
         ])
         items = [(_ground_z(spool), "CableReel_Spool", (0.20, 0.58, 0.78))]
 
         if v["case"]:
             r_c_in = R + 0.6
             r_c_out = r_c_in + 2.2
-            ch = h + ft + 3.0
+            ch = h + ft * 2.0 + 3.0
             case = Part.makeCylinder(r_c_out, ch)
             case = _safe_cut_seq(case, [
                 Part.makeCylinder(r_c_in, ch + 2.0, FreeCAD.Vector(0.0, 0.0, 2.2)),

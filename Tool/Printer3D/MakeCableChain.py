@@ -65,6 +65,13 @@ class CableChainDialog(TranslatedDialog):
         btn_box.rejected.connect(self.reject)
         layout.addRow(btn_box)
 
+        self.spin_in_h.valueChanged.connect(self._sync_pitch)
+        self._sync_pitch()
+
+    def _sync_pitch(self, *_args):
+        # 隣のコマの丸い端が、このコマの段にぶつからない長さを下限にする
+        self.spin_pitch.setMinimum(max(14.0, (self.spin_in_h.value() * 0.5 + 4.2) / 0.57))
+
     def get_values(self):
         return {
             "in_w": float(self.spin_in_w.value()),
@@ -99,32 +106,32 @@ class Tool_MakeCableChain:
         for sy in (-1.0, 1.0):
             # 前側（+X）：外側アーム＋ヒンジ穴
             y_out_wall = (half_in + wall + clr) if sy > 0 else -(half_in + wall * 2.0 + clr)
-            arm_f = Part.makeBox(pitch * 0.60, wall, out_h, FreeCAD.Vector(0.0, y_out_wall, 0.0))
+            arm_f = Part.makeBox(pitch * 0.57, wall, out_h, FreeCAD.Vector(0.0, y_out_wall, 0.0))
             end_f = Part.makeCylinder(
                 out_h * 0.5, wall,
-                FreeCAD.Vector(pitch * 0.60, y_out_wall, out_h * 0.5),
+                FreeCAD.Vector(pitch * 0.57, y_out_wall, out_h * 0.5),
                 FreeCAD.Vector(0.0, 1.0, 0.0),
             )
             step_bridge = Part.makeBox(3.2, wall * 2.0 + clr, out_h, FreeCAD.Vector(-1.5, half_in if sy > 0 else -(half_in + wall * 2.0 + clr), 0.0))
             hole_f = Part.makeCylinder(
                 pin_r + clr, wall + 4.0,
-                FreeCAD.Vector(pitch * 0.60, y_out_wall - 2.0, out_h * 0.5),
+                FreeCAD.Vector(pitch * 0.57, y_out_wall - 2.0, out_h * 0.5),
                 FreeCAD.Vector(0.0, 1.0, 0.0),
             )
             link = link.fuse(arm_f).fuse(end_f).fuse(step_bridge).cut(hole_f)
 
             # 後側（-X）：内側アーム＋外向きスナップピン
             y_in_wall = half_in if sy > 0 else -(half_in + wall)
-            arm_b = Part.makeBox(pitch * 0.45, wall, out_h, FreeCAD.Vector(-pitch * 0.45, y_in_wall, 0.0))
+            arm_b = Part.makeBox(pitch * 0.43, wall, out_h, FreeCAD.Vector(-pitch * 0.43, y_in_wall, 0.0))
             end_b = Part.makeCylinder(
                 out_h * 0.5, wall,
-                FreeCAD.Vector(-pitch * 0.45, y_in_wall, out_h * 0.5),
+                FreeCAD.Vector(-pitch * 0.43, y_in_wall, out_h * 0.5),
                 FreeCAD.Vector(0.0, 1.0, 0.0),
             )
             pin_y0 = (half_in + wall - 0.3) if sy > 0 else -(half_in + wall + wall - 0.1)
             pin = Part.makeCylinder(
                 pin_r, wall + 0.1,
-                FreeCAD.Vector(-pitch * 0.45, pin_y0, out_h * 0.5),
+                FreeCAD.Vector(-pitch * 0.43, pin_y0, out_h * 0.5),
                 FreeCAD.Vector(0.0, 1.0, 0.0),
             )
             link = link.fuse(arm_b).fuse(end_b).fuse(pin)

@@ -104,7 +104,7 @@ def run_all(python_exe=None, server_py=None, session=None, connected=False):
 
     try:
         for title, func in ((tr("円柱、並べる、切り取る（コースター）", "Cylinder, pattern and cut (coaster)"), coaster), (tr("あとから寸法を変える", "Change a size afterwards"), edited),
-                            (tr("AIの操作を元に戻す", "Undo an AI action"), undone), (tr("D shaft", "D-shaped shaft"), d_shaft),
+                            (tr("AIの操作を元に戻す", "Undo an AI action"), undone), (tr("Dカットの軸", "D-shaped shaft"), d_shaft),
                             (tr("断面を回す（変換アダプター）", "Revolve a profile (hose adapter)"), adapter), (tr("四角い板の中央に穴をあける", "Hole in the middle of a square plate"), middle), (tr("縦の角を丸める", "Round vertical corners"), rounded),
                             (tr("円の縁の面取り", "Bevel a round rim"), rim), (tr("輪郭の押し出し", "Extrude an outline"), extruded), (tr("ボタンにして、寸法を変えて作る", "Save as a button and rebuild with new sizes"), button),
                             (tr("無理な寸法を断り、残骸を残さない", "Refuse impossible sizes and leave nothing behind"), refused), (tr("画面の画像", "Image of the view"), picture)):

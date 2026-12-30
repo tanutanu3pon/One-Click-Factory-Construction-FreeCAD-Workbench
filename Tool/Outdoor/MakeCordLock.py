@@ -19,34 +19,6 @@ def _exec_dialog(dlg):
     return fn()
 
 
-def _safe_cut_seq(base, cutters):
-    res = base
-    for c in cutters:
-        if c is None or c.isNull():
-            continue
-        try:
-            cand = res.cut(c)
-            if cand is not None and not cand.isNull() and cand.Volume > 1e-4:
-                res = cand
-        except Exception:
-            pass
-    return res
-
-
-def _safe_fuse_seq(base, parts):
-    res = base
-    for p in parts:
-        if p is None or p.isNull():
-            continue
-        try:
-            cand = res.fuse(p)
-            if cand is not None and not cand.isNull():
-                res = cand
-        except Exception:
-            pass
-    return res
-
-
 def _ground_z(shape):
     bb = shape.BoundBox
     sc = shape.copy()
@@ -85,6 +57,25 @@ def _finalize_doc(doc, items, view_mode="Shaded"):
         FreeCADGui.activeView().viewAxometric()
         FreeCADGui.activeView().fitAll()
 
+
+NECK = 2.0   # あごの付け根の半幅
+PAD = 3.5    # つまみの半幅
+
+
+def _lock_dims(cd, n, ts):
+    """輪の両脇をつまむと上下に伸びて、あごの間の穴が開く。その寸法を決める"""
+    r = cd * 0.5 + 0.2              # つまんだ時の穴の半径 (ひも径 + 0.4 mm)
+    travel = cd * 0.35 + 0.4        # 穴が開く量。放すと穴の高さはひも径の 65 %
+    face = 0.25                     # 放した時の、あごどうしのすき間の半分
+    xj = n * r + 2.0                # あごの半幅
+    yb = r - travel * 0.5 + 2.2     # あごの背の高さ
+    play = travel * 0.55            # 片側のつまみしろ (開く量の半分 + 1 割)
+    # バネの曲げひずみを約 1.8 % までに抑える半径。あごと当たりが入る大きさも確保する
+    rm = max(math.sqrt(2.0 * travel * ts / 0.018), xj + play + 2.0 + ts * 0.5, yb + 4.0 + ts * 0.5)
+    return {"r": r, "open": travel, "face": face, "xj": xj, "yb": yb, "stop": xj + play,
+            "ri": rm - ts * 0.5, "ro": rm + ts * 0.5}
+
+
 class CordLockDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(CordLockDialog, self).__init__(parent)
@@ -92,13 +83,18 @@ class CordLockDialog(TranslatedDialog):
         self.resize(420, 290)
         layout = QtWidgets.QFormLayout(self)
         self.spin_cord = _make_spin(4.0, 2.0, 7.0, 0.5)
-        self.spin_h = _make_spin(22.0, 15.0, 34.0, 1.0)
-        self.spin_w = _make_spin(14.0, 9.0, 24.0, 1.0)
+        self.spin_n = _make_int(2, 1, 2, " 本")
+        self.spin_ts = _make_spin(1.6, 1.2, 2.4, 0.2)
+        self.spin_w = _make_spin(10.0, 6.0, 20.0, 1.0)
         self.spin_cnt = _make_int(4, 1, 10, " 個")
         layout.addRow("対応コード径 (φ):", self.spin_cord)
-        layout.addRow("本体長さ:", self.spin_h)
+        layout.addRow("通すひもの本数:", self.spin_n)
+        layout.addRow("バネの肉厚:", self.spin_ts)
         layout.addRow("厚み (Z高さ):", self.spin_w)
         layout.addRow("まとめ出力個数:", self.spin_cnt)
+        note = QtWidgets.QLabel("両脇のつまみを押すと穴が開き、放すとひもを挟みます。寝かせたまま、粘りのある PETG で印刷してください。")
+        note.setWordWrap(True)
+        layout.addRow(note)
         bb = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
@@ -107,7 +103,8 @@ class CordLockDialog(TranslatedDialog):
     def get_values(self):
         return {
             "cd": float(self.spin_cord.value()),
-            "h": float(self.spin_h.value()),
+            "n": int(self.spin_n.value()),
+            "ts": float(self.spin_ts.value()),
             "w": float(self.spin_w.value()),
             "cnt": int(self.spin_cnt.value()),
         }
@@ -118,37 +115,43 @@ class Tool_MakeCordLock:
         return {
             "Pixmap": resolve_icon_path(__file__, "cord_lock.png", "cord_lock.jpg", fallback="jig.png"),
             "MenuText": "コードストッパー作成",
-            "ToolTip": "金属バネ不要・コンプライアント一体プリントで使える収納袋・ザック用コードロックを生成します",
+            "ToolTip": "両脇をつまむと穴が開き、放すとひもを挟んで止まる、金属バネ不要の一体プリント式コードロックを生成します",
         }
 
     def _build(self, v, bar, lang):
-        cd, L, T, cnt = v["cd"], v["h"], v["w"], v["cnt"]
-        hr = (cd + 0.8) * 0.5
-        W = max(18.0, cd * 3.8)
-        # 外殻楕円ブロック＋内部U字板バネ切込み（一体プリントインプレース）
-        body = Part.makeBox(L, W, T, FreeCAD.Vector(-L * 0.5, -W * 0.5, 0.0))
-        sp_in = Part.makeBox(L * 0.62, W - 5.2, T + 2.0, FreeCAD.Vector(-L * 0.5 + 3.0, -(W - 5.2) * 0.5, -1.0))
-        # U字スリットで上側プッシュバーを浮かせてバネ化する
-        outer = _safe_cut_seq(body, [sp_in])
-        # 中央を押し下げてコード穴を揃えるスリット付きプランジャー一体構成
-        bar_l = Part.makeBox(L * 0.56, 3.0, T, FreeCAD.Vector(-L * 0.5 + 4.5, -1.5, 0.0))
-        top_btn = Part.makeBox(10.0, 5.0, T, FreeCAD.Vector(-5.0, W * 0.5 - 5.0, 0.0))
-        lock = _safe_fuse_seq(outer, [bar_l])
-        lock = _safe_cut_seq(lock, [
-            # 側面を貫通する紐通し穴
-            Part.makeCylinder(hr, W + 4.0, FreeCAD.Vector(0.0, -W * 0.5 - 2.0, T * 0.5), FreeCAD.Vector(0.0, 1.0, 0.0)),
-            # 上壁左右の板バネ解放スリット
-            Part.makeBox(1.8, 4.5, T + 2.0, FreeCAD.Vector(-L * 0.25, W * 0.5 - 4.0, -1.0)),
-            Part.makeBox(1.8, 4.5, T + 2.0, FreeCAD.Vector(L * 0.25 - 1.8, W * 0.5 - 4.0, -1.0)),
-        ])
-        lock = _safe_fuse_seq(lock, [top_btn])
+        g = _lock_dims(v["cd"], v["n"], v["ts"])
+        T, cnt = v["w"], v["cnt"]
+        up = FreeCAD.Vector(0.0, 0.0, 1.0)
+        zero = FreeCAD.Vector(0.0, 0.0, 0.0)
+
+        # つまむと楕円になる、輪の形のバネ
+        lock = Part.makeCylinder(g["ro"], T).cut(
+            Part.makeCylinder(g["ri"], T + 2.0, FreeCAD.Vector(0.0, 0.0, -1.0)))
+
+        # 上のあご。ひもの溝は、つまんだ時に丸い穴になる位置へ半径 r で彫る
+        jaw = Part.makeBox(g["xj"] * 2.0, g["yb"] - g["face"], T, FreeCAD.Vector(-g["xj"], g["face"], 0.0))
+        jaw = jaw.fuse(Part.makeBox(NECK * 2.0, g["ri"] + 0.4 - (g["yb"] - 0.5), T,
+                                    FreeCAD.Vector(-NECK, g["yb"] - 0.5, 0.0)))
+        for i in range(v["n"]):
+            x = (i - (v["n"] - 1) * 0.5) * g["r"] * 2.0
+            jaw = jaw.cut(Part.makeCylinder(g["r"], T + 2.0, FreeCAD.Vector(x, -g["open"] * 0.5, -1.0)))
+        # 右のつまみ。内側の突起は、つまみ過ぎを止める当たり
+        pad = Part.makeBox(g["ro"] + 1.5 - g["stop"], PAD * 2.0, T, FreeCAD.Vector(g["stop"], -PAD, 0.0))
+
+        for part in (jaw, pad):
+            other = part.copy()
+            other.rotate(zero, up, 180.0)
+            lock = lock.fuse(part).fuse(other)
         one = _ground_z(lock)
+        if one.isNull() or len(one.Solids) != 1:
+            raise RuntimeError(translate_text("コードストッパー生成中にエラーが発生しました", lang))
+
         bb = one.BoundBox
         parts = []
         cols = min(4, cnt)
         for i in range(cnt):
             cp = one.copy()
-            cp.translate(FreeCAD.Vector((i % cols) * (bb.XLength + 7.0), (i // cols) * (bb.YLength + 7.0), 0.0))
+            cp.translate(FreeCAD.Vector((i % cols) * (bb.XLength + 5.0), (i // cols) * (bb.YLength + 5.0), 0.0))
             parts.append(cp)
         return [(Part.makeCompound(parts), f"CordLocks_{cnt}pc", (0.20, 0.22, 0.26))]
 

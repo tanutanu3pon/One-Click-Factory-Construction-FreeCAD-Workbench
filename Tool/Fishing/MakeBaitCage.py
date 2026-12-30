@@ -156,7 +156,8 @@ class Tool_MakeBaitCage:
                     fin_w = R * 2.35
                     f1 = Part.makeBox(fin_w, wall, fin_h, FreeCAD.Vector(-fin_w * 0.5, -wall * 0.5, 0.0))
                     f2 = Part.makeBox(wall, fin_w, fin_h, FreeCAD.Vector(-wall * 0.5, -fin_w * 0.5, 0.0))
-                    cage = cage.fuse(f1).fuse(f2).cut(inner)
+                    # 翼だけを内側でくり抜く（カゴごと切ると中心の管まで消える）
+                    cage = cage.fuse(f1.fuse(f2).cut(inner))
 
                 bar.update(45, translate_text("コマセ放出メッシュ穴を加工中...", lang))
                 cutters = [
@@ -219,8 +220,14 @@ class Tool_MakeBaitCage:
                 # バヨネット（ツイストロック）用のL字スリット（上縁2箇所）
                 pin_lock_r = 1.6
                 for sx in (-1.0, 1.0):
-                    v_slot = Part.makeBox(8.0, 3.6, 7.5, FreeCAD.Vector(sx * (R - 3.5) - 4.0, -1.8, H - 6.8))
-                    h_slot = Part.makeCylinder(1.8, 8.0, FreeCAD.Vector(sx * (R - 4.0), 0.0, H - 5.2), FreeCAD.Vector(0.0, sx, 0.0))
+                    v_slot = Part.makeBox(8.0, 3.6, 8.0, FreeCAD.Vector(sx * (R - 3.5) - 4.0, -1.8, H - 7.0))
+                    # 横溝は筒の丸みに沿わせる。まっすぐ掘ると壁に届かず、ふたが回らない
+                    h_slot = Part.makeCylinder(
+                        R + 1.0, 3.6, FreeCAD.Vector(0.0, 0.0, H - 7.0), FreeCAD.Vector(0.0, 0.0, 1.0),
+                        math.degrees(9.0 / R)
+                    ).cut(Part.makeCylinder(inner_r - 0.5, 5.6, FreeCAD.Vector(0.0, 0.0, H - 8.0)))
+                    if sx < 0:
+                        h_slot.rotate(FreeCAD.Vector(0.0, 0.0, 0.0), FreeCAD.Vector(0.0, 0.0, 1.0), 180.0)
                     cutters.append(v_slot)
                     cutters.append(h_slot)
 

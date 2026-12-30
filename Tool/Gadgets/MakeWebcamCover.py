@@ -133,14 +133,18 @@ class Tool_MakeWebcamCover:
         # スライドシャッターをガイドする上下レール
         r_bot = Part.makeBox(W, 2.0, 2.2, FreeCAD.Vector(0.0, -2.0, 0.0))
         r_top = Part.makeBox(W, 2.0, 2.2, FreeCAD.Vector(0.0, -2.0, H - 2.2))
-        frame = _safe_fuse_seq(front, [top_bridge, back, r_bot, r_top])
+        # シャッターが前へ外れないように、レールの先に返しを付ける
+        sh = H - 4.4 - clr * 2.0
+        lip = min(1.2, sh * 0.12) + clr
+        l_bot = Part.makeBox(W, 1.2, 2.2 + lip, FreeCAD.Vector(0.0, -3.2, 0.0))
+        l_top = Part.makeBox(W, 1.2, 2.2 + lip, FreeCAD.Vector(0.0, -3.2, H - 2.2 - lip))
+        frame = _safe_fuse_seq(front, [top_bridge, back, r_bot, r_top, l_bot, l_top])
         frame = _safe_cut_seq(frame, [Part.makeCylinder(lens * 0.5, t + 4.0, FreeCAD.Vector(W * 0.35, -2.0, H * 0.5), FreeCAD.Vector(0.0, 1.0, 0.0))])
         # プリントしやすいよう前面を下にしてZ=0配置
         frame.rotate(FreeCAD.Vector(0.0, 0.0, 0.0), FreeCAD.Vector(1.0, 0.0, 0.0), 90.0)
 
         # 2. スライド遮蔽ドアプレート（つまみ付き）
         sw = W * 0.54
-        sh = H - 4.4 - clr * 2.0
         slider = Part.makeBox(sw, sh, 1.4, FreeCAD.Vector(0.0, H + 12.0, 0.0))
         knob = Part.makeBox(3.6, sh * 0.72, 2.6, FreeCAD.Vector(sw - 6.0, H + 12.0 + sh * 0.14, 1.4))
         slider = _safe_fuse_seq(slider, [knob])

@@ -911,6 +911,32 @@ class Tool_Make3DText:
         face = Part.Face(wire)
         return face.extrude(FreeCAD.Vector(0.0, 0.0, plate_t))
 
+    def _join_pieces(self, plate, margin, plate_t):
+        """余白が狭くて台座が文字ごとに分かれたとき、近い所どうしを帯でつないで1枚にする"""
+        half = max(margin, 1.5)
+        for _ in range(len(plate.Solids)):
+            pieces = plate.Solids
+            if len(pieces) < 2:
+                break
+            try:
+                _, pairs, _ = min((pieces[0].distToShape(p) for p in pieces[1:]), key=lambda found: found[0])
+                a, b = pairs[0]
+                along = FreeCAD.Vector(b.x - a.x, b.y - a.y, 0.0)
+                if along.Length < 1e-6:
+                    break
+                turn = math.degrees(math.atan2(along.y, along.x))
+                band = Part.makeBox(along.Length + 2.0 * half, 2.0 * half, plate_t, FreeCAD.Vector(-half, -half, 0.0))
+                band.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), turn)
+                band.translate(FreeCAD.Vector(a.x, a.y, 0.0))
+                joined = plate.fuse(band)
+                if joined.isNull() or len(joined.Solids) >= len(pieces):
+                    break
+                plate = joined
+            except Exception as e:
+                FreeCAD.Console.PrintWarning(f"Make3DText: {e}\n")
+                break
+        return plate
+
     def _make_base_plate(self, plate_shape_idx, text_bb, margin, plate_t, text_faces):
         """指定された形状（四角・角丸・楕円・ダイカット）の台座プレートを生成"""
         plate_w = text_bb.XLength + (margin * 2.0)
@@ -932,8 +958,9 @@ class Tool_Make3DText:
 
         # 2: 楕円プレート（MajorRadius >= MinorRadius を厳守）
         if plate_shape_idx == 2:
-            rx = max(1.0, (text_bb.XLength * 0.5) * 1.25 + margin)
-            ry = max(1.0, (text_bb.YLength * 0.5) * 1.25 + margin)
+            # √2倍で、文字の四角の角がちょうど楕円に乗る（それより小さいと、角の文字がはみ出す）
+            rx = max(1.0, (text_bb.XLength * 0.5) * 1.4143 + margin)
+            ry = max(1.0, (text_bb.YLength * 0.5) * 1.4143 + margin)
             center = FreeCAD.Vector(cx, cy, 0.0)
             if rx >= ry:
                 ell = Part.Ellipse(center, rx, ry)
@@ -990,7 +1017,7 @@ class Tool_Make3DText:
                     else die_solids[0].multiFuse(die_solids[1:])
                 )
                 if fused and not fused.isNull() and fused.Solids:
-                    return fused
+                    return self._join_pieces(fused, margin, plate_t)
             except Exception:
                 continue
 

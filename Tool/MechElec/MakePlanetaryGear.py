@@ -76,7 +76,10 @@ def create_gear_solid(m, z, height, internal=False, backlash=0.15, tip_relief=0.
 
     tip_height, _ = calc_tip_height(m, z, internal, backlash, tip_relief)
     if tip_height <= 0.0:
-        raise ValueError("Gear tooth is too thin: reduce the backlash or the tip relief.")
+        raise ValueError(
+            "Gear tooth is too thin: reduce the backlash or the tip relief."
+            if get_language() == "English" else
+            "歯の先が細くなりすぎます。バックラッシ（歯のすき間）か、歯先を削る量を小さくしてください。")
 
     if not internal:
         ra = r + tip_height

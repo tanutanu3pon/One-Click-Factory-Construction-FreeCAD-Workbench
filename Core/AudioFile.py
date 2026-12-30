@@ -17,6 +17,14 @@ class AudioError(Exception):
 
 
 def read_wav(data):
+    """WAV の中身（bytes）を読む。戻り値: (1秒あたりの数, -1〜1 の並び)。壊れたファイルなら AudioError"""
+    try:
+        return _read_wav(data)
+    except (struct.error, ValueError) as e:
+        raise AudioError(f"broken file ({e})") from None
+
+
+def _read_wav(data):
     """WAV の中身（bytes）を読む。戻り値: (1秒あたりの数, -1〜1 の並び)。左右の音は混ぜる"""
     if data[:4] not in (b"RIFF", b"RF64") or data[8:12] != b"WAVE":
         raise AudioError("not a WAV file")

@@ -187,8 +187,10 @@ class Tool_MakeBangle:
         gap = max(0.0, min(vals["gap"], inner_w * 0.78))
 
         # 断面中心を通る楕円半径
-        a = (inner_w + band_t) * 0.5
-        b = (inner_d + band_t) * 0.5
+        # ひねりは断面が回るので、いちばん出っ張る向きでも内径を保つ
+        reach = max(band_t, band_h) if sec_type == 3 else band_t
+        a = (inner_w + reach) * 0.5
+        b = (inner_d + reach) * 0.5
         is_closed = (gap < 1.0)
 
         if is_closed:
@@ -198,7 +200,8 @@ class Tool_MakeBangle:
             twist_total = round(vals["twist_turns"] * 2.0) * math.pi if sec_type == 3 else 0.0
             n_seg = max(48, int(48 + abs(twist_total) * 10))
         else:
-            sin_half = min(0.85, (gap * 0.5) / max(1.0, a))
+            # 端の丸みが出る分を足して、指定した開口幅を残す
+            sin_half = min(0.95, (gap * 0.5 + min(band_t, band_h) * 0.49) / max(1.0, a))
             alpha = math.asin(sin_half)
             theta_start = -math.pi * 0.5 + alpha
             theta_span = (2.0 * math.pi) - (2.0 * alpha)

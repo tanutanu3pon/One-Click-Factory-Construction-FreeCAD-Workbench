@@ -146,7 +146,8 @@ class Tool_MakeFunnel:
 
         # 斜面の肉厚が薄くなりすぎないよう水平方向オフセットを傾斜角で補正
         slope_angle = math.atan2(max(1.0, r_top - r_noz_top), max(1.0, h_cone))
-        w_horiz = wall / max(0.45, math.cos(slope_angle))
+        w_horiz = wall / max(0.1, math.cos(slope_angle))
+        z_in_neck = z_neck + wall * math.tan(slope_angle * 0.5)
 
         r_in_tip = max(1.5, r_noz_tip - wall)
         r_in_neck = max(1.8, r_noz_top - wall)
@@ -161,7 +162,7 @@ class Tool_MakeFunnel:
             FreeCAD.Vector(r_top + rim_extra, 0.0, z_total),
             FreeCAD.Vector(r_in_top, 0.0, z_total),
             FreeCAD.Vector(r_in_top, 0.0, z_cone_top),
-            FreeCAD.Vector(r_in_neck, 0.0, z_neck),
+            FreeCAD.Vector(r_in_neck, 0.0, z_in_neck),
             FreeCAD.Vector(r_in_tip, 0.0, 0.0),
         ]
         face = Part.Face(Part.makePolygon(pts))

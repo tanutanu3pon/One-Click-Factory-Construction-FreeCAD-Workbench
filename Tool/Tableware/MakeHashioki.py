@@ -122,7 +122,12 @@ class Tool_MakeHashioki:
                         
                     bar.update(70, translate_text("複雑な曲面を接合中（ロフト立体化）...", lang))
                     shape = Part.makeLoft(wires, True)
-                    
+                    # ひねった角が底より下へ出て揺れるので、底を平らに切り、上に箸のくぼみを付ける
+                    size = L * 2.0
+                    shape = shape.cut(Part.makeBox(size, size, size, FreeCAD.Vector(-L, -L, -size)))
+                    dip_r = L * 0.6
+                    shape = shape.cut(Part.makeCylinder(
+                        dip_r, W * 4.0, FreeCAD.Vector(0, -W * 2.0, H + dip_r - L * 0.06), FreeCAD.Vector(0, 1, 0)))
                     try:
                         shape = shape.makeFillet(0.8, shape.Edges)
                     except Exception:

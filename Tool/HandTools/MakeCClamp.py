@@ -152,6 +152,13 @@ class CClampDialog(TranslatedDialog):
         btn_box.accepted.connect(self.accept)
         btn_box.rejected.connect(self.reject)
         layout.addRow(btn_box)
+        self.spin_screw_d.valueChanged.connect(self._sync_thick)
+        self.spin_clr.valueChanged.connect(self._sync_thick)
+        self._sync_thick()
+
+    def _sync_thick(self, *_args):
+        # 雌ネジのまわりに 3mm の肉が残る厚みを下限にして、実際に作る厚みを画面に出す
+        self.spin_thick.setMinimum(self.spin_screw_d.value() + self.spin_clr.value() * 2.0 + 6.0)
 
     def get_values(self):
         return {

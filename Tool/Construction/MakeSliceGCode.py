@@ -17,6 +17,12 @@ from Core.Language import get_language
 # モードレスダイアログがGCで破棄されないようモジュールスコープで保持
 _slice_dialog_window = None
 
+
+def _layer_list(layers):
+    """層の番号を、読みやすい長さの文にする"""
+    text = ", ".join(str(n) for n in layers[:12])
+    return text + (" ..." if len(layers) > 12 else "")
+
 # 寸法表示の色 (赤 0〜1, 緑 0〜1, 青 0〜1)
 RISE_COLOR = (1.0, 0.45, 0.0)      # 段が上がる区間
 DIM_COLOR = (0.80, 0.08, 0.22)     # 寸法線と吹き出し
@@ -840,6 +846,7 @@ class Tool_MakeSliceGCode:
     ):
         """モデルを水平切断し、Z軸を補間しながら一番上まで1本の連続した線を計算する"""
         self._new_rises = []  # 段が上がる箇所の記録（寸法線の表示用）
+        self._missing, self._extra, self._not_offset = [], [], []   # 知らせることのある層の番号
         if not shape or shape.isNull():
             return [], 0
 
@@ -909,14 +916,18 @@ class Tool_MakeSliceGCode:
                                 pass
 
                 if not wires:
+                    self._missing.append(layer_idx + 1)
                     continue
 
                 wires.sort(key=lambda w: w.Length, reverse=True)
                 target_wire = wires[0]
+                if len(wires) > 1:
+                    self._extra.append(layer_idx + 1)
 
                 # ユーザーが「ノズル中心オフセット」を選択した場合のみ内側へ1/2幅オフセット
                 if inward_offset and slice_width > 0.1 and target_wire.isClosed():
                     inward_r = slice_width / 2.0
+                    before = target_wire
                     w_bb = target_wire.BoundBox
                     if min(w_bb.XLength, w_bb.YLength) > (slice_width * 1.3):
                         try:
@@ -929,10 +940,13 @@ class Tool_MakeSliceGCode:
                                     target_wire = off_wires[0]
                         except Exception:
                             pass
+                    if target_wire is before:       # 内側へ寄せられず、外側の線のまま通る
+                        self._not_offset.append(layer_idx + 1)
 
                 is_closed_wire = bool(target_wire.isClosed())
                 points = self._discretize_wire_clean(target_wire, layer_h)
                 if not points or len(points) < 2:
+                    self._missing.append(layer_idx + 1)
                     continue
 
                 if prev_pt is not None and is_closed_wire and len(points) >= 4:
@@ -1010,9 +1024,24 @@ class Tool_MakeSliceGCode:
                     ))
 
             except Exception as e:
-                FreeCAD.Console.PrintError(f"Layer {layer_idx} section error: {str(e)}\n")
+                self._missing.append(layer_idx + 1)
+                FreeCAD.Console.PrintError(f"Layer {layer_idx + 1} section error: {str(e)}\n")
 
         return spiral_points, layers_count
+
+    def slice_notes(self, lang):
+        """経路について知らせる文の一覧"""
+        en, out = lang == "English", []
+        if self._missing:
+            out.append(f"{len(self._missing)} layer(s) could not be sliced and are missing from the path: {_layer_list(self._missing)}" if en
+                       else f"断面を作れず、経路が抜けている層が {len(self._missing)} 層あります: {_layer_list(self._missing)}")
+        if self._extra:
+            out.append(f"{len(self._extra)} layer(s) have more than one outline. Only the longest one is in the path: {_layer_list(self._extra)}" if en
+                       else f"輪郭が2つ以上ある層が {len(self._extra)} 層あります。経路にしたのは、一番長い輪郭だけです: {_layer_list(self._extra)}")
+        if self._not_offset:
+            out.append(f"{len(self._not_offset)} layer(s) could not be offset inward; the nozzle follows the outer surface: {_layer_list(self._not_offset)}" if en
+                       else f"内側へ寄せられず、外側の面を通る層が {len(self._not_offset)} 層あります: {_layer_list(self._not_offset)}")
+        return out
 
     @staticmethod
     def _make_rise_record(layer, final_points, base_z, next_z, rise_start, rise_end,
@@ -1117,6 +1146,9 @@ class Tool_MakeSliceGCode:
                 bar.update(100, translate_text("プレビューを表示しました！", lang))
 
             FreeCADGui.updateGui()
+            notes = self.slice_notes(lang)
+            if notes:
+                QtWidgets.QMessageBox.warning(parent_widget, translate_text("警告", lang), "\n\n".join(notes))
             return spiral_points, layers_count, len(spiral_points)
 
         except Exception as e:
@@ -1184,6 +1216,16 @@ class Tool_MakeSliceGCode:
                     )
                     return False, 0, 0
 
+                notes = self.slice_notes(lang)
+                if self._missing:                   # 抜けた層は、造形すると崩れるので、書き出す前に確かめる
+                    ask = "Export the G-code anyway?" if lang == "English" else "このままGコードを書き出しますか？"
+                    if QtWidgets.QMessageBox.question(
+                            parent_widget, translate_text("警告", lang), "\n\n".join(notes + [ask]),
+                            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
+                            QtWidgets.QMessageBox.No) != QtWidgets.QMessageBox.Yes:
+                        doc.abortTransaction()
+                        return False, 0, 0
+
                 if vals["keep_path"]:
                     bar.update(82, translate_text("3Dスライス経路をCADツリーへ保存中...", lang))
                     self._upsert_slice_object(doc, spiral_points)
@@ -1228,6 +1270,8 @@ class Tool_MakeSliceGCode:
                 if lang == "English"
                 else f"Gコードデータを保存しました:\n{file_path}"
             )
+            if notes:
+                done_msg += "\n\n" + "\n\n".join(notes)
             QtWidgets.QMessageBox.information(parent_widget, done_title, done_msg)
             return True, layers_count, len(spiral_points)
 

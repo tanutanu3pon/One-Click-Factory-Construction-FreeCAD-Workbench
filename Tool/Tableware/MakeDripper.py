@@ -35,7 +35,7 @@ class DripperDialog(TranslatedDialog):
         self.combo_shape = QtWidgets.QComboBox()
         self.combo_shape.addItems([
             "円錐V型 (V60風・大1穴)",
-            "台形フラット底 (カリタ風・1?3穴)"
+            "台形フラット底 (カリタ風・1〜3穴)"
         ])
 
         self.spin_top_d = QtWidgets.QDoubleSpinBox()
@@ -153,6 +153,7 @@ class Tool_MakeDripper:
     def _create_base_flange(self, r_base, r_hole_clear, wall):
         """カップ乗せ台座プレート＋ズレ止め下リング＋覗き窓を生成"""
         flange_t = max(2.6, wall * 1.1)
+        r_base = max(r_base, r_hole_clear + 12.0)  # 胴の底より小さい台座にしない
         flange = Part.makeCylinder(r_base, flange_t)
 
         # カップ内径に引っかかる底面ズレ止めリング
@@ -180,7 +181,7 @@ class Tool_MakeDripper:
 
     def _create_spiral_or_straight_ribs(
         self, rib_type, rib_count, r_bot_in, r_top_in, h_cone, z_start,
-        is_trap=False, ry_bot_in=None
+        is_trap=False, ry_bot_in=None, wall=0.0
     ):
         """内壁に沿うスパイラルリブまたはストレート縦リブを生成"""
         if rib_type == 2 or rib_count <= 0:
@@ -232,9 +233,10 @@ class Tool_MakeDripper:
             for k in range(n_pts + 1):
                 frac = k / float(n_pts)
                 zk = z0 + (z1 - z0) * frac
-                t_h = zk / float(h_cone)
-                rx_k = r_bot_in + (r_top_in - r_bot_in) * t_h
-                ry_k = ry_b + (r_top_in - ry_b) * t_h
+                # 内壁は Z=wall の長丸から Z=h_cone+3 の円へ広がる。同じ式で壁の位置を求める
+                t_h = (zk - wall) / float(h_cone + 3.0 - wall)
+                rx_k = r_bot_in + (r_top_in + 0.8 - r_bot_in) * t_h
+                ry_k = ry_b + (r_top_in + 0.8 - ry_b) * t_h
                 ang = ang0 + twist_rad * frac
                 px = (rx_k - rib_r * 0.15) * math.cos(ang)
                 py = (ry_k - rib_r * 0.15) * math.sin(ang)
@@ -387,7 +389,7 @@ class Tool_MakeDripper:
                     ribs = self._create_spiral_or_straight_ribs(
                         vals["rib_type"], vals["rib_count"],
                         r_bot_in, r_top_in, h_cone, flange_t,
-                        is_trap=(shape_type == 1), ry_bot_in=ry_bot_in
+                        is_trap=(shape_type == 1), ry_bot_in=ry_bot_in, wall=wall
                     )
                     add_parts.extend(ribs)
 

@@ -14,6 +14,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.FontPicker import TextFontDialog
+from Core.ImageTrace import mask_faces
 from Core.Language import get_language
 
 
@@ -99,7 +100,7 @@ class Tool_Inkan:
                 return
         else:
             size, ok2 = TranslatedInputDialog.getDouble(
-                None, "寸法指定", "一辺の幅 (mm):", 21.0, 5.0, 150.0, 1
+                None, "寸法指定", "向かい合う面の幅 (mm):" if type_idx in (5, 6) else "一辺の幅 (mm):", 21.0, 5.0, 150.0, 1
             )
             if not ok2:
                 return
@@ -342,7 +343,7 @@ class Tool_Inkan:
         return None
 
     def _create_solid_from_image(self, img_path):
-        """OpenCVを用いて最外郭(アウトライン)を抽出し、塗りつぶしFace複合体を生成する"""
+        """OpenCVを用いて輪郭を（穴も含めて）抽出し、面の複合体を生成する"""
         import cv2
         import numpy as np
 
@@ -389,39 +390,8 @@ class Tool_Inkan:
         kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
         thresh = cv2.morphologyEx(thresh, cv2.MORPH_CLOSE, kernel)
 
-        contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-
-        faces = []
-        if contours:
-            for contour in contours:
-                if cv2.contourArea(contour) < 20:
-                    continue
-
-                epsilon = 0.003 * cv2.arcLength(contour, True)
-                approx = cv2.approxPolyDP(contour, epsilon, True)
-                if len(approx) < 3:
-                    continue
-
-                pts = []
-                for p in approx:
-                    v = FreeCAD.Vector(float(p[0][0]), -float(p[0][1]), 0.0)
-                    if not pts or (v - pts[-1]).Length > 1e-4:
-                        pts.append(v)
-
-                if len(pts) < 3:
-                    continue
-                if (pts[0] - pts[-1]).Length > 1e-4:
-                    pts.append(pts[0])
-                elif len(pts) < 4:
-                    continue
-
-                try:
-                    wire = Part.makePolygon(pts)
-                    face = Part.Face(wire)
-                    if not face.isNull():
-                        faces.append(face)
-                except Exception:
-                    pass
+        # 文字の「O」や枠の中など、抜けている所も形に残す
+        faces = mask_faces(thresh, 0.003, 20, lambda x, y: (x, -y), cv2, np)
 
         if not faces:
             raise ValueError(
@@ -577,7 +547,7 @@ class Tool_Inkan:
                     base_shape = face.extrude(FreeCAD.Vector(0, 0, length))
                     label = f"Inkan_Koban_{label_suffix}"
                 elif type_idx == 5:  # 八角印
-                    r_oct = size / 2.0
+                    r_oct = size / 2.0 / math.cos(math.pi / 8.0)  # size は向かい合う面の幅
                     pts_oct = []
                     for k in range(8):
                         ang = math.pi / 8.0 + k * math.pi / 4.0
@@ -590,7 +560,7 @@ class Tool_Inkan:
                     base_shape = face_oct.extrude(FreeCAD.Vector(0, 0, length))
                     label = f"Inkan_Hakkaku_{label_suffix}"
                 elif type_idx == 6:  # 六角印
-                    r_hex = size / 2.0
+                    r_hex = size / 2.0 / math.cos(math.pi / 6.0)  # size は向かい合う面の幅
                     pts_hex = []
                     for k in range(6):
                         ang = math.pi / 6.0 + k * math.pi / 3.0

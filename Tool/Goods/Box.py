@@ -261,6 +261,11 @@ class Tool_MakeBox:
                 outer_w = max(2.0, gap_w - (tol * 2.0))
                 outer_l = max(2.0, gap_l - (tol * 2.0))
                 outer_h = max(1.0, gap_h - tol)
+                # ふたの板厚も含めて隙間に収まるよう、そのぶん箱を低くする
+                safe_lid_t = 0.0
+                if lid_needed:
+                    safe_lid_t = max(0.5, min(float(lid_t), outer_h * 0.4))
+                    outer_h -= safe_lid_t
 
                 max_wall_xy = max(0.2, (min(outer_w, outer_l) - 0.6) / 2.0)
                 max_wall_z = max(0.2, outer_h - 0.5)
@@ -311,7 +316,6 @@ class Tool_MakeBox:
 
                 if lid_needed:
                     bar.update(85, translate_text("ストッパー付きのふたを計算・生成中...", lang))
-                    safe_lid_t = max(0.5, min(float(lid_t), outer_h * 0.5))
                     lid_top = Part.makeBox(outer_w, outer_l, safe_lid_t)
 
                     lid_clearance = min(0.15, max(0.0, min(inner_w, inner_l) * 0.05))

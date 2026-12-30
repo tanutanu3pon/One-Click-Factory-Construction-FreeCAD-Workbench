@@ -247,7 +247,7 @@ class Tool_MakeJuicer:
         r_slot_start = r_cone + 3.2
         r_slot_end = r_outer - wall - 3.5
         if r_slot_end <= r_slot_start + 3.0:
-            return ring
+            return None  # 穴を開ける幅が無い。穴無しの棚は果汁をふさぐので付けない
 
         slot_w = min(3.2, max(2.2, (r_slot_end - r_slot_start) * 0.16))
         slot_len = r_slot_end - r_slot_start

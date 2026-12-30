@@ -315,7 +315,8 @@ class Tool_MakeBoxCulvert:
                     solid_block.translate(FreeCAD.Vector(0, current_y, 0))
 
                     total_conc_vol_mm3 += solid_block.Volume
-                    total_form_area_mm2 += (solid_block.Area - (section_area_mm2 * 2.0))
+                    # 妻面と、地面に接する底版の下面は、型枠に数えない
+                    total_form_area_mm2 += solid_block.Area - section_area_mm2 * 2.0 - (iw + ts * 2.0) * curr_len
 
                     obj_conc = doc.addObject("Part::Feature", f"BoxCulvert_Block_{i+1}")
                     obj_conc.Shape = solid_block.removeSplitter()
@@ -354,6 +355,13 @@ class Tool_MakeBoxCulvert:
             conc_m3 = total_conc_vol_mm3 / 1e9
             joint_m2 = total_joint_area_mm2 / 1e6  # 目地材面積(m2)
             form_m2 = total_form_area_mm2 / 1e6
+            run_m2 = sum(block_lengths) / 1e6       # 幅 (mm) に掛けると面積 (m2) になる
+            form_side = (ih + tt + tb) * 2.0 * run_m2
+            # 頂版の上面と底版の内側は、コテで仕上げる面なので型枠に数えない
+            form_top = (iw + ts * 2.0) * run_m2
+            form_floor = (iw - (hn * 2.0 if hn > 0.1 else 0.0)) * run_m2
+            form_m2 -= form_top + form_floor
+            form_inner = form_m2 - form_side
 
             if lang == "日本語":
                 res_title = "ボックスカルバート 数量・内訳レポート"
@@ -365,8 +373,10 @@ class Tool_MakeBoxCulvert:
                     f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#0055ff' size='5'><b>{conc_m3:,.2f} m3</b></font><br>"
                     f"<b>■ 黒色目地材 総設置面積:</b><br>"
                     f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#444444' size='4'><b>{joint_m2:,.2f} m2</b></font> ({num_blocks-1} 箇所)<br><br>"
-                    f"<b>■ 必要型枠面積 (内空＋外壁面):</b><br>"
+                    f"<b>■ 必要型枠面積 (底面・頂版上面・底版の内側を除く):</b><br>"
                     f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#00aa00' size='5'><b>{form_m2:,.2f} m2</b></font><br>"
+                    f"&nbsp;&nbsp;・側壁の外側 : {form_side:,.2f} m2<br>"
+                    f"&nbsp;&nbsp;・内空の側壁・頂版下面・ハンチ : {form_inner:,.2f} m2<br>"
                 )
             else:
                 res_title = "Box Culvert Quantity & Breakdown Report"
@@ -378,8 +388,10 @@ class Tool_MakeBoxCulvert:
                     f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#0055ff' size='5'><b>{conc_m3:,.2f} m3</b></font><br>"
                     f"<b>■ Joint Filler Area:</b><br>"
                     f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#444444' size='4'><b>{joint_m2:,.2f} m2</b></font> ({num_blocks-1} Places)<br><br>"
-                    f"<b>■ Formwork Surface Area:</b><br>"
+                    f"<b>■ Formwork Surface Area (underside, top surface and inside floor excluded):</b><br>"
                     f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#00aa00' size='5'><b>{form_m2:,.2f} m2</b></font><br>"
+                    f"&nbsp;&nbsp;・Outer walls : {form_side:,.2f} m2<br>"
+                    f"&nbsp;&nbsp;・Inner walls, ceiling and haunches : {form_inner:,.2f} m2<br>"
                 )
 
             QtWidgets.QMessageBox.information(None, res_title, res_msg)

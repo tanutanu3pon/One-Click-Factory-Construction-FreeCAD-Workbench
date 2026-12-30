@@ -1128,9 +1128,15 @@ class Tool_MakeImpeller:
 
         back_t = max(2.6, min(total_h * 0.15, R2 * 0.10))
         z2h = back_t
-        exit_b_eff = min(exit_b, max(3.0, total_h - back_t - 4.0))
+        # 先のボス（またはノーズ）まで含めて、指定の全高にする
+        if bore_type == 2:
+            tip_h = max(6.0, min(r1h * 1.15, total_h * 0.45))
+        else:
+            tip_h = max(3.5, min(9.5, total_h * 0.24))
+        exit_b_eff = min(exit_b, max(3.0, total_h - tip_h - back_t - 4.0))
         z2s = z2h + exit_b_eff
-        z1 = max(z2s + 3.0, total_h)
+        z1 = max(z2s + 3.0, total_h - tip_h)
+        tip_h = max(1.0, total_h - z1)
 
         shroud_t = max(1.0, min(3.2, total_h * 0.10, (R2 - r1s) * 0.45, (z1 - z2s) * 0.45))
         r_core_min = max(1.5, bore_d * 0.5 + 0.5)
@@ -1152,9 +1158,8 @@ class Tool_MakeImpeller:
             "shroud_embed": shroud_embed,
         }
 
-        boss_h = max(3.5, min(9.5, total_h * 0.24))
+        boss_h = nose_h = tip_h
         r_boss_top = max(min_top_r, min(r1h * 0.80, r1h - 0.8)) if r1h > min_top_r + 0.8 else r1h
-        nose_h = max(6.0, min(r1h * 1.15, total_h * 0.45))
 
         doc = FreeCAD.activeDocument() or FreeCAD.newDocument("MechanicalDesign")
         doc.openTransaction("CreateTurboImpeller")

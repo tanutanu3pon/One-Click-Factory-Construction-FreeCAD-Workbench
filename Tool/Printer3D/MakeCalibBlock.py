@@ -29,7 +29,7 @@ class CalibBlockDialog(TranslatedDialog):
         self.combo_mode = QtWidgets.QComboBox()
         self.combo_mode.addItems([
             "オールインワン総合テスト片 (オーバーハング・ブリッジ・穴公差・糸引き)",
-            "嵌合クリアランス検証ゲージ (0.10 ? 0.50 mm 可動ピン板)",
+            "嵌合クリアランス検証ゲージ (0.10～0.40 mm 可動ピン板)",
             "精密XYZ寸法キャリブレーションキューブ (壁厚＆穴径確認)",
         ])
 

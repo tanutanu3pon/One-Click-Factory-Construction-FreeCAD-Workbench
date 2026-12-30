@@ -225,12 +225,13 @@ class Tool_MakePhoneStand:
                 )
 
                 # 背もたれ上端裏と台座後端を繋ぐ斜めリアサポート
+                # 脚の上端は背もたれの裏側に付ける（前へ出すと端末が当たって寝ない）
                 rear_pts = [
-                    FreeCAD.Vector(0.0, p_top[0], p_top[1]),
+                    FreeCAD.Vector(0.0, p_top[0] + T * 1.25, p_top[1]),
                     FreeCAD.Vector(0.0, y_base_back, 0.0),
                     FreeCAD.Vector(0.0, y_base_back - T * 1.25, 0.0),
-                    FreeCAD.Vector(0.0, p_top[0] - T * 1.25, p_top[1]),
                     FreeCAD.Vector(0.0, p_top[0], p_top[1]),
+                    FreeCAD.Vector(0.0, p_top[0] + T * 1.25, p_top[1]),
                 ]
                 rear_leg = Part.Face(Part.makePolygon(rear_pts)).extrude(FreeCAD.Vector(W, 0.0, 0.0))
 

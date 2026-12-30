@@ -336,6 +336,7 @@ def _prepare_pip_args(missing_items, target_dir):
         "--prefer-binary",
         "--no-warn-script-location",
         "--target", target_dir,
+        "--upgrade",    # Replace a broken or half-installed copy left in the folder
     ]
 
     constraint_file = None

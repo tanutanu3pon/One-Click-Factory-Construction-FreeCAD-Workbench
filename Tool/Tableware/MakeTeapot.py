@@ -142,19 +142,48 @@ class Tool_MakeTeapot:
             FreeCAD.Vector(r_mouth + wall * 1.15, 0.0, h_body),
         ]
 
-        # 内側点列（口から底へ）
-        r_body_in = max(r_mouth * 0.85, r_body - wall)
-        r_foot_in = max(6.0, r_foot - wall * 1.1)
-        z_in_bot = max(h_foot + wall * 0.6, wall * 1.35)
-
-        inner_pts = [
-            FreeCAD.Vector(r_mouth, 0.0, h_body),
-            FreeCAD.Vector(r_mouth, 0.0, h_body - max(4.5, wall * 1.5)),
-            FreeCAD.Vector(r_body_in * 0.88, 0.0, h_body * 0.74),
-            FreeCAD.Vector(r_body_in, 0.0, h_body * 0.45),
-            FreeCAD.Vector(r_body_in * 0.80, 0.0, h_body * 0.19),
-            FreeCAD.Vector(r_foot_in, 0.0, z_in_bot),
-        ]
+        # 内側点列（口から底へ）。外壁の曲線を肉厚ぶん内側へずらし、肩で外壁を突き破らないようにする
+        z_in_bot = max(h_foot + wall * 0.9, wall * 1.35)
+        bs = Part.BSplineCurve()
+        bs.interpolate(outer_pts[1:])
+        u0, u1 = bs.FirstParameter, bs.LastParameter
+        n_div = 80
+        offset_pts = []
+        for i in range(n_div + 1):
+            u = u1 + (u0 - u1) * i / float(n_div)
+            p = bs.value(u)
+            t = bs.tangent(u)[0]
+            t_len = max(1e-9, math.hypot(t.x, t.z))
+            offset_pts.append((p.x - wall * t.z / t_len, p.z + wall * t.x / t_len))
+        # 口の真下は蓋が入るまっすぐな筒。ずらした曲線が口より広がる所から曲線に移る
+        z_straight = h_body - max(4.5, wall * 1.5)
+        curve = []
+        prev = None
+        for r, z in offset_pts:
+            if not curve:
+                if r <= r_mouth or z > z_straight:
+                    prev = (r, z)
+                    continue
+                if prev is not None and prev[0] < r_mouth:
+                    f = (r_mouth - prev[0]) / (r - prev[0])
+                    curve.append((r_mouth, min(z_straight, prev[1] + (z - prev[1]) * f)))
+                else:
+                    curve.append((r_mouth, z_straight))
+                prev = (r, z)
+                continue
+            if z <= z_in_bot:
+                f = (prev[1] - z_in_bot) / max(1e-9, prev[1] - z)
+                curve.append((max(6.0, prev[0] + (r - prev[0]) * f), z_in_bot))
+                break
+            prev = (r, z)
+            if math.hypot(r - curve[-1][0], z - curve[-1][1]) > h_body * 0.07 and z > z_in_bot + h_body * 0.04:
+                curve.append(prev)
+        if not curve:
+            curve.append((r_mouth, z_straight))
+        if curve[-1][1] > z_in_bot + 1e-6:
+            curve.append((max(6.0, prev[0]), z_in_bot))
+        inner_pts = [FreeCAD.Vector(r_mouth, 0.0, h_body)]
+        inner_pts += [FreeCAD.Vector(r, 0.0, z) for r, z in curve]
         return outer_pts, inner_pts, z_in_bot
 
     def _create_body_and_cavity(self, r_body, h_body, r_mouth, wall):

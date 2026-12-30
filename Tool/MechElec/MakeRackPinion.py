@@ -168,7 +168,13 @@ class Tool_MakeRackPinion:
             return 6.0, 2.8
         if d <= 30.0:
             return 8.0, 3.3
-        return 10.0, 3.3
+        for limit, width, depth in (
+            (38.0, 10.0, 3.3), (44.0, 12.0, 3.3), (50.0, 14.0, 3.8), (58.0, 16.0, 4.3),
+            (65.0, 18.0, 4.4), (75.0, 20.0, 4.9), (85.0, 22.0, 5.4),
+        ):
+            if d <= limit:
+                return width, depth
+        return 22.0, 5.4
 
     def _make_bore_cutter(self, bore_d, bore_type, height):
         r = bore_d * 0.5
@@ -179,7 +185,7 @@ class Tool_MakeRackPinion:
         if bore_type == 0:  # JIS平行キー溝付き丸穴
             bk, t2 = self._jis_keyway_dims(bore_d)
             kw = Part.makeBox(
-                bk, r + t2 + 0.4, h,
+                bk, r + t2, h,
                 FreeCAD.Vector(-bk * 0.5, 0.0, z0)
             )
             try:
@@ -191,7 +197,7 @@ class Tool_MakeRackPinion:
             return Part.makeCompound([cyl, kw])
 
         if bore_type == 1:  # Dカット軸穴
-            flat_y = r * 0.72
+            flat_y = r - max(0.5, bore_d / 12.0)      # モーター軸は、6mm以下なら0.5mm削ってあるのがふつう
             cut_b = Part.makeBox(
                 bore_d + 2.0, bore_d, height + 6.0,
                 FreeCAD.Vector(-r - 1.0, flat_y, -3.0)

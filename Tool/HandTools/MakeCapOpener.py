@@ -100,7 +100,8 @@ class Tool_MakeCapOpener:
         v = dlg.get_values()
 
         style = v["style"]
-        r_in = v["cap_d"] * 0.5
+        # 歯の先が、キャップの外周へ 0.25mm だけ食い込む大きさにする
+        r_in = v["cap_d"] * 0.5 + v["th"] - 0.25
         wall = max(5.0, r_in * 0.24)
         r_out = r_in + wall
         H = v["H"]

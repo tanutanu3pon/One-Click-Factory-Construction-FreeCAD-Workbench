@@ -125,7 +125,8 @@ class SnailShellDialog(TranslatedDialog):
             "size": float(self.spin_size.value()),
             "style": int(self.combo_style.currentIndex()),
             "turns": float(self.spin_turns.value()),
-            "handed": 1.0 if self.combo_hand.currentIndex() == 0 else -1.0,
+            # 右巻き = 頂上から見て、外へ向かって時計回り（右ねじと同じ向き）
+            "handed": -1.0 if self.combo_hand.currentIndex() == 0 else 1.0,
             "with_aperture": bool(self.chk_aperture.isChecked()),
             "color_idx": int(self.combo_color.currentIndex()),
         }

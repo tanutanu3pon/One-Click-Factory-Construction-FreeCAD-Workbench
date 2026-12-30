@@ -69,7 +69,11 @@ class Tool_MakeDonguri:
 
                 # 種類ごとのアスペクト比（最大半径の比率）
                 r_ratio = [0.22, 0.32, 0.42][type_idx]
+                # 軸（ヘタ）の先までが、指定した「全体の高さ」になるようにする
+                H = H / (1.115 if has_cap else 1.10)
                 r_max = H * r_ratio
+                # 曲線は制御点より内側を通るので、一番太い所が r_max になるように補う
+                r_pole = r_max * 1.1378
 
                 # ---------------------------------------------------------
                 # 1. どんぐり本体の作成 (回転成形)
@@ -82,10 +86,10 @@ class Tool_MakeDonguri:
                 
                 poles_body = [
                     FreeCAD.Vector(0, 0, 0),
-                    FreeCAD.Vector(r_max * 0.1, 0, tip_h * 0.5),
-                    FreeCAD.Vector(r_max * 0.4, 0, tip_h),
-                    FreeCAD.Vector(r_max, 0, body_h * 0.45),
-                    FreeCAD.Vector(r_max * 0.85, 0, body_h * 0.85),
+                    FreeCAD.Vector(r_pole * 0.1, 0, tip_h * 0.5),
+                    FreeCAD.Vector(r_pole * 0.4, 0, tip_h),
+                    FreeCAD.Vector(r_pole, 0, body_h * 0.45),
+                    FreeCAD.Vector(r_pole * 0.85, 0, body_h * 0.85),
                     FreeCAD.Vector(0, 0, body_h)
                 ]
                 
@@ -116,35 +120,28 @@ class Tool_MakeDonguri:
                         FreeCAD.Vector(0, 0, cap_top_z + cap_thick)
                     ]
                     
-                    poles_cap_in = [
-                        FreeCAD.Vector(0, 0, body_h),
-                        FreeCAD.Vector(r_max * 0.92, 0, body_h * 0.98),
-                        FreeCAD.Vector(r_max * 0.88, 0, cap_start_z)
-                    ]
-
                     c_cap_out = Part.BSplineCurve()
                     c_cap_out.buildFromPoles(poles_cap_out)
-                    
-                    c_cap_in = Part.BSplineCurve()
-                    c_cap_in.buildFromPoles(poles_cap_in)
-                    
-                    l_cap_axis = Part.makeLine(FreeCAD.Vector(0, 0, cap_top_z + cap_thick), FreeCAD.Vector(0, 0, body_h))
-                    
-                    wire_cap = Part.Wire([c_cap_out.toShape(), c_cap_in.toShape(), l_cap_axis])
+
+                    # 傘の中は詰めておき、本体と重ねて一体にする（すき間があると傘が浮いてしまう）
+                    l_cap_axis = Part.makeLine(FreeCAD.Vector(0, 0, cap_top_z + cap_thick), FreeCAD.Vector(0, 0, cap_start_z))
+                    l_cap_bottom = Part.makeLine(FreeCAD.Vector(0, 0, cap_start_z), FreeCAD.Vector(r_max * 0.88, 0, cap_start_z))
+
+                    wire_cap = Part.Wire([c_cap_out.toShape(), l_cap_axis, l_cap_bottom])
                     face_cap = Part.Face(wire_cap)
                     cap_shape = face_cap.revolve(FreeCAD.Vector(0,0,0), FreeCAD.Vector(0,0,1), 360)
 
                     # ヘタ（枝の軸）
                     stem_r = H * 0.035
                     stem_h = H * 0.15
-                    stem_shape = Part.makeCylinder(stem_r, stem_h, FreeCAD.Vector(0, 0, cap_top_z + cap_thick - 0.5))
+                    stem_shape = Part.makeCylinder(stem_r, stem_h, FreeCAD.Vector(0, 0, cap_top_z + cap_thick - H * 0.02))
 
                     bar.update(80, translate_text("パーツを結合中...", lang))
                     full_shape = body_shape.fuse(cap_shape).fuse(stem_shape)
                 else:
                     stem_r = H * 0.035
                     stem_h = H * 0.12
-                    stem_shape = Part.makeCylinder(stem_r, stem_h, FreeCAD.Vector(0, 0, body_h - 0.5))
+                    stem_shape = Part.makeCylinder(stem_r, stem_h, FreeCAD.Vector(0, 0, body_h - H * 0.02))
                     full_shape = body_shape.fuse(stem_shape)
 
                 # ---------------------------------------------------------

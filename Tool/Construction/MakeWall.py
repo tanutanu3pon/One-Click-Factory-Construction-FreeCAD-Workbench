@@ -138,8 +138,8 @@ class UniformWallDialog(TranslatedDialog):
         t_end = self.spin_top_end.value()
         grad = self.spin_gradient.value()
         
-        b_start = t_start + int(h_start * grad)
-        b_end = t_end + int(h_end * grad)
+        b_start = t_start + round(h_start * grad, 3)
+        b_end = t_end + round(h_end * grad, 3)
         
         return {
             "h_start": h_start, "b_start": b_start, "t_start": t_start,

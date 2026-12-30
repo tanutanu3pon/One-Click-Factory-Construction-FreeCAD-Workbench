@@ -69,7 +69,9 @@ class Tool_MakeRing:
 
             doc = FreeCAD.activeDocument() or FreeCAD.newDocument()
             
-            inner_r = self.get_jis_size(size_num)
+            # 内側はゆるく膨らむので、いちばん狭い中央が号数の内径になるよう、縁を外へずらす
+            bulge = (0.15, 0.2, 0.5)[type_idx]
+            inner_r = self.get_jis_size(size_num) + bulge
             h = width / 2.0
             
             bar.update(25, translate_text("断面のワイヤー（輪郭線）を生成中...", lang))
@@ -80,7 +82,7 @@ class Tool_MakeRing:
             p4 = FreeCAD.Vector(inner_r, 0,  h)
 
             if type_idx == 0:  # フラット
-                mid_inner = FreeCAD.Vector(inner_r - 0.15, 0, 0)
+                mid_inner = FreeCAD.Vector(inner_r - bulge, 0, 0)
                 arc_inner = Part.Arc(p4, mid_inner, p1).toShape()
                 line_bottom = Part.makeLine(p1, p2)
                 line_outer = Part.makeLine(p2, p3)
@@ -90,7 +92,7 @@ class Tool_MakeRing:
             elif type_idx == 1:  # セミラウンド
                 mid_outer = FreeCAD.Vector(inner_r + thickness + 0.25, 0, 0)
                 arc_outer = Part.Arc(p2, mid_outer, p3).toShape()
-                mid_inner = FreeCAD.Vector(inner_r - 0.2, 0, 0)
+                mid_inner = FreeCAD.Vector(inner_r - bulge, 0, 0)
                 arc_inner = Part.Arc(p4, mid_inner, p1).toShape()
                 line_bottom = Part.makeLine(p1, p2)
                 line_top = Part.makeLine(p3, p4)
@@ -99,7 +101,7 @@ class Tool_MakeRing:
             else:  # ラウンド
                 mid_outer = FreeCAD.Vector(inner_r + thickness + 0.5, 0, 0)
                 arc_outer = Part.Arc(p2, mid_outer, p3).toShape()
-                mid_inner = FreeCAD.Vector(inner_r - 0.5, 0, 0)
+                mid_inner = FreeCAD.Vector(inner_r - bulge, 0, 0)
                 arc_inner = Part.Arc(p4, mid_inner, p1).toShape()
                 line_bottom = Part.makeLine(p1, p2)
                 line_top = Part.makeLine(p3, p4)

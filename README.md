@@ -1,36 +1,42 @@
 # ClickFactory Workbench for FreeCAD
 
-*[日本語の説明はこちら (Click here for Japanese Description)](#-日本語説明)*
+**From rings to roads: 212 one-click tools for [FreeCAD](https://www.freecad.org/). Type the sizes, press the button, and get a real, editable solid.** Free and open source, in English and Japanese.
 
-A multi-functional 3D modeling extension package for FreeCAD. It provides three workbenches: **"Click Factory"** for jewelry, tableware, and daily goods, **"Construction"** for civil engineering structures, terrain volume analysis, and BIM/CIM exports, and **"KOTOHORI"** for building models by talking to an AI.
+[日本語](#日本語説明) ・ [Install](#installation) ・ [Videos](https://www.youtube.com/@HoriLab) ・ [What's new](CHANGELOG.md) ・ [Downloads](https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench/releases)
 
-Designed for both beginners and professionals, it generates accurate 3D models in seconds through intuitive parametric dialogs.
+<!-- DEMO: 操作のGIF（img/demo.gif）と、印刷した実物の写真（img/printed.jpg）を入れたら、この行と DEMO END の行を消すと表示されます
+<p align="center">
+  <img src="img/demo.gif" width="560" alt="Making a mug in FreeCAD in 10 seconds">
+  <img src="img/printed.jpg" width="280" alt="Parts printed from ClickFactory models">
+</p>
+DEMO END -->
 
-![ClickFactory Overview](img/title1.png)
+![212 tools for FreeCAD, from rings to roads](img/title1_en.png)
 
----
+### See it in action
 
-## What's New in 2027.01.02
-- **New workbench: KOTOHORI**. Describe a part in plain words and an AI builds it in FreeCAD. Use the Claude desktop app, or Ollama completely offline. Turn the result into a button and rebuild it in other sizes without any AI.
-- **New Music menu**: guitar picks, kalimbas, pan pipes, recorders, keyboard note guides and sound wave art.
-- **New Art menu**: spiral pattern rulers, stencils and drawing practice solids.
-- **Drafting tools in Construction**: draw lines by typing numbers, and trim, extend, offset and join them.
-- **DWG / DXF**: import drawings, and export the lines at any height of a model.
+<table>
+<tr>
+<td align="center"><a href="https://youtu.be/nrwlkMbbxgI"><img src="https://i.ytimg.com/vi/nrwlkMbbxgI/mqdefault.jpg" width="320" alt="A mug made with Click Factory without drawing a single line"></a><br><sub><b>A mug without drawing a single line</b> (Japanese)</sub></td>
+<td align="center"><a href="https://youtu.be/iJF7HywiCrU"><img src="https://i.ytimg.com/vi/iJF7HywiCrU/mqdefault.jpg" width="320" alt="KOTOHORI: modeling in FreeCAD by talking to an AI"></a><br><sub><b>KOTOHORI: model by talking to an AI</b> (Japanese)</sub></td>
+</tr>
+</table>
 
-### 2027.01.01
-- **Jw_cad (.jww) import and export (experimental)**: opens drawings of Jw_cad, a popular 2D CAD in Japan, directly at real size, and writes plans, elevations and three-view drawings. No DXF needed.
-- Three-view drawings also work with free-form surfaces and meshes, such as VRoid characters.
+### Three workbenches
 
-### 2026.12.31
-- **Road along a line**: follows any drawn or DXF-imported line, with clothoid transitions, superelevation, widening, road marking and quantities.
-- **New Import / Export menu**: VRoid / VRM characters in color, VR (VRChat, cluster, Resonite, Quest browser), other CAD software (STEP for SolidWorks, Fusion 360 and Rhinoceros; STEP and board outline DXF for KiCad), and Minecraft on a PC (experimental).
-- Undo now takes back a whole operation in one step in 9 more tools.
-- The category buttons move to a second row by themselves when the window is narrow.
+| Workbench | For |
+|---|---|
+| **Click Factory** | Jewelry, tableware, tools, fishing gear, 3D printing parts, and export to VR, games and other CAD |
+| **Construction** | Retaining walls, box culverts, roads, terrain, earthwork volumes, IFC and LandXML |
+| **KOTOHORI** | Building models by talking to an AI: Claude, or Ollama completely offline |
 
-### 2026.12.30
-- New tools: braille plates, QR code plates, survey markers, rulers & triangular scales, and photo to 3D scan (experimental).
-- 45 tools that create several parts now put them in one Part container. Thanks to SedatK for the suggestion.
-- The G-code slicer shows dimensions where the path rises to the next layer.
+### New in 2026.12.31-0708
+
+- **Take your models into games (experimental)**: Fortnite (UEFN), Roblox, Cities: Skylines I & II, Teardown, Unity, Godot and Unreal Engine.
+- **Multicolor 3MF** for Bambu Studio and OrcaSlicer, and **SXF** drawings used for public works in Japan (both experimental).
+- More than 20 tools corrected so that they give exactly the sizes you enter.
+
+See the [changelog](CHANGELOG.md) for every version.
 
 ---
 
@@ -47,6 +53,13 @@ Designed for both beginners and professionals, it generates accurate 3D models i
 - **Import & Export (VR)**: One-click export for VRChat (OBJ for Unity), cluster, Resonite (GLB), and the Quest browser (a single HTML file with a built-in WebXR viewer; walk on your own road at real size).
 - **Other CAD Software**: STEP with colors for SolidWorks, Fusion 360 and Rhinoceros, plus STEP and board outline DXF for KiCad.
 - **Minecraft (experimental)**: Turns your models into blocks and exports files for Java and Bedrock (Windows) that build them with one command. Not an official Minecraft product.
+- **Teardown (experimental)**: Writes a mod folder you can play right away, with a material for each part, or a plain .vox file. Not an official Teardown product.
+- **Roblox (experimental)**: Writes a GLB for Roblox Studio with colors in a small texture, sizes in studs and every part under the triangle limit. Not an official Roblox product.
+- **Unity, Godot & Unreal Engine (experimental)**: OBJ with a setup script for Unity, and GLB for Godot 4 and Unreal Engine 5, with the collision you choose.
+- **Cities: Skylines I & II (experimental)**: Writes everything the asset editors need: FBX, texture sets, LOD meshes and settings. Not an official product.
+- **Fortnite / UEFN (experimental)**: FBX with an embedded color texture and box collision made from the shape. Not an official Fortnite product.
+- **Multicolor 3MF Export (experimental)**: Turns the colors of objects and faces into parts and painted faces for multicolor 3D printing. You choose the filament number of each color and the printed scale.
+- **SXF (.sfc / .p21) Import & Export (experimental)**: Reads drawings of Japanese public works at real size, grouped by layer. Writes plans, elevations and three-view drawings with the paper, scale and layer names (such as D-STR) you choose. Compliance with delivery rules is not certified, so check the file before an official delivery.
 - **Jw_cad (.jww) Import & Export (experimental)**: Opens Jw_cad drawings directly at real size, without DXF. Writes lines, solids and meshes (plan, front, right side or three views) as a Jw_cad drawing with the paper and scale you choose.
 - **VRoid / VRM Import**: Brings VRoid Studio characters (.vrm / .fvp) into FreeCAD as colored meshes.
 - **Music**: Playable pan pipes and recorders with lengths and finger holes calculated from the scale, kalimba boxes with a tine cutting table, guitar picks, note name plates for keyboards, and sculptures of recorded sound waves.
@@ -64,6 +77,8 @@ Designed for both beginners and professionals, it generates accurate 3D models i
 - **DWG / DXF**: Import drawings from AutoCAD and others, and save the section lines of a model at a chosen height as a DWG or DXF drawing. DWG needs LibreDWG or ODA File Converter.
 
 ### 3. KOTOHORI (Build by Talking to an AI)
+![KOTOHORI: tell the AI what you want, get a real solid, and keep it as a button](img/kotohori_en.png)
+
 Type "Make a coaster 90 mm in diameter and 5 mm thick", and the solid appears in FreeCAD as an ordinary, editable model.
 
 - **Claude**: Good for complex shapes and designing together. Needs the Claude desktop app and an internet connection. KOTOHORI registers itself with one button.
@@ -121,29 +136,25 @@ FreeCAD向けの多機能3Dモデリング拡張パッケージです。ジュ�
 
 初心者から実務者まで、ダイアログからのパラメータ入力だけで実用的な3Dモデルを短時間で正確に生成できます。
 
-![ClickFactory 全体紹介](img/title1.png)
+![FreeCADの212個のツール。指輪も、道路も。](img/title1.png)
 
-### 2027.01.02 の新しい点
-- **新しいワークベンチ「KOTOHORI」**: 作りたい物を言葉で伝えると、AIがFreeCADで形にします。Claudeのパソコン用アプリか、完全オフラインのOllamaが使えます。できた物は「ボタン」にして、次からはAIなしで、寸法を入れるだけで作れます。
-- **「音楽」メニューを新設**: ギターピック、カリンバ、パンパイプ、縦笛、鍵盤の音名ガイド、音の波のオブジェ
-- **「アート」メニューを新設**: 模様が描ける歯車定規、ステンシル（型紙）、デッサン用の立体
-- **Constructionに作図の道具を追加**: 数値を打って線を引き、トリム・延長・オフセット・結合ができます。
-- **DWG・DXF**: 図面の読み込みと、モデルを指定した高さで切った線の書き出し
+### 動画で見る
 
-### 2027.01.01 の新しい点
-- **Jw_cad（.jww）の読み込みと書き出し（試験版）**: DXFに変えずに、図面を実寸でそのまま読み込み。平面図・正面図・右側面図・三面図をJw_cadの図面として書き出し
-- 三面図は、滑らかな曲面の物や、VRoidのキャラクターなどのメッシュにも対応しました。
+<table>
+<tr>
+<td align="center"><a href="https://youtu.be/nrwlkMbbxgI"><img src="https://i.ytimg.com/vi/nrwlkMbbxgI/mqdefault.jpg" width="320" alt="線を1本も描かずにマグカップを作る動画"></a><br><sub><b>線を1本も描かずにマグカップを作る</b></sub></td>
+<td align="center"><a href="https://youtu.be/iJF7HywiCrU"><img src="https://i.ytimg.com/vi/iJF7HywiCrU/mqdefault.jpg" width="320" alt="AIと会話しながらモデリングする動画"></a><br><sub><b>AIと会話しながらモデリング（KOTOHORI）</b></sub></td>
+</tr>
+</table>
 
-### 2026.12.31 の新しい点
-- **線に沿って道路を作成**: 描いた線やDXFの線に沿った道路。クロソイド曲線・片勾配・拡幅・白線・数量計算に対応しました。
-- **「読込・書出」メニューを新設**: VRoid・VRMのキャラクターを色付きで読み込み、VR（VRChat・cluster・Resonite・Questのブラウザー）、ほかのCAD（SolidWorks・Fusion 360・ライノセラス用のSTEP、KiCad用のSTEPと基板外形DXF）、パソコン版マインクラフト（試験版）への書き出し
-- さらに9個のツールで、「元に戻す」1回で作業をまとめて取り消せるようにしました。
-- 画面の幅が狭いとき、分類のボタンが自動で2段に並ぶようにしました。
+ほかの動画は、YouTubeチャンネル [Hori Lab](https://www.youtube.com/@HoriLab) にあります。
 
-### 2026.12.30 の新しい点
-- 新しいツール: 点字プレート、QRコードプレート、測量鋲・境界標、定規・三角スケール、写真から3Dスキャン（試験版）
-- 複数の部品ができる45個のツールで、部品を1つのPart（入れ物）にまとめるようにしました（SedatKさんのご提案）。
-- Gコードスライサーに、段が上がる箇所の寸法を表示するようにしました。
+### 2026.12.31-0708 の新しい点
+- **作った物をゲームへ（試験版）**: フォートナイト（UEFN）、Roblox、Cities: Skylines（IとII）、Teardown、Unity・Godot・Unreal Engine
+- **色分け3MF**（Bambu Studio・OrcaSlicer用）と、公共工事の図面 **SXF** の読み書き（どちらも試験版）
+- 20個以上のツールで、入力したとおりの寸法になるように直しました。
+
+これまでの版は [更新履歴](CHANGELOG.md#更新履歴日本語) にあります。
 
 ### 主な機能
 
@@ -159,6 +170,13 @@ FreeCAD向けの多機能3Dモデリング拡張パッケージです。ジュ�
 - **読込・書出（VR）**: VRChat（Unity用のOBJ）・cluster・Resonite（GLB）・Questのブラウザー（HTML 1つ。作った道路の上を実物大で歩けます）へのワンクリック書き出し
 - **ほかのCADへの書き出し**: SolidWorks・Fusion 360・ライノセラス用の色付きSTEP、KiCad用のSTEPと基板外形DXF
 - **マインクラフト（試験版）**: 作った物をブロックに置き換え、Java版・統合版（Windows）で命令1つで建てられるファイルを書き出し（Minecraftの公式製品ではありません）
+- **Teardown（試験版）**: 部品ごとに材質を選んで、そのまま遊べるMOD一式、またはVOXファイルを書き出し（Teardownの公式製品ではありません）
+- **Roblox（試験版）**: 色・大きさ・三角形の数を整えて、Roblox Studio用のGLBを書き出し（Robloxの公式製品ではありません）
+- **Unity・Godot・Unreal Engine（試験版）**: Unity用は自動設定スクリプト付きのOBJ、Godot 4とUnreal Engine 5用はGLB。当たり判定の種類も選べます。
+- **Cities: Skylines I・II（試験版）**: アセットエディターに必要なFBX・画像一式・LOD・設定ファイルを書き出し（公式製品ではありません）
+- **フォートナイト・UEFN（試験版）**: 色の画像と、形から作った当たり判定入りのFBXを書き出し（Fortniteの公式製品ではありません）
+- **色分け3MFの書き出し（試験版）**: 物や面に付けた色を、多色の3Dプリント用に、部品と塗りに分けて渡します。色ごとのフィラメントの番号と、印刷する縮尺を選べます。
+- **SXF（.sfc・.p21）の読み込みと書き出し（試験版）**: 公共工事の図面を、レイヤごとに分けて実寸で読み込み。平面図・正面図・右側面図・三面図を、用紙・縮尺・レイヤ名（D-STRなど）を選んで書き出し。電子納品の基準に合うことを保証する物ではないので、納品の前に確かめてください。
 - **Jw_cad（.jww）の読み込みと書き出し（試験版）**: 図面をDXFに変えずにそのまま実寸で読み込み。線・立体・メッシュ（平面図・正面図・右側面図・三面図）を、用紙と縮尺を選んでJw_cadの図面に書き出し
 - **VRoid・VRMの読み込み**: VRoid Studioのキャラクター（.vrm / .fvp）を、色の付いたメッシュとして読み込み
 - **音楽**: 音階から長さや指穴の位置を計算した、吹いて鳴らせるパンパイプと縦笛、棒を切る長さの表が付くカリンバ、ギターピック、鍵盤の音名ガイド、録音した音の波のオブジェ
@@ -177,6 +195,8 @@ FreeCAD向けの多機能3Dモデリング拡張パッケージです。ジュ�
 - **DWG・DXF**: AutoCADなどの図面の読み込みと、モデルを指定した高さで切った線のDWG・DXFへの書き出し（DWGにはLibreDWGかODA File Converterが必要）
 
 #### 3. KOTOHORI (AIと話して作る)
+![KOTOHORI: AIに話すと立体ができ、ボタンにして残せます](img/kotohori_ja.png)
+
 「直径90mm、厚さ5mmのコースターを作って」と書くと、FreeCADに立体ができます。できるのは、あとから寸法を変えられる普通のモデルです。
 
 - **Claude**: 複雑な形や、相談しながらの設計向き。Claudeのパソコン用アプリとインターネットが必要です。登録はボタン1つです。

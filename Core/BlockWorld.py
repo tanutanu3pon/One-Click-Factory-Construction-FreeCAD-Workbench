@@ -315,8 +315,9 @@ def _recolor(body, local, fine=3):
     flat[where[ok]] = block[ok] + 1
 
 
-def voxelize(bodies, cell):
-    """bodies をブロックにする。cell は 1 ブロックの大きさ（mm）"""
+def voxelize(bodies, cell, limit=MAX_BLOCKS, trim=True):
+    """bodies をブロックにする。cell は 1 ブロックの大きさ（mm）、limit は一辺の上限。
+    trim なら、上下の空の段を切り落とす"""
     bodies = [b for b in bodies if len(b.t)]
     loose = [b for b in bodies if not b.closed]
     if len(loose) > 1:                              # 面だけの物は、重なり方を見るために1つにまとめる
@@ -328,7 +329,7 @@ def voxelize(bodies, cell):
     high = np.max([b.t.max((0, 1)) for b in bodies], axis=0)
     size = (high - low) / cell
     shape = tuple(int(v) for v in np.maximum(np.ceil(size - 1e-4), 1))
-    if max(shape) > MAX_BLOCKS:
+    if max(shape) > limit:
         raise ValueError(f"too large: {shape}")
     gap = (np.array(shape) - size) / 2              # 左右の端数は両側に分ける。底はぴったり地面に付ける
     gap[2] = 0
@@ -365,6 +366,8 @@ def voxelize(bodies, cell):
     if not grid.any():                              # 全体が1ブロックより小さい
         grid[:] = scaled[0].b[0] + 1
     # 全部が上に浮いたときは、地面まで下ろす
+    if not trim:
+        return grid
     levels = np.nonzero(grid.any((0, 1)))[0]
     return grid[:, :, levels[0]:levels[-1] + 1]
 
@@ -376,8 +379,9 @@ def materials(grid):
 
 
 # ---------------------------------------------------------------- 見本の絵
-def picture(grid):
-    """斜めから見た絵。[(色, 4つの点), ...] を奥から順に返す。点の単位はブロック"""
+def picture(grid, colors=None):
+    """斜めから見た絵。[(色, 4つの点), ...] を奥から順に返す。点の単位はブロック。colors は番号ごとの色"""
+    table = np.array([b.rgb for b in PALETTE]) if colors is None else np.asarray(colors)
     n = np.array(grid.shape)
     solid = np.zeros(n + 2, dtype=bool)
     solid[1:-1, 1:-1, 1:-1] = grid > 0
@@ -389,7 +393,7 @@ def picture(grid):
         (0.64, (slice(2, None), slice(1, -1), slice(1, -1)), ((1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1))),
     ):
         x, y, z = np.nonzero(solid[inner] & ~solid[side])
-        colors = np.array([b.rgb for b in PALETTE])[grid[x, y, z] - 1] * shade
+        colors = table[grid[x, y, z] - 1] * shade
         p = np.stack([x, y, z], 1)[:, None, :] + np.array(corners)[None]
         flat = np.stack([(p[..., 0] + p[..., 1]) * 0.866, (p[..., 0] - p[..., 1]) * 0.5 - p[..., 2]], -1)
         faces.append((x - y + z, colors.astype(int), flat))

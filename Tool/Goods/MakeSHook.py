@@ -162,40 +162,41 @@ class Tool_MakeSHook:
                             points.append(pt_a + (pt_b - pt_a) * t)
                     points.append(key_pts[-1])
 
-                parts_pool = []
-                total_segments = len(points) - 1
-                overlap_len = wire_r * 0.20 
-                
                 bar.update(30, translate_text("手順2: 各セグメントをスイープ接続中...", lang))
-
-                for i in range(total_segments):
-                    p1 = points[i]
-                    p2 = points[i+1]
-                    vec = p2 - p1
-                    length = vec.Length
-                    
-                    if length > 0.0001:
-                        direction = vec.normalize()
-                        circle_edge = Part.makeCircle(wire_r, p1, direction)
-                        profile_face = Part.Face(Part.Wire([circle_edge]))
-                        
-                        p2_extended = p1 + direction * (length + overlap_len)
-                        line_edge = Part.makeLine(p1, p2_extended)
-                        line_path = Part.Wire([line_edge])
-                        
-                        segment_solid = line_path.makePipe(profile_face)
-                        parts_pool.append(segment_solid)
-                    
-                    percent = int(30 + (45 * i / total_segments))
-                    if i % 10 == 0:
-                        bar.update(percent, translate_text("オーバーラップパイプを生成中...", lang))
+                # 直線・円弧の区間ごとに丸棒を作り、継ぎ目と両端を球でつないで1つの立体にする
+                parts_pool = []
+                if type_idx == 0:
+                    n1 = segments1
+                    n2 = len(points) - 1
+                    joints = [points[0], points[n1], points[n2]]
+                    spans = [(points[0], points[n1 // 2], points[n1], start_ang1, 1.0),
+                             (points[n1], points[(n1 + n2) // 2], points[n2], start_ang2, -1.0)]
+                    for pa, pm, pb, deg0, side in spans:
+                        rad0 = math.radians(deg0)
+                        tangent = FreeCAD.Vector(-side * math.sin(rad0), math.cos(rad0), 0)
+                        path = Part.Wire([Part.Arc(pa, pm, pb).toShape()])
+                        ring = Part.Wire([Part.makeCircle(wire_r, pa, tangent)])
+                        parts_pool.append(path.makePipeShell([ring], True, True))
+                else:
+                    joints = key_pts
+                    for pa, pb in zip(key_pts[:-1], key_pts[1:]):
+                        vec = pb - pa
+                        parts_pool.append(Part.makeCylinder(wire_r, vec.Length, pa, vec))
 
                 bar.update(80, translate_text("手順3: 端部・関節部のフィレット処理中...", lang))
-                for pt in points:
+                for pt in joints:
                     parts_pool.append(Part.makeSphere(wire_r, pt))
 
                 bar.update(90, translate_text("手順4: 全パーツを統合中...", lang))
-                final_shape = Part.makeCompound(parts_pool)
+                final_shape = None
+                try:
+                    fused = parts_pool[0].multiFuse(parts_pool[1:])
+                    if len(fused.Solids) == 1 and fused.isValid():
+                        final_shape = fused
+                except Exception:
+                    pass
+                if final_shape is None:
+                    final_shape = Part.makeCompound(parts_pool)
 
                 bar.update(95, translate_text("最終処理: FreeCADオブジェクトへ登録中...", lang))
                 label_str = "SHook_Angular" if type_idx == 1 else "SHook_Smooth"

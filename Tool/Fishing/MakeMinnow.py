@@ -71,8 +71,8 @@ class MinnowDialog(TranslatedDialog):
 
         self.combo_mode = QtWidgets.QComboBox()
         self.combo_mode.addItems([
-            "左右2分割 ? 分解プレビュー (内部溝・オモリ室 ＋ 別体リップ)",
-            "左右2分割 ? 3Dプリント平置き (全パーツZ=0接地 ＋ 別体リップ)",
+            "左右2分割・分解プレビュー (内部溝・オモリ室 ＋ 別体リップ)",
+            "左右2分割・3Dプリント平置き (全パーツZ=0接地 ＋ 別体リップ)",
             "一体型モデル (リップ・3箇所アイリング結合の完成形状)",
         ])
 

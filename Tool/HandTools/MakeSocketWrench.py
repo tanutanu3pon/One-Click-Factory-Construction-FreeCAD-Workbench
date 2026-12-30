@@ -139,7 +139,7 @@ class Tool_MakeSocketWrench:
                 )
 
                 z_step1 = sq_depth + 1.5
-                z_step2 = min(H - nut_depth * 0.7, z_step1 + 5.0)
+                z_step2 = min(H - nut_depth, z_step1 + 5.0)
                 pts = [
                     FreeCAD.Vector(0.0, 0.0, 0.0),
                     FreeCAD.Vector(r_drv, 0.0, 0.0),

@@ -202,7 +202,8 @@ class Tool_MakeWormMold:
                 x_min = -sprue_len
                 x_max = L + vent_len
                 mold_lx = x_max - x_min
-                mold_ly = D + margin * 2.4
+                # 位置決めピンが注ぎ口に重ならない幅を確保する
+                mold_ly = max(D + margin * 2.4, 2.0 * (max(4.5, D * 0.55) + 8.4))
                 half_hz = max(D * 0.6 + margin * 0.75, 8.0)
 
                 # 注入口スプル円錐 ＋ 後端エア抜き溝

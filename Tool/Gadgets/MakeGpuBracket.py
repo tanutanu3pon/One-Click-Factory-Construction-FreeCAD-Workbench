@@ -86,13 +86,17 @@ def _finalize_doc(doc, items, view_mode="Shaded"):
         FreeCADGui.activeView().viewAxometric()
         FreeCADGui.activeView().fitAll()
 
+
+HEAD_T = 5.0      # 受け座の厚み
+
+
 class GpuBracketDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(GpuBracketDialog, self).__init__(parent)
         self.setWindowTitle("GPUサポートステイ（グラボ垂れ防止支柱）の設計")
         self.resize(430, 310)
         layout = QtWidgets.QFormLayout(self)
-        self.spin_min_h = _make_spin(70.0, 30.0, 160.0, 2.0)
+        self.spin_min_h = _make_spin(70.0, 42.0, 160.0, 2.0)
         self.spin_range = _make_spin(35.0, 15.0, 80.0, 5.0)
         self.spin_base = _make_spin(34.0, 22.0, 56.0, 2.0)
         self.spin_clr = _make_spin(0.30, 0.15, 0.60, 0.05)
@@ -104,6 +108,12 @@ class GpuBracketDialog(TranslatedDialog):
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         layout.addRow(bb)
+        self.spin_min_h.valueChanged.connect(self._sync_stroke)
+        self._sync_stroke()
+
+    def _sync_stroke(self, *_args):
+        # ねじを全部縮めた状態で支柱に収まる長さまで。16mm はかみ合わせに残す
+        self.spin_range.setMaximum(min(80.0, self.spin_min_h.value() - HEAD_T - 22.0))
 
     def get_values(self):
         return {
@@ -143,7 +153,7 @@ class Tool_MakeGpuBracket:
         r_base = bd * 0.5
         r_maj = 7.5
         r_min = 6.3
-        body_h = max(32.0, h0 * 0.72)
+        body_h = h0 - HEAD_T        # いちばん縮めたとき、受け座の上面が最小支持高さになる
 
         # 1. アウター支柱＋底面マグネット穴 (φ10×2.2mm)
         foot = Part.makeCylinder(r_base, 6.0)
@@ -157,8 +167,8 @@ class Tool_MakeGpuBracket:
         screw_l = min(body_h - 6.0, rng + 16.0)
         rod = self._make_screw(screw_l, r_min, r_maj, 4.0, 0.0)
         cap_z = screw_l - 0.5
-        head = Part.makeCylinder(r_maj + 2.8, 5.0, FreeCAD.Vector(0.0, 0.0, cap_z))
-        arm = Part.makeBox(26.0, 14.0, 5.0, FreeCAD.Vector(-r_maj, -7.0, cap_z))
+        head = Part.makeCylinder(r_maj + 2.8, HEAD_T, FreeCAD.Vector(0.0, 0.0, cap_z))
+        arm = Part.makeBox(26.0, 14.0, HEAD_T, FreeCAD.Vector(-r_maj, -7.0, cap_z))
         inner = _safe_fuse_seq(rod, [head, arm])
         # Z=0 に寝かせて強度確保
         inner.translate(FreeCAD.Vector(r_base + 26.0, 0.0, 0.0))

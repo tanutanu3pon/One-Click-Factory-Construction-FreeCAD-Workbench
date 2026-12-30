@@ -235,7 +235,7 @@ def plain_mtext(text):
     text = re.sub(r"\\[\\{}]", lambda m: keep[m.group(0)], text)
     text = re.sub(r"\\[PNX]", "\n", text).replace("\\~", " ")
     text = re.sub(r"\\S([^;]*);", lambda m: re.sub(r"[\^#]\s*", "/", m.group(1)).strip("/ "), text)
-    text = re.sub(r"\\[fFHWQTCcApK][^;\\\n]*;", "", text)
+    text = re.sub(r"\\[fFHWQTCcAp][^;\\\n]*;", "", text)
     text = re.sub(r"\\[Cc]\d+|\\[LlOoKk]", "", text).replace("{", "").replace("}", "")
     for mark, letter in (("\x01", "\\"), ("\x02", "{"), ("\x03", "}")):
         text = text.replace(mark, letter)

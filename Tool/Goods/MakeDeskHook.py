@@ -277,9 +277,9 @@ class Tool_MakeDeskHook:
         )
         thread_clipped = thread_raw.common(clip_cyl)
 
-        # 3. 先端の天板押し当て円盤パッド (ネジより少し大きい面取りトップ)
+        # 3. 先端の押し当て部。下顎のネジ穴を通して組み付けるので、軸より太くしない
         pad_h = 3.0
-        pad = Part.makeCylinder(r_core + 1.8, pad_h, FreeCAD.Vector(0.0, 0.0, knob_h + screw_len - 0.5))
+        pad = Part.makeCylinder(r_core, pad_h, FreeCAD.Vector(0.0, 0.0, knob_h + screw_len - 0.5))
 
         try:
             screw = knob.multiFuse([shaft, thread_clipped, pad], 1e-3)
@@ -302,8 +302,8 @@ class Tool_MakeDeskHook:
         W = vals["width"]
         jaw_depth = max(32.0, min(55.0, desk_t * 1.15))
 
-        # クランプネジ式はネジの締め代(+12mm)を確保、一体型は天板厚+0.4mmジャスト設計
-        gap_h = (desk_t + 12.0) if mode == 0 else (desk_t + 0.4)
+        # クランプネジ式はネジの締め代(+12mm)を確保。一体型は上顎の突起 (1.5mm) が天板を 0.3mm 押す寸法
+        gap_h = (desk_t + 12.0) if mode == 0 else (desk_t + 1.2)
 
         doc = FreeCAD.activeDocument() or FreeCAD.newDocument("FashionDesign")
         doc.openTransaction("CreateDeskHook")

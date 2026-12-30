@@ -102,6 +102,13 @@ class Tool_MakeJig:
             return
             
         margin = d.get_values()
+        if min(size_x, size_y, size_z) + margin * 2.0 < 0.01:
+            QtWidgets.QMessageBox.warning(
+                None, translate_text("エラー", lang),
+                "This object is flat, so a box with zero margin has no thickness. Enter a margin and try again."
+                if lang == "English" else
+                "厚みのない物なので、余白が0だと箱を作れません。余白を入れて、もう一度実行してください。")
+            return
         
         with Progress.ProgressManager() as bar:
             bar.start(title=translate_text("段ボールサイズ箱生成", lang), initial_text=translate_text("位置とサイズを計算中...", lang))

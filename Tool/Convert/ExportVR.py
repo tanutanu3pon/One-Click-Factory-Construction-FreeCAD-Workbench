@@ -103,9 +103,9 @@ def _mesh_of(obj):
     return mesh, _place_of(obj)
 
 
-def make_pieces(objects, fineness, surface, step=None):
+def make_pieces(objects, fineness, surface, step=None, gap=None):
     """形を三角形にする。戻り値は VRExport.Piece の一覧（mm、z が上）"""
-    gap = max(total_size(objects) / FINENESS[fineness], 1e-4)
+    gap = gap or max(total_size(objects) / FINENESS[fineness], 1e-4)
     metal, rough, fixed = SURFACES[surface]
     pieces = []
     for number, obj in enumerate(objects):

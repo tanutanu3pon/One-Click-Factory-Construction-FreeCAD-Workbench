@@ -131,12 +131,14 @@ class Tool_MakePoleEndCap:
         h = v["h"]
         if v["mode"] == 0:
             # ドーム頭をZ=0に逆さ印刷してサポート不要にする
-            dome = Part.makeSphere(r_out * 0.9, FreeCAD.Vector(0.0, 0.0, r_out * 0.7))
-            body = Part.makeCylinder(r_out * 0.85, h, FreeCAD.Vector(0.0, 0.0, r_out * 0.5))
+            dome = Part.makeSphere(r_out, FreeCAD.Vector(0.0, 0.0, r_out * 0.75))
+            body = Part.makeCylinder(r_out, h, FreeCAD.Vector(0.0, 0.0, r_out * 0.5))
             one = _safe_fuse_seq(body, [dome])
             one = _safe_cut_seq(one, [
                 Part.makeBox(r_out * 4.0, r_out * 4.0, r_out * 2.0, FreeCAD.Vector(-r_out * 2.0, -r_out * 2.0, -r_out * 2.0 + 0.8)),
                 Part.makeCylinder(r_in, h + 1.0, FreeCAD.Vector(0.0, 0.0, r_out * 0.5)),
+                # 太くて浅いとき、丸みが差し込み口をふさがないように切り落とす
+                Part.makeBox(r_out * 4.0, r_out * 4.0, r_out * 2.0, FreeCAD.Vector(-r_out * 2.0, -r_out * 2.0, r_out * 0.5 + h)),
             ])
         else:
             base = Part.makeCylinder(r_out + 4.0, 5.0)

@@ -66,7 +66,7 @@ class ShoeHornDialog(TranslatedDialog):
         )
         self.chk_hole.setChecked(True)
 
-        layout.addRow("<b>全長 (携帯用140?ロング450):</b>", self.spin_len)
+        layout.addRow("<b>全長 (携帯用140〜ロング450):</b>", self.spin_len)
         layout.addRow("<b>かかと部の最大幅:</b>", self.spin_w)
         layout.addRow("<b>基準肉厚:</b>", self.spin_t)
         layout.addRow("<b>かかとフィット湾曲深さ:</b>", self.spin_cup)

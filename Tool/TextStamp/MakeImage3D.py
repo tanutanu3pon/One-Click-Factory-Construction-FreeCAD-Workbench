@@ -12,6 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
+from Core.ImageTrace import drop_background, mask_faces
 from Core.Language import get_language
 from Core.PackageInstaller import ensure_packages
 
@@ -241,20 +242,20 @@ class Tool_MakeImage3D:
         if img.ndim == 2:
             gray = img
             img_bgr = cv2_mod.cvtColor(gray, cv2_mod.COLOR_GRAY2BGR)
-            valid_mask = gray < 235
+            valid_mask = ~drop_background(gray >= 235, cv2_mod, np_mod)
         elif img.ndim == 3:
             ch = img.shape[2]
             if ch == 1:
                 gray = img[:, :, 0]
                 img_bgr = cv2_mod.cvtColor(gray, cv2_mod.COLOR_GRAY2BGR)
-                valid_mask = gray < 235
+                valid_mask = ~drop_background(gray >= 235, cv2_mod, np_mod)
             elif ch == 2:
                 gray, alpha = img[:, :, 0], img[:, :, 1]
                 img_bgr = cv2_mod.cvtColor(gray, cv2_mod.COLOR_GRAY2BGR)
                 if np_mod.min(alpha) < 255:
                     valid_mask = alpha > 50
                 else:
-                    valid_mask = gray < 235
+                    valid_mask = ~drop_background(gray >= 235, cv2_mod, np_mod)
             elif ch == 4:
                 img_bgr = img[:, :, :3]
                 alpha = img[:, :, 3]
@@ -262,11 +263,11 @@ class Tool_MakeImage3D:
                     valid_mask = alpha > 50
                 else:
                     gray = cv2_mod.cvtColor(img_bgr, cv2_mod.COLOR_BGR2GRAY)
-                    valid_mask = gray < 235
+                    valid_mask = ~drop_background(gray >= 235, cv2_mod, np_mod)
             else:
                 img_bgr = img[:, :, :3]
                 gray = cv2_mod.cvtColor(img_bgr, cv2_mod.COLOR_BGR2GRAY)
-                valid_mask = gray < 235
+                valid_mask = ~drop_background(gray >= 235, cv2_mod, np_mod)
         else:
             raise ValueError(
                 "Unsupported image format." if lang == "English" else "未対応の画像チャンネル形式です。"
@@ -368,54 +369,19 @@ class Tool_MakeImage3D:
                     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
                     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
 
-                    contours, _ = cv2.findContours(
-                        mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
+                    segment_faces = mask_faces(
+                        mask, 0.0012, 15, lambda x, y: (x * scale, (h_px - y) * scale), cv2, np
                     )
-
-                    segment_faces = []
-                    for cnt in contours:
-                        if cv2.contourArea(cnt) < 15:
-                            continue
-
-                        eps = 0.0012 * cv2.arcLength(cnt, True)
-                        approx = cv2.approxPolyDP(cnt, eps, True)
-                        if len(approx) < 3:
-                            continue
-
-                        pts = []
-                        for p in approx:
-                            v = FreeCAD.Vector(
-                                float(p[0][0]) * scale,
-                                float(h_px - p[0][1]) * scale,
-                                0.0
-                            )
-                            if not pts or (v - pts[-1]).Length > 1e-4:
-                                pts.append(v)
-
-                        if len(pts) < 3:
-                            continue
-                        if (pts[0] - pts[-1]).Length > 1e-4:
-                            pts.append(pts[0])
-                        elif len(pts) < 4:
-                            continue
-
-                        try:
-                            wire = Part.makePolygon(pts)
-                            face = Part.Face(wire)
-                            segment_faces.append(face)
-                        except Exception:
-                            pass
 
                     if not segment_faces:
                         continue
 
                     compound_face = Part.makeCompound(segment_faces)
 
-                    z_offset = rank * 0.12
+                    # 色どうしは重ならないので、全部を床（z=0）から立てる。境目が分かるように、少しだけ高さを変える
                     part_h = base_h + (rank * 0.05)
 
                     solid_seg = compound_face.extrude(FreeCAD.Vector(0, 0, part_h))
-                    solid_seg.translate(FreeCAD.Vector(0, 0, z_offset))
 
                     color = centers[color_idx]
                     rgb_color = (
@@ -443,7 +409,7 @@ class Tool_MakeImage3D:
                 if img_plane:
                     height_mm = float(h_px) * scale
                     img_plane.Placement.Base = FreeCAD.Vector(
-                        width_mm / 2.0, height_mm / 2.0, base_h + (k * 0.12) + 0.1
+                        width_mm / 2.0, height_mm / 2.0, base_h + (k * 0.05) + 0.1
                     )
 
                 doc.commitTransaction()

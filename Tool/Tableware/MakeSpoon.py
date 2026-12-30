@@ -40,8 +40,8 @@ class SpoonDialog(TranslatedDialog):
         self.spin_length.setSuffix(" mm")
 
         self.spin_depth = QtWidgets.QDoubleSpinBox()
-        self.spin_depth.setRange(2.0, 200.0)
-        self.spin_depth.setValue(20.0)
+        self.spin_depth.setRange(1.0, 100.0)
+        self.spin_depth.setValue(10.0)
         self.spin_depth.setSuffix(" mm")
 
         self.spin_wall = QtWidgets.QDoubleSpinBox()
@@ -66,7 +66,7 @@ class SpoonDialog(TranslatedDialog):
         return {
             "width": float(self.spin_width.value()),
             "length": float(self.spin_length.value()),
-            "depth": float(self.spin_depth.value()),
+            "depth": float(self.spin_depth.value()) * 2.0,  # 楕円体の全高。皿はその下半分
             "wall": float(self.spin_wall.value()),
         }
 
