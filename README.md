@@ -85,6 +85,7 @@ Type "Make a coaster 90 mm in diameter and 5 mm thick", and the solid appears in
 - **Ollama (offline)**: Good for simple shapes and data you cannot share. The AI runs only on your computer; the internet is needed only to download a model.
 - **My Buttons**: Turns a finished solid into a button. Next time, type the sizes and it is rebuilt without any AI. Buttons are small data files that contain no program code, so they can be shared.
 - **Safety**: The link accepts connections only from your own computer, with a new password each time it starts. The AI can use only 16 fixed modeling tools and cannot run code. Each action can be undone with Ctrl+Z.
+- **Before you connect**: Connected AI agents act with your full user permissions. KOTOHORI warns you inside FreeCAD and asks you to check two Claude settings before it opens the link: model training off, and computer use off. It cannot limit other tools the AI app may have, such as file access or running code.
 - **Self-Test**: Builds shapes with known volumes to check that everything works.
 
 When you use Claude, model names, sizes and images of the view are sent to Claude. AI can make mistakes, so check sizes and strength before you make the part. KOTOHORI is an independent project and is not affiliated with Anthropic, Ollama or the FreeCAD project.
@@ -204,6 +205,7 @@ FreeCAD向けの多機能3Dモデリング拡張パッケージです。ジュ�
 - **Ollama（オフライン）**: 簡単な形や、外に出せないデータ向き。AIはこのパソコンの中だけで動き、インターネットが必要なのはモデルを入手するときだけです。
 - **マイボタン**: できた物をボタンにします。次からは、寸法を入れるだけで、AIなしで作れます。ボタンはプログラムを含まない小さなデータなので、人に配れます。
 - **安全のしくみ**: 接続を受けるのは自分のパソコンの中からだけで、合言葉は始めるたびに変わります。AIが使えるのは決められた16個の道具だけで、プログラムは実行できません。操作は1回ごとに Ctrl+Z で戻せます。
+- **つなぐ前の確認**: つないだAIアプリは、あなたと同じ権限で動きます。連携を始める前に、FreeCADの中で注意を表示し、Claudeの2つの設定（学習への利用がOFF、パソコンの操作がOFF）の確認をお願いします。AIアプリがほかに持つ道具（ファイルの操作やプログラムの実行など）は、KOTOHORIでは制限できません。
 - **自己診断**: 体積の分かっている形を作り、正しく動くか確かめます。
 
 Claudeを使うと、モデルの名前、寸法、画面の画像がClaudeへ送られます。AIは間違えることがあるため、作る前に寸法と強さを確かめてください。KOTOHORIは個人の開発で、Anthropic、Ollama、FreeCADプロジェクトとは関係ありません。

@@ -11,7 +11,7 @@ import FreeCADGui
 
 from . import bridge as bridge_module
 from .lang import share, tr
-from . import tools
+from . import tools, toolspec
 from .qt import QtCore, QtWidgets
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -54,6 +54,53 @@ def on_tick(func):
 def start_link():
     bridge.start()
     _start_timer()
+
+
+def risk_text():
+    """連携を始める前に見せる確認と注意"""
+    n = len(toolspec.TOOLS)
+    return tr("<h3>連携を始める前に、Claudeの設定を確認してください</h3>"
+        "<p><b>1. 学習への利用が OFF</b><br>設定 → プライバシー（Privacy）</p>"
+        "<p><b>2. パソコンの操作（Computer use）が OFF</b><br>設定 → 機能（Capabilities）。ないときは システム（System）<br>"
+        "OFFでも、KOTOHORIは使えます。</p><hr>"
+        "<p><b>つないだAIアプリは、あなたと同じ権限で動きます。</b><br>"
+        f"KOTOHORIの道具{n}個ではプログラムを実行できませんが、AIアプリのほかの道具は制限できません。"
+        "許可を聞かれたら、内容を読んでから許可してください。</p>"
+        "<p>学習がOFFでも、モデルの名前、寸法、画面の画像はClaudeへ送られます。</p>",
+        "<h3>Check these Claude settings before you connect</h3>"
+        "<p><b>1. Use of your chats for model training: OFF</b><br>Settings &gt; Privacy</p>"
+        "<p><b>2. Computer use: OFF</b><br>Settings &gt; Capabilities, or Settings &gt; System if it is not there<br>"
+        "KOTOHORI works with it off.</p><hr>"
+        "<p><b>Connected AI agents act with your full user permissions.</b><br>"
+        f"KOTOHORI's {n} tools cannot run code, but KOTOHORI cannot limit other tools the AI app has. "
+        "When asked for permission, read the request before you allow it.</p>"
+        "<p>Even with training off, model names, sizes and images of the view are sent to Claude.</p>")
+
+
+def open_link():
+    """注意を見せ、同意を得てから受付を開く。開いたら True"""
+    if not params().GetBool("RiskAccepted", False):
+        box = QtWidgets.QMessageBox(FreeCADGui.getMainWindow())
+        box.setIcon(QtWidgets.QMessageBox.Warning)
+        box.setWindowTitle("KOTOHORI")
+        box.setTextFormat(QtCore.Qt.RichText)
+        box.setText(risk_text())
+        skip = QtWidgets.QCheckBox(tr("次からこの画面を出さない", "Do not show this again"))
+        box.setCheckBox(skip)
+        yes = box.addButton(tr("確認して開始", "Checked, start"), QtWidgets.QMessageBox.AcceptRole)
+        no = box.addButton(tr("やめる", "Cancel"), QtWidgets.QMessageBox.RejectRole)
+        box.setDefaultButton(no)
+        box.setEscapeButton(no)
+        (box.exec if hasattr(box, "exec") else box.exec_)()
+        if box.clickedButton() != yes:
+            return False
+        if skip.isChecked():
+            params().SetBool("RiskAccepted", True)
+    start_link()
+    FreeCAD.Console.PrintWarning(tr(
+        "KOTOHORI: 連携を開始しました。つないだAIアプリは、あなたと同じ権限で動きます。\n",
+        "KOTOHORI: The link is running. Connected AI agents act with your full user permissions.\n"))
+    return True
 
 
 def stop_link():

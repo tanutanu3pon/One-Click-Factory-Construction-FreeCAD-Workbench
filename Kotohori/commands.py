@@ -7,6 +7,7 @@ import FreeCADGui
 
 from . import panel, state
 from .lang import tr
+from .qt import QtCore
 
 
 class Button:
@@ -37,11 +38,17 @@ for _name, _button in BUTTONS.items():
 
 def opened():
     """KOTOHORIに切り替えたとき"""
-    if state.auto_start() and not state.bridge.running:
-        try:
-            state.start_link()
-        except OSError:
-            pass
     p = panel.get()
     p.show()
     p.refresh_claude()
+    if state.auto_start() and not state.bridge.running:
+        QtCore.QTimer.singleShot(0, _auto_link)          # 注意の画面を、切り替えが終わってから出す
+
+
+def _auto_link():
+    try:
+        if not state.bridge.running:
+            state.open_link()
+    except OSError:
+        pass
+    panel.get().refresh_claude()

@@ -143,6 +143,12 @@ class Panel(QtWidgets.QDockWidget):
                 "<b>Step 3: Reopen Claude and talk</b><br>Copy an example and paste it into Claude. When asked whether a tool "
                 "may be used, read the request and allow it.")),
             self.samples, _button(tr("例文をコピー", "Copy example"), self.copy_sample), self.seen,
+            _text(tr("<font color='#B9770E'><b>⚠ つないだAIアプリは、あなたと同じ権限で動きます。</b></font><br>"
+                  "KOTOHORIの道具はプログラムを実行できませんが、AIアプリがほかに持つ道具は制限できません。"
+                  "使わないときは、連携を停止してください。",
+                "<font color='#B9770E'><b>⚠ Connected AI agents act with your full user permissions.</b></font><br>"
+                "KOTOHORI's tools cannot run code, but KOTOHORI cannot limit other tools the AI app has. "
+                "Stop the link when you are not using it.")),
             _text(tr("※モデルの名前、寸法、画面の画像はClaudeへ送られます。外に出せない図面にはOllamaを使ってください。",
                 "Note: Model names, sizes and images of the view are sent to Claude. Use Ollama for drawings you cannot share."), True))
 
@@ -170,7 +176,7 @@ class Panel(QtWidgets.QDockWidget):
 
     def toggle_link(self):
         try:
-            state.stop_link() if state.bridge.running else state.start_link()
+            state.stop_link() if state.bridge.running else state.open_link()
         except OSError as e:
             state.say(tr(f"開始できませんでした。\n{e}", f"The link could not be started.\n{e}"), True)
         self.refresh_claude()
@@ -254,6 +260,8 @@ class Panel(QtWidgets.QDockWidget):
         box.addWidget(self.view, 1)
         box.addWidget(self.example)
         box.addWidget(self.input)
+        box.addWidget(_text(tr("AIは、開いている書類をあなたの権限で直接変えます。使えるのは決められた道具だけで、Ctrl＋Z で戻せます。",
+            "The AI changes the open document directly, with your permissions. It can use only fixed tools, and Ctrl+Z undoes each action."), True))
         row = QtWidgets.QHBoxLayout()
         for w in (self.send_button, self.stop_button, _button(tr("1つ戻す", "Undo"), self.undo), _button(tr("新しい会話", "New chat"), self.clear)):
             row.addWidget(w)

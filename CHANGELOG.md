@@ -6,6 +6,9 @@ From `2026.12.31-0708` on, the version is the date of release in Japan time (`20
 
 ## English
 
+### 2026.12.31-0753
+- **KOTOHORI**: before the link opens, FreeCAD now warns that connected AI agents act with your full user permissions, lists two Claude settings to check (model training off, computer use off), and asks for your consent.
+
 ### 2026.12.31-0731
 - **Libraries declared**: the Addon Manager now checks for NumPy and SciPy when you install or update, and offers to install them if they are missing.
 - Clearer installation guide, and license notices in the KOTOHORI icons.
@@ -47,6 +50,9 @@ From `2026.12.31-0708` on, the version is the date of release in Japan time (`20
 ## 更新履歴（日本語）
 
 `2026.12.31-0708` から、版の番号は公開した日です（`2027.01.15`）。その日付の番号がすでに使われているときは、うしろに時刻を付けます。`2027.01.15-0904` は9時4分です。それより前の版は公開したときの番号のままなので、下の `2027.01.02` は `2026.12.31-0708` より古い版です。最新版は、いつでも [ZIPでダウンロード](https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench/archive/refs/heads/main.zip) できます。
+
+### 2026.12.31-0753
+- **KOTOHORI**: 連携を始める前に、つないだAIアプリが利用者と同じ権限で動くことと、確認してほしいClaudeの設定（学習への利用がOFF、パソコンの操作がOFF）を表示し、同意を確かめるようにしました。
 
 ### 2026.12.31-0731
 - **使っているライブラリの宣言**: アドオンマネージャーで入れるときや更新するときに、NumPyとSciPyがあるか確かめ、足りなければ導入を案内します。
