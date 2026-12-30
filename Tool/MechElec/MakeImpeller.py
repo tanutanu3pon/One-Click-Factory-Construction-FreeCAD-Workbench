@@ -433,7 +433,7 @@ class Tool_MakeImpeller:
                     valid_parts.append(p_pos)
 
         if not valid_parts:
-            FreeCAD.Console.PrintWarning("[MakeImpeller] 有効なブレードソリッドが生成されませんでした。\n")
+            FreeCAD.Console.PrintWarning("[MakeImpeller] No valid blade solid was created.\n")
             return base_pos
 
         base_vol = base_pos.Volume
@@ -491,7 +491,7 @@ class Tool_MakeImpeller:
 
         if unfused:
             FreeCAD.Console.PrintWarning(
-                f"[MakeImpeller] {len(unfused)} 個のパーツを複合体 (Compound) のまま保持します。\n"
+                f"[MakeImpeller] {len(unfused)} part(s) could not be fused and stay in a compound.\n"
             )
             return Part.makeCompound([cur] + unfused)
         return cur
@@ -1233,10 +1233,10 @@ class Tool_MakeImpeller:
                         impeller_shape = trimmed
                     else:
                         FreeCAD.Console.PrintWarning(
-                            f"[MakeImpeller] 外周トリムをスキップしました ({self._describe_shape(trimmed)})\n"
+                            f"[MakeImpeller] Outer trim skipped ({self._describe_shape(trimmed)})\n"
                         )
                 except Exception as te:
-                    FreeCAD.Console.PrintWarning(f"[MakeImpeller] 外周トリム失敗: {te}\n")
+                    FreeCAD.Console.PrintWarning(f"[MakeImpeller] Outer trim failed: {te}\n")
 
                 # スカラップ軽量型: 翼間背面の外周を肉抜き
                 if style == 2:
@@ -1262,10 +1262,10 @@ class Tool_MakeImpeller:
                                 impeller_shape = cut_sc
                             else:
                                 FreeCAD.Console.PrintWarning(
-                                    f"[MakeImpeller] スカラップ加工をスキップしました ({self._describe_shape(cut_sc)})\n"
+                                    f"[MakeImpeller] Scallop cut skipped ({self._describe_shape(cut_sc)})\n"
                                 )
                         except Exception as se:
-                            FreeCAD.Console.PrintWarning(f"[MakeImpeller] スカラップ加工失敗: {se}\n")
+                            FreeCAD.Console.PrintWarning(f"[MakeImpeller] Scallop cut failed: {se}\n")
 
                 # 軸穴（キー溝 / Dカット / 止まり穴 / 丸穴）の加工
                 bar.update(92, translate_text("軸穴・キー溝を加工中...", lang))
@@ -1289,10 +1289,10 @@ class Tool_MakeImpeller:
                         impeller_shape = bored
                     else:
                         FreeCAD.Console.PrintWarning(
-                            f"[MakeImpeller] 軸穴加工をスキップしました ({self._describe_shape(bored)})\n"
+                            f"[MakeImpeller] Shaft hole skipped ({self._describe_shape(bored)})\n"
                         )
                 except Exception as be:
-                    FreeCAD.Console.PrintWarning(f"[MakeImpeller] 軸穴加工失敗: {be}\n")
+                    FreeCAD.Console.PrintWarning(f"[MakeImpeller] Shaft hole failed: {be}\n")
 
                 impeller_shape = self._safe_remove_splitter(impeller_shape)
 

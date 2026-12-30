@@ -311,6 +311,35 @@ RING_CATEGORIES = [
         ],
     },
     {
+        "folder": "Music",
+        "id": "Ring_Cat_Music",
+        "label_ja": "音楽",
+        "label_en": "Music",
+        "icon_file": "cat_music.png",
+        "icon_from_cmd": "Ring_MakePanPipe",
+        "tools": [
+            {"module": "MakePanPipe", "id": "Ring_MakePanPipe"},
+            {"module": "MakeRecorder", "id": "Ring_MakeRecorder"},
+            {"module": "MakeKalimba", "id": "Ring_MakeKalimba"},
+            {"module": "MakeGuitarPick", "id": "Ring_MakeGuitarPick"},
+            {"module": "MakeKeyGuide", "id": "Ring_MakeKeyGuide"},
+            {"module": "MakeSoundWave", "id": "Ring_MakeSoundWave"},
+        ],
+    },
+    {
+        "folder": "Art",
+        "id": "Ring_Cat_Art",
+        "label_ja": "美術",
+        "label_en": "Art",
+        "icon_file": "cat_art.png",
+        "icon_from_cmd": "Ring_MakeSpiroRuler",
+        "tools": [
+            {"module": "MakeSpiroRuler", "id": "Ring_MakeSpiroRuler"},
+            {"module": "MakeStencil", "id": "Ring_MakeStencil"},
+            {"module": "MakeDrawingSolids", "id": "Ring_MakeDrawingSolids"},
+        ],
+    },
+    {
         "folder": "Convert",
         "id": "Ring_Cat_Convert",
         "label_ja": "読込・書出",
@@ -318,6 +347,8 @@ RING_CATEGORIES = [
         "icon_file": "cat_convert.png",
         "icon_from_cmd": "Ring_ExportVR",
         "tools": [
+            {"module": "ImportDXF", "id": "Ring_ImportDXF"},
+            {"module": "ExportSection", "id": "Ring_ExportSection"},
             {"module": "ImportJWW", "id": "Ring_ImportJWW"},
             {"module": "ImportVRM", "id": "Ring_ImportVRM"},
             {"module": "ExportVR", "id": "Ring_ExportVR"},
@@ -329,6 +360,22 @@ RING_CATEGORIES = [
 ]
 
 CONSTRUCTION_CATEGORIES = [
+    {
+        "folder": "Construction",
+        "id": "Const_Cat_Drafting",
+        "label_ja": "作図",
+        "label_en": "Drafting",
+        "icon_file": "",
+        "icon_from_cmd": "Construction_DrawLine",
+        "tools": [
+            {"module": "DrawLine", "id": "Construction_DrawLine"},
+            {"module": "TrimLine", "id": "Construction_TrimLine"},
+            {"module": "ExtendLine", "id": "Construction_ExtendLine"},
+            {"module": "JoinLine", "id": "Construction_JoinLine"},
+            {"module": "OffsetLine", "id": "Construction_OffsetLine"},
+            {"module": "OrthoMode", "id": "Construction_OrthoMode"},
+        ],
+    },
     {
         "folder": "Construction",
         "id": "Const_Cat_Structure",
@@ -851,7 +898,7 @@ class _RowKeeper(QtCore.QObject):
         try:
             _arrange_toolbar_rows(self._names)
         except Exception as e:
-            FreeCAD.Console.PrintWarning(f"[ClickFactory] ツールバーの整列: {e}\n")
+            FreeCAD.Console.PrintWarning(f"[ClickFactory] Toolbar layout: {e}\n")
 
     def eventFilter(self, _watched, event):
         if event.type() == QtCore.QEvent.Resize:
@@ -968,7 +1015,7 @@ def register_workbench(base_path):
                     except (ImportError, ModuleNotFoundError):
                         continue
                     except Exception as e:
-                        FreeCAD.Console.PrintWarning(f"ツール [{mod_name}] スキップ: {str(e)}\n")
+                        FreeCAD.Console.PrintWarning(f"[ClickFactory] Tool skipped [{mod_name}]: {str(e)}\n")
 
                 if not loaded_children:
                     continue

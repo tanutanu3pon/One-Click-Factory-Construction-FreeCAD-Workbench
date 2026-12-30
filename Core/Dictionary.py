@@ -42,6 +42,6 @@ def load_dictionary():
                 if clean_k:
                     CLEAN_TRANSLATION_DICT[clean_k] = v
                     
-            FreeCAD.Console.PrintMessage(f"[ClickFactory] 翻訳辞書ロード完了 ({len(TRANSLATION_DICT)} 件)\n")
+            FreeCAD.Console.PrintMessage(f"[ClickFactory] Translation dictionary loaded ({len(TRANSLATION_DICT)} entries)\n")
     except Exception as e:
-        FreeCAD.Console.PrintError(f"[ClickFactory] 辞書読み込み失敗: {str(e)}\n")
+        FreeCAD.Console.PrintError(f"[ClickFactory] Translation dictionary could not be loaded: {str(e)}\n")

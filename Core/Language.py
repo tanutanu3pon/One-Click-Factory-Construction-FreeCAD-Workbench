@@ -85,4 +85,4 @@ def set_language(lang):
         import Core.Dictionary as Dictionary
         Dictionary.load_dictionary()
     except Exception as e:
-        FreeCAD.Console.PrintWarning(f"[ClickFactory] 言語設定の保存に失敗しました: {e}\n")
+        FreeCAD.Console.PrintWarning(f"[ClickFactory] Language setting could not be saved: {e}\n")

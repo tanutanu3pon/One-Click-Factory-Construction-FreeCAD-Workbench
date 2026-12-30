@@ -437,7 +437,19 @@ def _bootstrap_clickfactory(_init_globals):
     except Exception as e:
         import traceback
         from FreeCAD import Console
-        Console.PrintError(f"Coreシステムの読み込みに失敗しました: {str(e)}\n")
+        Console.PrintError(f"[ClickFactory] Core could not be loaded: {str(e)}\n")
+        Console.PrintError(traceback.format_exc())
+
+    # 3つ目のワークベンチ「KOTOHORI」。ここで失敗しても、ほかの2つには影響しない
+    try:
+        import Kotohori.workbench as kotohori_workbench
+        kotohori_cls = kotohori_workbench.register()
+        if kotohori_cls is not None:
+            _init_globals["KotohoriWorkbench"] = kotohori_cls
+    except Exception as e:
+        import traceback
+        from FreeCAD import Console
+        Console.PrintError(f"[ClickFactory] KOTOHORI could not be loaded: {str(e)}\n")
         Console.PrintError(traceback.format_exc())
 
 

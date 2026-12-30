@@ -1010,7 +1010,7 @@ class Tool_MakeSliceGCode:
                     ))
 
             except Exception as e:
-                FreeCAD.Console.PrintError(f"Layer {layer_idx} 切断エラー: {str(e)}\n")
+                FreeCAD.Console.PrintError(f"Layer {layer_idx} section error: {str(e)}\n")
 
         return spiral_points, layers_count
 
@@ -1124,7 +1124,7 @@ class Tool_MakeSliceGCode:
                 doc.abortTransaction()
             except Exception:
                 pass
-            FreeCAD.Console.PrintError(f"スライス生成失敗: {str(e)}\n")
+            FreeCAD.Console.PrintError(f"Slicing failed: {str(e)}\n")
             err_title = "Error" if lang == "English" else "エラー"
             err_msg = (
                 f"An error occurred during slice generation:\n{str(e)}"

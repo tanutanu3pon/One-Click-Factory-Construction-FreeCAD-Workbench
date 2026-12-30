@@ -15,6 +15,10 @@ from Core.Language import get_language
 from Core.Parts import begin_parts, bundle_parts
 
 
+def _t(ja, en):
+    return en if get_language() == "English" else ja
+
+
 def _exec_dialog(dlg):
     fn = getattr(dlg, "exec", None) or getattr(dlg, "exec_", None)
     return fn()
@@ -205,7 +209,8 @@ class Tool_MakeSandingBlock:
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeSandingBlock error: {e}\n")
             QtWidgets.QMessageBox.critical(
-                None, "エラー", f"サンディングブロック生成中にエラーが発生しました:\n{e}"
+                None, _t("エラー", "Error"),
+                _t(f"サンディングブロック生成中にエラーが発生しました:\n{e}", f"An error occurred while creating the sanding block:\n{e}")
             )
         finally:
             if not committed:

@@ -16,6 +16,10 @@ from Core.Language import get_language
 from Core.Parts import begin_parts, bundle_parts
 
 
+def _t(ja, en):
+    return en if get_language() == "English" else ja
+
+
 def _exec_dialog(dlg):
     """PySide2 / PySide6 両対応のモーダルダイアログ実行ヘルパー"""
     fn = getattr(dlg, "exec", None) or getattr(dlg, "exec_", None)
@@ -334,7 +338,8 @@ class Tool_MakeCClamp:
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeCClamp error: {e}\n")
             QtWidgets.QMessageBox.critical(
-                None, "エラー", f"Cクランプ生成中にエラーが発生しました:\n{e}"
+                None, _t("エラー", "Error"),
+                _t(f"Cクランプ生成中にエラーが発生しました:\n{e}", f"An error occurred while creating the C-clamp:\n{e}")
             )
         finally:
             if not committed:
