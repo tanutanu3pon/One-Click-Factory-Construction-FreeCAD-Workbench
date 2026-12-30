@@ -2,7 +2,7 @@
 <package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
   <name>ClickFactory Workbench</name>
   <description>Jewelry, Accessories, Daily Goods, and Civil Engineering Structure Design Workbench for FreeCAD, plus KOTOHORI: build models by talking to an AI (Claude or local Ollama).</description>
-  <version>2026.12.31-0708</version>
+  <version>2026.12.31-0731</version>
   <date>2026-12-31</date>
 
   <!-- 管理者・作者情報（屋号: Hori Lab／代表: 堀島健司） -->
@@ -22,6 +22,10 @@
 
   <!-- 動作に必要な FreeCAD の最低バージョン（これより古いと読み込まれない） -->
   <freecadmin>1.1.1</freecadmin>
+
+  <!-- 使っている追加ライブラリ（足りないときは、アドオンマネージャーが導入を案内する） -->
+  <depend type="python">numpy</depend>
+  <depend type="python">scipy</depend>
 
   <!-- タグ・カテゴリ設定 -->
   <tag>One Click</tag>

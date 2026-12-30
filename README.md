@@ -115,6 +115,7 @@ If you installed an earlier version with `install.bat` or by hand, remove the `R
 
 1. [Download the ZIP](https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench/archive/refs/heads/main.zip) (or click the `Code` button -> `Download ZIP`), then extract the whole ZIP file.
 2. Close FreeCAD and double-click `install.bat` in the extracted folder. It copies the workbench to the `Mod` folder of the newest FreeCAD version you have used (start FreeCAD once beforehand if you have never used it). If a version is already installed there, it is kept as a backup (`Ring_backup_1` in `%APPDATA%\FreeCAD\v26-3`, and so on).
+   - Windows may show a blue "Windows protected your PC" screen, because the file was downloaded from the internet. If you downloaded the ZIP from this page, choose **More info** -> **Run anyway**.
 3. Start FreeCAD. **"Click Factory"**, **"Construction"** and **"KOTOHORI"** will appear in the workbench selector dropdown menu.
 
 ### Manual install (Windows, macOS, Linux)
@@ -227,6 +228,7 @@ Claudeを使うと、モデルの名前、寸法、画面の画像がClaudeへ�
 #### Windows（かんたんインストール）
 1. [最新版のZIP](https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench/archive/refs/heads/main.zip)をダウンロードし（`Code` ボタンの **Download ZIP** でも同じです）、ZIPファイルをすべて展開します。
 2. FreeCADを閉じて、展開したフォルダの中の `install.bat` をダブルクリックします。お使いのFreeCADのうち、一番新しい版の `Mod` フォルダへコピーされます（FreeCADを一度も起動していない場合は、先に一度起動して閉じてください）。すでに入っている場合、前の版は `%APPDATA%\FreeCAD\v26-3` の中の `Ring_backup_1` などに保存されます。
+   - インターネットからダウンロードしたファイルのため、「WindowsによってPCが保護されました」という青い画面が出ることがあります。このページからダウンロードしたZIPなら、**詳細情報** → **実行** を選びます。
 3. FreeCADを起動すると、ワークベンチ選択メニューに **「Click Factory」**、**「Construction」**、**「KOTOHORI」** が追加されます。
 
 #### 手動インストール（Windows・macOS・Linux）
