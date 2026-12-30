@@ -2,7 +2,7 @@
 
 *[日本語の更新履歴はこちら](#更新履歴日本語)*
 
-From `2026.12.31-0708` on, the version is the date of release in Japan time (`2027.01.15`). If that date is already used by another version, the time follows: `2027.01.15-0904` is 9:04. Older versions keep the number they were published with, so `2027.01.02` below is older than `2026.12.31-0708`. Every version is tagged with a `v` in front. Downloads are on the [Releases](https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench/releases) page.
+From `2026.12.31-0708` on, the version is the date of release in Japan time (`2027.01.15`). If that date is already used by another version, the time follows: `2027.01.15-0904` is 9:04. Older versions keep the number they were published with, so `2027.01.02` below is older than `2026.12.31-0708`. The latest version is always here: [Download ZIP](https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench/archive/refs/heads/main.zip).
 
 ## English
 
@@ -42,7 +42,7 @@ From `2026.12.31-0708` on, the version is the date of release in Japan time (`20
 
 ## 更新履歴（日本語）
 
-`2026.12.31-0708` から、版の番号は公開した日です（`2027.01.15`）。その日付の番号がすでに使われているときは、うしろに時刻を付けます。`2027.01.15-0904` は9時4分です。それより前の版は公開したときの番号のままなので、下の `2027.01.02` は `2026.12.31-0708` より古い版です。版ごとに、頭に `v` の付いたタグを付けています。ダウンロードは [Releases](https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench/releases) から。
+`2026.12.31-0708` から、版の番号は公開した日です（`2027.01.15`）。その日付の番号がすでに使われているときは、うしろに時刻を付けます。`2027.01.15-0904` は9時4分です。それより前の版は公開したときの番号のままなので、下の `2027.01.02` は `2026.12.31-0708` より古い版です。最新版は、いつでも [ZIPでダウンロード](https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench/archive/refs/heads/main.zip) できます。
 
 ### 2026.12.31-0708
 - **色分け3MFの書き出し（試験版）**: 物や面の色を、Bambu StudioやOrcaSlicerのフィラメント（AMS）の番号にして渡します。
