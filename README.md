@@ -268,10 +268,13 @@ This program is free software, licensed under the GNU General Public License ver
 - Full license text: [LICENSE](LICENSE)
 - Additional terms (author attribution, origin, names and trademarks): [ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md)
 - 3D models that you create with this workbench are yours. You may use and sell them freely.
+- Exception: models made with "Real Terrain from a Map" contain data from the Geospatial Information Authority of Japan. Follow its terms of use and show the credit. Some uses require an application to the Authority.
 
 QR Code is a registered trademark of DENSO WAVE INCORPORATED. / QRコードは株式会社デンソーウェーブの登録商標です。
 
 本プログラムは GPL-3.0-or-later で提供します。第7条に基づく追加条件（作者名の表示、出どころ、名前と商標の扱い）は [ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md) をご覧ください。このワークベンチで作成した3Dモデルは、作成した方が自由に利用・販売できます。
+
+ただし、「本物の地形を作る」で作ったモデルには、国土地理院のデータが入っています。国土地理院の利用規約に従い、出典を書いてください。使い方によっては、国土地理院への申請が必要です。
 
 Version 1.1.3 and earlier were released under LGPL-2.1-or-later.
 
