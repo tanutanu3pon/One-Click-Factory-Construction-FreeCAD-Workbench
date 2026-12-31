@@ -23,6 +23,9 @@ PAINT = 5.0             # 白線の厚み（見やすいように厚めにする
 LINE_WIDTH = 150.0
 DASH, GAP = 5000.0, 5000.0
 MAX_DASHES = 400
+LIFT = 15.0             # 横断面の線と測点を、路面から浮かせる高さ
+MAX_STATIONS = 1000     # 横断面の線の数の上限（1本の道路につき）
+MARK = (0.86, 0.10, 0.12)
 # 設計速度 [km/h]: (曲線半径の標準の下限 [m], 緩和区間の長さ [m])  道路構造令 第15条・第18条
 SPEEDS = {80: (280, 70), 60: (150, 50), 50: (100, 40), 40: (60, 35), 30: (30, 25), 20: (15, 20)}
 # 普通自動車の前端から後ろの車軸まで [m]（前の張り出し 1.5 + 車軸の間 6.5）
@@ -257,6 +260,81 @@ def build_road(road, v, step=None):
     return parts, amounts
 
 
+# ---------------------------------------------------------------- 横断面の線と測点
+class Letters:
+    """測点の文字を、水平な面で作る。同じ文字は使い回す"""
+
+    def __init__(self, height):
+        base = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        self.folder = os.path.join(base, "fonts", "Roboto") + os.sep
+        self.size, self.made = height, {}
+        sample = self._wires("0")[0]
+        self.size = height * height / Part.makeCompound(sample).BoundBox.YLength     # 数字の高さを height にする
+        self.middle = height / 2
+
+    def _wires(self, text):
+        return Part.makeWireString(text, self.folder, "Roboto-Bold.ttf", self.size, 0.0)
+
+    def write(self, text, place, heading):
+        """place = 文字列の右端の中央。heading = 文字の並ぶ向き（ラジアン）"""
+        faces = []
+        for letter, wires in zip(text, self._wires(text)):
+            if not wires:
+                continue
+            left = Part.makeCompound(wires).BoundBox.XMin
+            if letter not in self.made:
+                face = Part.Face(wires[0]) if len(wires) == 1 else Part.makeFace(wires, "Part::FaceMakerBullseye")
+                self.made[letter] = (face, left)
+            face, start = self.made[letter]
+            face = face.copy()
+            face.translate(FreeCAD.Vector(left - start, 0, 0))
+            faces.append(face)
+        shape = Part.makeCompound(faces)
+        shape.translate(FreeCAD.Vector(-shape.BoundBox.XMax, -self.middle, 0))
+        turn = FreeCAD.Placement(FreeCAD.Vector(*place), FreeCAD.Rotation(FreeCAD.Vector(0, 0, 1), math.degrees(heading)))
+        shape.Placement = turn.multiply(shape.Placement)
+        return shape
+
+
+def station_list(road, v):
+    """[(始点からの距離, 測点の名前), ...]。距離は図面の単位"""
+    metre = 1000.0 * v["scale"]
+    places = RoadGeometry.station_places(road["route"].length, road["closed"], v["pitch"] * metre,
+                                         v["first"] * metre, v["ends"])
+    return [(s, RoadGeometry.station_name(s / metre + v["first"], v["style"], v["unit"])) for s in places]
+
+
+def build_marks(road, v):
+    """横断面の線と、その左横の測点。戻り値: ([(名前, 表示名, 形, 色), ...], [測点の一覧の文字, ...])"""
+    if not (v["cross"] or v["label"]):
+        return [], []
+    k = v["scale"]
+    stations = station_list(road, v)
+    nodes = road["again"]([s for s, _ in stations]).nodes
+    lines, names, table = [], [], []
+    letters = Letters(v["text"] * k) if v["label"] else None
+    for s, name in stations:
+        node = min(nodes, key=lambda n: abs(n[2] - s))
+        points = [(x, y, z + LIFT * k) for x, y, z in RoadGeometry.cross_line(node, v["over"] * k if v["cross"] else 0.0)]
+        if v["cross"]:
+            lines.append(Part.makePolygon([FreeCAD.Vector(*p) for p in points]))
+        if letters:
+            size = math.hypot(*node[1])
+            out = (node[1][0] / size, node[1][1] / size)                 # 左向き
+            gap = v["text"] * k * 0.4
+            x, y, z = points[0]
+            names.append(letters.write(name, (x + out[0] * gap, y + out[1] * gap, z), math.atan2(-out[1], -out[0])))
+        metre = 1000.0 * k
+        x, y, z = node[0]
+        table.append(f"{name}: X={x / metre:.3f}, Y={y / metre:.3f}, Z={z / metre:.3f} m")
+    parts = []
+    if lines:
+        parts.append(("CrossLines", _t("横断面の線", "Cross-section lines"), Part.makeCompound(lines), MARK))
+    if names:
+        parts.append(("Stations", _t("測点", "Station numbers"), Part.makeCompound(names), MARK))
+    return parts, table
+
+
 # ---------------------------------------------------------------- 画面
 class PathRoadDialog(TranslatedDialog):
     def __init__(self, edges, parent=None):
@@ -385,6 +463,34 @@ class PathRoadDialog(TranslatedDialog):
         note.setWordWrap(True)
         form.addRow(note)
 
+        _page(_t("横断線と測点", "Stations"))
+        _title(_t("横断面の線", "Cross-section lines"))
+        self.chk_cross = QtWidgets.QCheckBox(_t("路面に横断面の線を入れる", "Draw cross-section lines on the road"))
+        self.chk_cross.setChecked(True)
+        self.chk_cross.toggled.connect(self._later)
+        form.addRow("", self.chk_cross)
+        self.spin_pitch = _spin(_t("入れる間隔:", "Interval:"), 20.0, 0.5, 1000, 5, " m", 2)
+        self.chk_ends = QtWidgets.QCheckBox(_t("始点と終点にも入れる", "Also at the start and the end"))
+        self.chk_ends.setChecked(True)
+        self.chk_ends.toggled.connect(self._later)
+        form.addRow("", self.chk_ends)
+        self.spin_over = _spin(_t("路面の外へ伸ばす長さ:", "Extend beyond the road:"), 500, 0, 20000, 100, " mm")
+        _title(_t("測点（ステーションナンバー）", "Station numbers"))
+        self.chk_label = QtWidgets.QCheckBox(_t("線の左横に測点を入れる（進む方向に向かって左）",
+                                                "Write the station to the left of each line (facing forward)"))
+        self.chk_label.setChecked(True)
+        self.chk_label.toggled.connect(self._later)
+        form.addRow("", self.chk_label)
+        self.combo_style = _combo(_t("書き方:", "Format:"), ["No.1+5.5", "0+025.5"])
+        self.combo_style.setCurrentIndex(1 if get_language() == "English" else 0)
+        self.spin_unit = _spin(_t("No. が1つ進む長さ:", "Length of one No.:"), 20.0, 1, 1000, 10, " m", 1)
+        self.spin_first = _spin(_t("始点の測点（始点からの追加距離）:", "Station of the start point:"),
+                                0.0, 0, 1000000, 20, " m", 2)
+        self.spin_text = _spin(_t("文字の高さ:", "Text height:"), 1000, 50, 20000, 100, " mm")
+        self.lbl_station = QtWidgets.QLabel()
+        self.lbl_station.setWordWrap(True)
+        form.addRow(self.lbl_station)
+
         self.lbl_curves = QtWidgets.QLabel()
         self.lbl_curves.setWordWrap(True)
         layout.addWidget(self.lbl_curves)
@@ -440,6 +546,10 @@ class PathRoadDialog(TranslatedDialog):
             "widen_both": self.combo_widen_side.currentIndex() == 1,
             "center_line": ("dash", "solid", "none")[self.combo_center.currentIndex()],
             "edge_line": self.chk_edge.isChecked(), "shoulder": self.spin_shoulder.value(),
+            "cross": self.chk_cross.isChecked(), "pitch": self.spin_pitch.value(), "ends": self.chk_ends.isChecked(),
+            "over": self.spin_over.value(), "label": self.chk_label.isChecked(),
+            "style": ("no", "km")[self.combo_style.currentIndex()], "unit": self.spin_unit.value(),
+            "first": self.spin_first.value(), "text": self.spin_text.value(),
         }
 
     def refresh(self):
@@ -455,6 +565,14 @@ class PathRoadDialog(TranslatedDialog):
         self.spin_lanes.setEnabled(v["widen_kind"] != "none")
         self.combo_widen_side.setEnabled(v["widen_kind"] != "none")
         self.spin_run.setEnabled(v["tilt"] > 0 or v["widen_kind"] != "none")
+        marked = v["cross"] or v["label"]
+        self.spin_pitch.setEnabled(marked)
+        self.chk_ends.setEnabled(marked)
+        self.spin_over.setEnabled(v["cross"])
+        self.combo_style.setEnabled(v["label"])
+        self.spin_unit.setEnabled(v["label"] and v["style"] == "no")
+        self.spin_first.setEnabled(marked)
+        self.spin_text.setEnabled(v["label"])
         try:
             self.roads = plan_roads(self.edges, v)
         except Exception as e:
@@ -473,6 +591,18 @@ class PathRoadDialog(TranslatedDialog):
         self.lbl_curves.setText("<br>".join(lines[:5] + ([_t(f"ほか {more} か所", f"and {more} more")] if more > 0 else [])))
 
         errors, notes = [], []
+        shown = []
+        for i, road in enumerate(self.roads if marked else []):
+            if road["length"] / 1000.0 / v["pitch"] > MAX_STATIONS:
+                errors.append(_t(f"道路{i + 1}: 横断面の線が {MAX_STATIONS:,} 本を超えます。間隔を広げてください。",
+                                 f"Road {i + 1}: more than {MAX_STATIONS:,} cross-section lines. Use a larger interval."))
+                continue
+            names = [n for _, n in station_list(road, v)]
+            if names:
+                shown.append(_t(f"道路{i + 1}: {len(names)} か所（{names[0]} ～ {names[-1]}）",
+                                f"Road {i + 1}: {len(names)} place(s), {names[0]} to {names[-1]}"))
+        more = len(shown) - 4
+        self.lbl_station.setText("<br>".join(shown[:4] + ([_t(f"ほか {more} 本", f"and {more} more")] if more > 0 else [])))
         if not self.roads:
             errors.append(_t("道路にできる線がありません。", "No usable line was found."))
         elif not (v["pave"] or v["upper"] or v["lower"]):
@@ -537,7 +667,8 @@ class Tool_MakePathRoad:
                                    _t(f"道路 {i + 1} / {len(roads)} を作っています...",
                                       f"Building road {i + 1} / {len(roads)}..."))
                         parts, amounts = build_road(road, v)
-                        self._place(doc, i, parts, amounts, road)
+                        marks, table = build_marks(road, v)
+                        self._place(doc, i, parts + marks, amounts, road, table)
                         results.append(amounts)
                     bar.update(95, _t("画面を更新しています...", "Updating the view..."))
                     doc.recompute()
@@ -549,7 +680,7 @@ class Tool_MakePathRoad:
         return results
 
     @staticmethod
-    def _place(doc, index, parts, amounts, road):
+    def _place(doc, index, parts, amounts, road, table=()):
         box = doc.addObject("App::Part", "PathRoad")
         box.Label = _t(f"道路_{index + 1}（{amounts['length']:,.1f} m）", f"Road_{index + 1} ({amounts['length']:,.1f} m)")
         for key, name in (("length", "RoadLength_m"), ("area", "SurfaceArea_m2"), ("pave", "Pavement_m3"),
@@ -560,6 +691,9 @@ class Tool_MakePathRoad:
         if road["bends"]:
             box.addProperty("App::PropertyStringList", "Curves", "Alignment")
             box.Curves = road["bends"]
+        if table:
+            box.addProperty("App::PropertyStringList", "Stations", "Alignment")
+            box.Stations = list(table)
         for name, label, shape, color in parts:
             obj = doc.addObject("Part::Feature", f"PathRoad_{name}")
             obj.Shape = shape
@@ -567,7 +701,11 @@ class Tool_MakePathRoad:
             view = getattr(obj, "ViewObject", None)
             if view is not None:
                 view.ShapeColor = color
-                view.DisplayMode = "Shaded"
+                if name == "CrossLines":        # 線だけの形なので、線の色と太さで見せる
+                    view.LineColor = color
+                    view.LineWidth = 3
+                else:
+                    view.DisplayMode = "Shaded"
             box.addObject(obj)
 
     def Activated(self):
@@ -605,13 +743,15 @@ class Tool_MakePathRoad:
             f"道路 {len(results)} 本\n\n"
             f"延長: {_sum('length'):,.2f} m\n舗装の面積: {_sum('area'):,.1f} m²\n"
             f"舗装: {_sum('pave'):,.2f} m³\n上層路盤: {_sum('upper'):,.2f} m³\n下層路盤: {_sum('lower'):,.2f} m³\n\n"
-            "数量は、モデル一覧の「道路」のプロパティにも残ります。\n"
+            "数量と測点の座標は、モデル一覧の「道路」のプロパティにも残ります。\n"
+            "「横断面の線」と「測点」は、モデル一覧の目のマークで、いつでも表示・非表示を切り替えられます。\n"
             "※長さと面積は真上から見た値です。拡幅した分も入っています。交差点の重なりは差し引いていません。",
             f"{len(results)} road(s)\n\n"
             f"Length: {_sum('length'):,.2f} m\nSurface area: {_sum('area'):,.1f} m²\n"
             f"Pavement: {_sum('pave'):,.2f} m³\nUpper base: {_sum('upper'):,.2f} m³\n"
             f"Lower base: {_sum('lower'):,.2f} m³\n\n"
-            "The quantities are also stored in the properties of each road.\n"
+            "The quantities and station coordinates are also stored in the properties of each road.\n"
+            "Use the eye icon in the model tree to show or hide the cross-section lines and station numbers.\n"
             "Length and area are measured in plan view and include the widening. Overlaps at junctions are not deducted."))
 
 

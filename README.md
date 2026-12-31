@@ -1,6 +1,6 @@
 # ClickFactory Workbench for FreeCAD
 
-**From rings to roads: 212 one-click tools for [FreeCAD](https://www.freecad.org/). Type the sizes, press the button, and get a real, editable solid.** Free and open source, in English and Japanese.
+**From rings to roads: 213 one-click tools for [FreeCAD](https://www.freecad.org/). Type the sizes, press the button, and get a real, editable solid.** Free and open source, in English and Japanese.
 
 [日本語](#日本語説明) ・ [Install](#installation) ・ [Videos](https://www.youtube.com/@HoriLab) ・ [What's new](CHANGELOG.md) ・ [Download ZIP](https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench/archive/refs/heads/main.zip)
 
@@ -11,7 +11,7 @@
 </p>
 DEMO END -->
 
-![212 tools for FreeCAD, from rings to roads](img/title1_en.png)
+![213 tools for FreeCAD, from rings to roads](img/title1_en.png)
 
 ### See it in action
 
@@ -30,8 +30,9 @@ DEMO END -->
 | **Construction** | Retaining walls, box culverts, roads, terrain, earthwork volumes, IFC and LandXML |
 | **KOTOHORI** | Building models by talking to an AI: Claude, or Ollama completely offline |
 
-### New in 2026.12.31-0708
+### New in 2026.12.31-1025
 
+- **Real terrain from a map (experimental)**: paste a Google Maps URL, choose the distance and the scale, and get a real mountain or town in Japan.
 - **Take your models into games (experimental)**: Fortnite (UEFN), Roblox, Cities: Skylines I & II, Teardown, Unity, Godot and Unreal Engine.
 - **Multicolor 3MF** for Bambu Studio and OrcaSlicer, and **SXF** drawings used for public works in Japan (both experimental).
 - More than 20 tools corrected so that they give exactly the sizes you enter.
@@ -69,7 +70,8 @@ See the [changelog](CHANGELOG.md) for every version.
 ### 2. Construction (Civil Engineering, Terrain & BIM/CIM)
 ![Construction Features](img/title3.png)
 - **Retaining Walls & Box Culverts**: Continuous generation of uniform-slope or twisted gravity retaining walls, multi-span box culverts with joint fillers, and automatic calculation of concrete volume and formwork surface area.
-- **Infrastructure & Site Safety**: Multi-layer road modeling (asphalt, upper/lower base, center lines) with longitudinal slopes, roads that follow any drawn or DXF-imported line (clothoid transitions, superelevation, widening, road marking, quantities), wave-dissipating blocks (Tetrapods), and traffic cones/bars with automatic alignment along curves and closed boundaries.
+- **Infrastructure & Site Safety**: Multi-layer road modeling (asphalt, upper/lower base, center lines) with longitudinal slopes, roads that follow any drawn or DXF-imported line (clothoid transitions, superelevation, widening, road marking, cross-section lines with station numbers, quantities), wave-dissipating blocks (Tetrapods), and traffic cones/bars with automatic alignment along curves and closed boundaries.
+- **Real Terrain from a Map (experimental)**: Paste a Google Maps URL (or latitude and longitude), set the distance from the center and the scale, and get a printable model, a real-size surface, or a smooth solid you can cut, drill and combine. Elevations come from the Geospatial Information Authority of Japan; places in Japan only. Not for surveying.
 - **Terrain & Earthwork Volume**: 3D TIN surface mesh generation from Excel/CSV XYZ coordinates, solid boolean cut/fill volume calculation, and high-speed DEM earthwork calculation with boundary clipping, inpainting, and 7-color LOD heatmaps.
 - **Survey Markers**: Survey nails with umbrellas, boundary plates, and boundary stakes.
 - **BIM/CIM & Construction 3D Printing**: Standard IFC4 export, LandXML v1.2 / J-LandXML (Plane Rectangular CS Zones 1-19) surface export, and continuous spiral G-code slicing for construction 3D printers, with on-screen dimensions where the path rises to the next layer.
@@ -138,7 +140,7 @@ FreeCAD向けの多機能3Dモデリング拡張パッケージです。ジュ�
 
 初心者から実務者まで、ダイアログからのパラメータ入力だけで実用的な3Dモデルを短時間で正確に生成できます。
 
-![FreeCADの212個のツール。指輪も、道路も。](img/title1.png)
+![FreeCADの213個のツール。指輪も、道路も。](img/title1.png)
 
 ### 動画で見る
 
@@ -151,7 +153,9 @@ FreeCAD向けの多機能3Dモデリング拡張パッケージです。ジュ�
 
 ほかの動画は、YouTubeチャンネル [Hori Lab](https://www.youtube.com/@HoriLab) にあります。
 
-### 2026.12.31-0708 の新しい点
+### 2026.12.31-1025 の新しい点
+
+- **本物の地形を作る（試験版）**: GoogleマップのURLを貼り、距離と縮尺を決めるだけで、日本の本物の山や町が立体になります。
 - **作った物をゲームへ（試験版）**: フォートナイト（UEFN）、Roblox、Cities: Skylines（IとII）、Teardown、Unity・Godot・Unreal Engine
 - **色分け3MF**（Bambu Studio・OrcaSlicer用）と、公共工事の図面 **SXF** の読み書き（どちらも試験版）
 - 20個以上のツールで、入力したとおりの寸法になるように直しました。
@@ -189,7 +193,8 @@ FreeCAD向けの多機能3Dモデリング拡張パッケージです。ジュ�
 ![Construction の機能](img/title3.png)
 
 - **擁壁・ボックスカルバート・数量計算**: 勾配統一/ねじれ変断面の重力式擁壁連続生成、目地材付きボックスカルバート自動割付け、コンクリート体積・型枠面積の自動算出
-- **インフラ・保安施設**: 多層構造（舗装・上層/下層路盤・白線）および縦断勾配対応の連続道路生成、描いた線やDXFの線に沿った道路の作成（クロソイド・片勾配・拡幅・白線・数量計算）、消波ブロック（テトラポッド）生成、カラーコーン＆バー作成および線分・閉曲線への自動整列配置
+- **インフラ・保安施設**: 多層構造（舗装・上層/下層路盤・白線）および縦断勾配対応の連続道路生成、描いた線やDXFの線に沿った道路の作成（クロソイド・片勾配・拡幅・白線・横断面の線と測点・数量計算）、消波ブロック（テトラポッド）生成、カラーコーン＆バー作成および線分・閉曲線への自動整列配置
+- **本物の地形を作る（試験版）**: GoogleマップのURL（または緯度・経度）を貼り、中心からの距離と縮尺を決めると、本物の山や町が、印刷できる模型、実寸の面、または穴あけや切り取りができるソリッドになります。標高は国土地理院のデータで、日本国内だけに対応しています。測量には使えません
 - **地形・切盛土量計算**: Excel/CSVのXYZ座標からの3D地形（TINメッシュ）構築、基準GLソリッド化ブーリアン土量計算、境界クリッピング・欠損補間・7色LODヒートマップ対応の高速DEM土量計算
 - **測量・境界標**: 測量鋲と傘、境界プレート、境界杭の作成
 - **BIM/CIM出力・建設3Dプリント**: IFC4エクスポート、LandXML v1.2 / J-LandXML（平面直角座標系 第1系～第19系対応）エクスポート、建設3Dプリンター向け完全一筆書きスパイラルGコードスライサー（段が上がる箇所の寸法表示付き）
@@ -244,6 +249,13 @@ Claudeを使うと、モデルの名前、寸法、画面の画像がClaudeへ�
 3. FreeCADを再起動すると、ワークベンチ選択メニューに **「Click Factory」**、**「Construction」**、**「KOTOHORI」** が追加されます。
 
 ---
+
+## Feedback / 感想・不具合
+
+- Bugs and requests: [Issues](https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench/issues) (English or Japanese)
+- Show us what you made: [Discussions](https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench/discussions)
+- 不具合や要望はIssuesへ、作品の写真はDiscussionsへ。日本語でどうぞ。
+
 
 ## License
 

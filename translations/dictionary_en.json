@@ -2666,8 +2666,8 @@
   "長さ・幅・厚みを指定して、定規・縮尺定規・三角スケールを作成します": "Create a ruler, a flat scale ruler or a triangular scale from length, width and thickness",
   "写真から3Dスキャン": "Photo to 3D Scan",
   "カッティングマットの上の小物を周りから撮った写真を読み込み、立体にします": "Turn photos of a small object on a cutting mat into a 3D model",
-    "線に沿って道路を作成": "Road Along a Line",
-    "ドラフトで描いた線や、読み込んだDXFなどの線を選んで、その線に沿った道路を作ります": "Select Draft lines or lines imported from DXF, and create a road that follows them",
+  "線に沿って道路を作成": "Road Along a Line",
+  "ドラフトで描いた線や、読み込んだDXFなどの線を選んで、その線に沿った道路を作ります": "Select Draft lines or lines imported from DXF, and create a road that follows them",
   "VRに書き出す": "Export to VR",
   "作った物を、VRChat・cluster・Resonite・Questのブラウザーで使える形に変換します": "Convert your models for VRChat, cluster, Resonite and the Quest browser",
   "ほかのCADに渡す": "Send to Another CAD",
@@ -2729,5 +2729,7 @@
   "Cities: Skylinesに書き出す": "Export to Cities: Skylines",
   "作った物を、街づくりゲームCities: Skylines（IとII）の建物や小物にします": "Turn your models into buildings and props for Cities: Skylines and Cities: Skylines II",
   "フォートナイト（UEFN）に書き出す": "Export to Fortnite (UEFN)",
-  "作った物を、色と当たり判定を付けて、フォートナイトの島づくり（UEFN）で使える形にします": "Prepare your models for Fortnite islands (UEFN) with colors and collision"
+  "作った物を、色と当たり判定を付けて、フォートナイトの島づくり（UEFN）で使える形にします": "Prepare your models for Fortnite islands (UEFN) with colors and collision",
+  "本物の地形を作る": "Real Terrain from a Map",
+  "GoogleマップのURLと、中心からの距離、縮尺から、日本の本物の山や町の地形を作ります": "Make a real mountain or town in Japan from a Google Maps URL, a distance and a scale"
 }

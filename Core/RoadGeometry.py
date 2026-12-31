@@ -504,6 +504,50 @@ def reversed_between(first, second, u, w):
     return ex * dx + ey * dy <= (dx * dx + dy * dy) * 1e-3
 
 
+def station_places(length, closed, interval, first=0.0, ends=True):
+    """横断面の線を入れる位置（始点からの距離）。測点の数字が interval の倍数になる所と、始点・終点
+
+    first = 始点の測点（始点が 0 でない道路のとき）。長さの単位はどれも同じにそろえる
+    """
+    slack = interval * 1e-4
+    number = math.ceil((first - slack) / interval)
+    out = []
+    while number * interval - first <= length + slack:
+        out.append(min(max(number * interval - first, 0.0), length))
+        number += 1
+    if ends:
+        if not out or out[0] > slack:
+            out.insert(0, 0.0)
+        if length - out[-1] > slack:
+            out.append(length)
+    if closed and len(out) > 1 and length - out[-1] <= slack:
+        out.pop()                       # 一周する道路では、終点は始点と同じ場所
+    return out
+
+
+def station_name(metres, style="no", unit=20.0):
+    """測点の書き方。"no" なら No.3+5.5（unit m ごとに番号が進む）、"km" なら 0+065.5"""
+    unit = 1000.0 if style == "km" else unit
+    metres = round(metres, 2) + 0.0
+    number = math.floor(metres / unit + 1e-9)
+    rest = max(round(metres - number * unit, 2), 0.0)
+    if style == "km":
+        whole = f"{rest:06.2f}".rstrip("0").rstrip(".") if rest % 1 else f"{rest:03.0f}"
+        return f"{number}+{whole}"
+    return f"No.{number}" + (f"+{rest:.2f}".rstrip("0").rstrip(".") if rest else "")
+
+
+def cross_line(node, over):
+    """横断面の線の点（左から右へ）。路面の折れ目を通り、両端を over だけ路面の外へ水平に伸ばす"""
+    (x, y, z), normal, _, sec = node
+    size = math.hypot(*normal)
+    low, high, middle = sec[0], sec[1], sec[2]
+    spots = [(high + over / size, high), (high, high), (middle, middle), (low, low), (low - over / size, low)]
+    if over <= 0:
+        spots = spots[1:-1]
+    return [(x + normal[0] * u, y + normal[1] * u, z + surface(sec, w)) for u, w in spots]
+
+
 def full_columns(crown):
     """道路の全幅。crown なら中央にも折れ目を入れる"""
     if crown:

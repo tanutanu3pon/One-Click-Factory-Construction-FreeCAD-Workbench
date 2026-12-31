@@ -419,8 +419,9 @@ CONSTRUCTION_CATEGORIES = [
         "label_ja": "地形・土量",
         "label_en": "Terrain",
         "icon_file": "",
-        "icon_from_cmd": "Construction_MakeExcelSurface",
+        "icon_from_cmd": "Construction_MakeMapTerrain",
         "tools": [
+            {"module": "MakeMapTerrain", "id": "Construction_MakeMapTerrain"},
             {"module": "MakeExcelSurface", "id": "Construction_MakeExcelSurface"},
             {"module": "CalcEarthworkSolid", "id": "Construction_CalcEarthworkSolid"},
             {"module": "CalcEarthworkParallelLOD", "id": "Construction_CalcEarthworkParallelLOD"},
