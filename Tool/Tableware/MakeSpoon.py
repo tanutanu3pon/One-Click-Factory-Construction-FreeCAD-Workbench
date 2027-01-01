@@ -10,9 +10,27 @@ import FreeCADGui
 import Part
 
 from Core.QtCompat import QtWidgets, QtGui, QtCore
+import Core.Cutlery as Cutlery
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
+
+
+# 種類ごとの初めの寸法: 幅, 長さ, 深さ, 肉厚, 柄の長さ, 柄の幅, 柄の厚み
+KINDS = (None, Cutlery.BABY_SPOON, Cutlery.RENGE, Cutlery.ICE_SPOON)
+PRESETS = ((40.0, 60.0, 10.0, 1.5, 120.0, 8.0, 3.0), (25.0, 36.0, 5.0, 2.2, 95.0, 15.0, 9.0), (44.0, 66.0, 14.0, 2.6, 85.0, 19.0, 3.0), (27.0, 40.0, 3.0, 2.2, 85.0, 15.0, 7.0))
+
+
+def kind_names():
+    return [_t("ふつうのスプーン", "Regular spoon"), _t("赤ちゃん用スプーン", "Baby spoon"), _t("レンゲ", "Chinese soup spoon"), _t("アイス用スプーン", "Ice cream spoon")]
+
+
+def kind_note(index):
+    """種類の説明"""
+    return (_t("大きさを自由に決められる、基本の形です。", "The basic shape. Choose any size."),
+            _t("小さく浅い皿と、小さな手でもにぎりやすい太い柄です。角はすべて丸くなります。", "A small, shallow bowl and a thick handle that is easy for small hands to hold. All edges are rounded."),
+            _t("底が平らで、置いても安定します。柄はみぞの形で、ななめに立ち上がります。", "The flat bottom keeps it steady on the table. The grooved handle rises at an angle."),
+            _t("先が四角めで浅く、カップの底や角まですくえます。かたく凍ったアイスは、少し溶かしてからすくってください。", "A shallow bowl with a squarish tip that reaches the bottom and corners of a cup. Let hard-frozen ice cream soften a little first."))[index]
 
 
 def _exec_dialog(dlg):
@@ -28,6 +46,13 @@ class SpoonDialog(TranslatedDialog):
         self.resize(380, 220)
 
         layout = QtWidgets.QFormLayout(self)
+
+        self.combo_kind = QtWidgets.QComboBox()
+        self.combo_kind.addItems(kind_names())
+        self.lbl_kind = QtWidgets.QLabel()
+        self.lbl_kind.setWordWrap(True)
+        layout.addRow("<b>" + _t("種類:", "Type:") + "</b>", self.combo_kind)
+        layout.addRow(self.lbl_kind)
 
         self.spin_width = QtWidgets.QDoubleSpinBox()
         self.spin_width.setRange(5.0, 500.0)
@@ -61,9 +86,19 @@ class SpoonDialog(TranslatedDialog):
         btn_box.accepted.connect(self.accept)
         btn_box.rejected.connect(self.reject)
         layout.addRow(btn_box)
+        self.combo_kind.currentIndexChanged.connect(self.pick_kind)
+        self.pick_kind()
+
+    def pick_kind(self, *_args):
+        """種類に合わせて、寸法の初めの値を入れる"""
+        index = self.combo_kind.currentIndex()
+        for box, value in zip((self.spin_width, self.spin_length, self.spin_depth, self.spin_wall), PRESETS[index]):
+            box.setValue(value)
+        self.lbl_kind.setText(kind_note(index))
 
     def get_values(self):
         return {
+            "kind": self.combo_kind.currentIndex(),
             "width": float(self.spin_width.value()),
             "length": float(self.spin_length.value()),
             "depth": float(self.spin_depth.value()) * 2.0,  # 楕円体の全高。皿はその下半分
@@ -72,7 +107,7 @@ class SpoonDialog(TranslatedDialog):
 
 
 class HandleDialog(TranslatedDialog):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, kind=0):
         super(HandleDialog, self).__init__(parent)
         self.setWindowTitle("スプーン工場：【ステップ2】柄と仕上げ")
         self.resize(380, 210)
@@ -81,17 +116,17 @@ class HandleDialog(TranslatedDialog):
 
         self.spin_h_length = QtWidgets.QDoubleSpinBox()
         self.spin_h_length.setRange(10.0, 1000.0)
-        self.spin_h_length.setValue(120.0)
+        self.spin_h_length.setValue(PRESETS[kind][4])
         self.spin_h_length.setSuffix(" mm")
 
         self.spin_h_width = QtWidgets.QDoubleSpinBox()
         self.spin_h_width.setRange(2.0, 50.0)
-        self.spin_h_width.setValue(8.0)
+        self.spin_h_width.setValue(PRESETS[kind][5])
         self.spin_h_width.setSuffix(" mm")
 
         self.spin_h_thick = QtWidgets.QDoubleSpinBox()
         self.spin_h_thick.setRange(1.0, 30.0)
-        self.spin_h_thick.setValue(3.0)
+        self.spin_h_thick.setValue(PRESETS[kind][6])
         self.spin_h_thick.setSuffix(" mm")
 
         self.spin_fillet = QtWidgets.QDoubleSpinBox()
@@ -101,11 +136,19 @@ class HandleDialog(TranslatedDialog):
         self.spin_fillet.setSuffix(" mm")
 
         layout.addRow("<b>柄の長さ:</b>", self.spin_h_length)
-        layout.addRow("柄の根本の幅（太さ）:", self.spin_h_width)
+        layout.addRow("柄の根本の幅（太さ）:" if kind == 0 else _t("柄のいちばん広い幅:", "Widest part of the handle:"), self.spin_h_width)
         layout.addRow("柄の厚み:", self.spin_h_thick)
         layout.addRow(QtWidgets.QLabel("<hr>"))
-        layout.addRow("<b>【仕上げ】口が触れるフチの角丸(R):</b>", self.spin_fillet)
-        layout.addRow(QtWidgets.QLabel("<font color='gray'>※柄には角丸を適用しません</font>"))
+        if kind == 0:
+            layout.addRow("<b>【仕上げ】口が触れるフチの角丸(R):</b>", self.spin_fillet)
+            layout.addRow(QtWidgets.QLabel("<font color='gray'>※柄には角丸を適用しません</font>"))
+        else:
+            notes = [_t("角は、柄もふくめてすべて丸くなります。", "All edges are rounded, including the handle."), Cutlery.food_note()]
+            if KINDS[kind] == Cutlery.BABY_SPOON:
+                notes.insert(1, Cutlery.baby_note())
+            lbl_note = QtWidgets.QLabel("<br>".join(notes))
+            lbl_note.setWordWrap(True)
+            layout.addRow(lbl_note)
         layout.addRow(QtWidgets.QLabel("<hr>"))
 
         btn_box = QtWidgets.QDialogButtonBox(
@@ -132,7 +175,7 @@ class Tool_MakeSpoon:
         return {
             "Pixmap": icon_path,
             "MenuText": "スプーンの作成",
-            "ToolTip": "段差や裏面突起なく滑らかに繋がる人間工学カーブのスプーンを生成します"
+            "ToolTip": "スプーンを作ります。ふつうのスプーンのほか、赤ちゃん用スプーン、レンゲ、アイス用スプーンを選べます"
         }
 
     def _safe_remove_splitter(self, shape):
@@ -382,6 +425,34 @@ class Tool_MakeSpoon:
 
         return side_solid.common(top_solid), y_enter
 
+    def _make_special(self, doc, bowl, handle):
+        """赤ちゃん用・レンゲ・アイス用。断面を並べて、角のない1つの形にする"""
+        p = dict(handle, kind=KINDS[bowl["kind"]], width=bowl["width"], length=bowl["length"], depth=bowl["depth"] / 2.0, wall=bowl["wall"])
+        name = kind_names()[bowl["kind"]]
+        bad = Cutlery.check(p)
+        if bad:
+            QtWidgets.QMessageBox.warning(None, _t("エラー", "Error"), bad)
+            return
+        doc.openTransaction("CreateCompleteSpoon")
+        try:
+            with Progress.ProgressManager() as bar:
+                bar.start(title=name, initial_text=_t("形を計算しています...", "Calculating the shape..."))
+                shape = Cutlery.body(p)
+                bar.update(90)
+                color = {Cutlery.BABY_SPOON: (0.98, 0.80, 0.50), Cutlery.RENGE: (0.94, 0.94, 0.92), Cutlery.ICE_SPOON: (0.62, 0.80, 0.90)}[p["kind"]]
+                Cutlery.put(doc, "CompleteSpoon", name, shape, color)
+                doc.commitTransaction()
+                doc.recompute()
+                bar.update(100, _t("完了しました", "Done"))
+        except Exception as e:
+            doc.abortTransaction()
+            FreeCAD.Console.PrintError(f"Spoon creation error: {str(e)}\n")
+            QtWidgets.QMessageBox.critical(None, _t("エラー", "Error"), _t(f"作成できませんでした。\n{e}", f"Could not create it.\n{e}"))
+            return
+        if FreeCADGui.activeView():
+            FreeCADGui.activeView().viewAxometric()
+            FreeCADGui.activeView().fitAll()
+
     def Activated(self):
         lang = get_language()
         doc = FreeCAD.activeDocument() or FreeCAD.newDocument("SpoonDesign")
@@ -392,10 +463,14 @@ class Tool_MakeSpoon:
             return
         vals_bowl = d_bowl.get_values()
 
-        d_handle = HandleDialog(parent=main_win)
+        d_handle = HandleDialog(parent=main_win, kind=vals_bowl["kind"])
         if _exec_dialog(d_handle) != QtWidgets.QDialog.Accepted:
             return
         vals_handle = d_handle.get_values()
+
+        if KINDS[vals_bowl["kind"]]:
+            self._make_special(doc, vals_bowl, vals_handle)
+            return
 
         width = vals_bowl["width"]
         length = vals_bowl["length"]
@@ -528,11 +603,9 @@ class Tool_MakeSpoon:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"Spoon creation error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"An error occurred during creation:\n{str(e)}"
-                if lang == "English"
-                else f"生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during creation:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

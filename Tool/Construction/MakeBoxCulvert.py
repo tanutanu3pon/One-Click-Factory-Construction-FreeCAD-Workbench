@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 # 躯体の数がこれを超える場合は確認し、上限を超える場合は作成しない（画面が固まるのを防ぐ）
 CONFIRM_BLOCKS = 200
@@ -124,8 +124,7 @@ class BoxCulvertDialog(TranslatedDialog):
 
     def validate_and_accept(self):
         """作れない寸法や、数が多すぎる割付けを、作成前に知らせる"""
-        is_en = (get_language() == "English")
-        title = "Input Error" if is_en else "入力エラー"
+        title = _t("入力エラー", "Input Error")
         v = self.get_values()
 
         # 1. 向かい合うハンチが重なると断面が成り立たない
@@ -134,11 +133,9 @@ class BoxCulvertDialog(TranslatedDialog):
             limit = max(0.0, (inner_min - 1.0) / 2.0)
             QtWidgets.QMessageBox.warning(
                 self, title,
-                f"The haunch ({v['haunch']:,.1f} mm) is too large for the inner size.\n"
-                f"Please set it to {limit:,.1f} mm or less (0 = no haunch)."
-                if is_en
-                else f"ハンチサイズ（{v['haunch']:,.1f} mm）が内空に対して大きすぎます。\n"
-                     f"{limit:,.1f} mm 以下にしてください（0でハンチなし）。"
+                _t(f"ハンチサイズ（{v['haunch']:,.1f} mm）が内空に対して大きすぎます。\n"
+                     f"{limit:,.1f} mm 以下にしてください（0でハンチなし）。", f"The haunch ({v['haunch']:,.1f} mm) is too large for the inner size.\n"
+                f"Please set it to {limit:,.1f} mm or less (0 = no haunch).")
             )
             return
 
@@ -146,9 +143,7 @@ class BoxCulvertDialog(TranslatedDialog):
         if not 0.0 <= v["joint_w"] <= 100.0 or v["joint_w"] >= v["span_l"]:
             QtWidgets.QMessageBox.warning(
                 self, title,
-                "The joint width must be 0 to 100 mm and smaller than the standard length."
-                if is_en
-                else "目地幅は0～100 mmで、1製品標準長より小さくしてください。"
+                _t("目地幅は0～100 mmで、1製品標準長より小さくしてください。", "The joint width must be 0 to 100 mm and smaller than the standard length.")
             )
             return
 
@@ -157,20 +152,16 @@ class BoxCulvertDialog(TranslatedDialog):
         if n > MAX_BLOCKS:
             QtWidgets.QMessageBox.warning(
                 self, title,
-                f"This layout needs {n:,} blocks (limit: {MAX_BLOCKS:,}).\n"
-                "Please increase the standard length or shorten the total length."
-                if is_en
-                else f"この割付けでは躯体が {n:,} 個になります（上限 {MAX_BLOCKS:,} 個）。\n"
-                     "1製品標準長を長くするか、全施工延長を短くしてください。"
+                _t(f"この割付けでは躯体が {n:,} 個になります（上限 {MAX_BLOCKS:,} 個）。\n"
+                     "1製品標準長を長くするか、全施工延長を短くしてください。", f"This layout needs {n:,} blocks (limit: {MAX_BLOCKS:,}).\n"
+                "Please increase the standard length or shorten the total length.")
             )
             return
         if n > CONFIRM_BLOCKS:
             answer = QtWidgets.QMessageBox.question(
                 self,
-                "Confirmation" if is_en else "確認",
-                f"{n:,} blocks will be created. This may take a while. Continue?"
-                if is_en
-                else f"躯体を {n:,} 個作成します。時間がかかることがありますが、続けますか？",
+                _t("確認", "Confirmation"),
+                _t(f"躯体を {n:,} 個作成します。時間がかかることがありますが、続けますか？", f"{n:,} blocks will be created. This may take a while. Continue?"),
                 QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
                 QtWidgets.QMessageBox.No
             )
@@ -293,11 +284,11 @@ class Tool_MakeBoxCulvert:
                         last += 1
                     curr = block_lengths[first]
                     number = f"#{first + 1}" if first == last else f"#{first + 1}～#{last + 1}"
-                    name = "Block" if lang == "English" else "躯体"
+                    name = _t("躯体", "Block")
                     pieces = "" if first == last else f" × {last - first + 1}"
                     note = ""
                     if curr < std_span_l - 0.001:
-                        note = " (adjusted)" if lang == "English" else " (端数調整)"
+                        note = _t(" (端数調整)", " (adjusted)")
                     block_details_str += (
                         f"&nbsp;&nbsp;・{name} {number} : <b>{curr:,.1f} mm</b>{pieces}{note}<br>"
                     )
@@ -307,7 +298,7 @@ class Tool_MakeBoxCulvert:
 
                 for i, curr_len in enumerate(block_lengths):
                     pct = int((i + 1) / float(num_blocks) * 85.0)
-                    msg_txt = f"躯体・目地配置中 ({i+1}/{num_blocks})..." if lang == "日本語" else f"Building Block ({i+1}/{num_blocks})..."
+                    msg_txt = _t(f"躯体・目地配置中 ({i+1}/{num_blocks})...", f"Building Block ({i+1}/{num_blocks})...")
                     bar.update(pct, msg_txt)
 
                     # --- A. 躯体コンクリート（回転なし、そのままY軸方向へ直進押出） ---
@@ -363,44 +354,38 @@ class Tool_MakeBoxCulvert:
             form_m2 -= form_top + form_floor
             form_inner = form_m2 - form_side
 
-            if lang == "日本語":
-                res_title = "ボックスカルバート 数量・内訳レポート"
-                res_msg = (
-                    f"<h3>【ボックスカルバート 数量・割付けレポート】</h3><hr>"
-                    f"<b>■ 全施工延長 (L):</b> {total_l:,.1f} mm ({num_blocks} 躯体 / 目地幅: {joint_w} mm)<br>"
-                    f"<b>■ 躯体個別長さの内訳:</b><br>{block_details_str}<br>"
-                    f"<b>■ コンクリート体積 (総体積):</b><br>"
-                    f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#0055ff' size='5'><b>{conc_m3:,.2f} m3</b></font><br>"
-                    f"<b>■ 黒色目地材 総設置面積:</b><br>"
-                    f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#444444' size='4'><b>{joint_m2:,.2f} m2</b></font> ({num_blocks-1} 箇所)<br><br>"
-                    f"<b>■ 必要型枠面積 (底面・頂版上面・底版の内側を除く):</b><br>"
-                    f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#00aa00' size='5'><b>{form_m2:,.2f} m2</b></font><br>"
-                    f"&nbsp;&nbsp;・側壁の外側 : {form_side:,.2f} m2<br>"
-                    f"&nbsp;&nbsp;・内空の側壁・頂版下面・ハンチ : {form_inner:,.2f} m2<br>"
-                )
-            else:
-                res_title = "Box Culvert Quantity & Breakdown Report"
-                res_msg = (
-                    f"<h3>[Box Culvert Quantity & Breakdown Report]</h3><hr>"
-                    f"<b>■ Total Length (L):</b> {total_l:,.1f} mm ({num_blocks} Blocks / Joint: {joint_w} mm)<br>"
-                    f"<b>■ Individual Block Lengths:</b><br>{block_details_str}<br>"
-                    f"<b>■ Concrete Volume:</b><br>"
-                    f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#0055ff' size='5'><b>{conc_m3:,.2f} m3</b></font><br>"
-                    f"<b>■ Joint Filler Area:</b><br>"
-                    f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#444444' size='4'><b>{joint_m2:,.2f} m2</b></font> ({num_blocks-1} Places)<br><br>"
-                    f"<b>■ Formwork Surface Area (underside, top surface and inside floor excluded):</b><br>"
-                    f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#00aa00' size='5'><b>{form_m2:,.2f} m2</b></font><br>"
-                    f"&nbsp;&nbsp;・Outer walls : {form_side:,.2f} m2<br>"
-                    f"&nbsp;&nbsp;・Inner walls, ceiling and haunches : {form_inner:,.2f} m2<br>"
-                )
+            res_title = _t("ボックスカルバート 数量・内訳レポート", "Box Culvert Quantity & Breakdown Report")
+            res_msg = _t(
+                f"<h3>【ボックスカルバート 数量・割付けレポート】</h3><hr>"
+                f"<b>■ 全施工延長 (L):</b> {total_l:,.1f} mm ({num_blocks} 躯体 / 目地幅: {joint_w} mm)<br>"
+                f"<b>■ 躯体個別長さの内訳:</b><br>{block_details_str}<br>"
+                f"<b>■ コンクリート体積 (総体積):</b><br>"
+                f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#0055ff' size='5'><b>{conc_m3:,.2f} m3</b></font><br>"
+                f"<b>■ 黒色目地材 総設置面積:</b><br>"
+                f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#444444' size='4'><b>{joint_m2:,.2f} m2</b></font> ({num_blocks-1} 箇所)<br><br>"
+                f"<b>■ 必要型枠面積 (底面・頂版上面・底版の内側を除く):</b><br>"
+                f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#00aa00' size='5'><b>{form_m2:,.2f} m2</b></font><br>"
+                f"&nbsp;&nbsp;・側壁の外側 : {form_side:,.2f} m2<br>"
+                f"&nbsp;&nbsp;・内空の側壁・頂版下面・ハンチ : {form_inner:,.2f} m2<br>",
+                f"<h3>[Box Culvert Quantity & Breakdown Report]</h3><hr>"
+                f"<b>■ Total Length (L):</b> {total_l:,.1f} mm ({num_blocks} Blocks / Joint: {joint_w} mm)<br>"
+                f"<b>■ Individual Block Lengths:</b><br>{block_details_str}<br>"
+                f"<b>■ Concrete Volume:</b><br>"
+                f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#0055ff' size='5'><b>{conc_m3:,.2f} m3</b></font><br>"
+                f"<b>■ Joint Filler Area:</b><br>"
+                f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#444444' size='4'><b>{joint_m2:,.2f} m2</b></font> ({num_blocks-1} Places)<br><br>"
+                f"<b>■ Formwork Surface Area (underside, top surface and inside floor excluded):</b><br>"
+                f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#00aa00' size='5'><b>{form_m2:,.2f} m2</b></font><br>"
+                f"&nbsp;&nbsp;・Outer walls : {form_side:,.2f} m2<br>"
+                f"&nbsp;&nbsp;・Inner walls, ceiling and haunches : {form_inner:,.2f} m2<br>")
 
             QtWidgets.QMessageBox.information(None, res_title, res_msg)
 
         except Exception as e:
             doc.abortTransaction()
             FreeCAD.Console.PrintError(f"Box Culvert creation error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
-            err_msg = f"An error occurred during creation:\n{str(e)}" if lang == "English" else f"生成中にエラーが発生しました:\n{str(e)}"
+            err_title = _t("エラー", "Error")
+            err_msg = _t(f"生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during creation:\n{str(e)}")
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 
 FreeCADGui.addCommand('Construction_MakeBoxCulvert', Tool_MakeBoxCulvert())

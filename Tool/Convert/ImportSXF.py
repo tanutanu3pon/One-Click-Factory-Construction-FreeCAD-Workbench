@@ -15,7 +15,7 @@ import Core.JwwFile as JwwFile
 import Core.Progress as Progress
 import Core.SxfFile as SxfFile
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtWidgets
 from Core.Undo import undo_step
 from Tool.Convert.ExportJWW import ratio
@@ -23,10 +23,6 @@ from Tool.Convert.ImportDXF import FAR, add_text
 from Tool.Convert.ImportJWW import make_edge, make_face
 
 MANY_TEXTS = 3000
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 def draw_style(line):

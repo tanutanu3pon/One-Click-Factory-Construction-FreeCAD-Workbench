@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 def get_selected_spine_shape():
     selected = FreeCADGui.Selection.getSelection()
@@ -334,8 +334,8 @@ class Tool_MakeFish:
 
             except Exception as e:
                 doc.abortTransaction()
-                err_title = "Error" if lang == "English" else "エラー"
-                err_msg = f"An error occurred during processing:\n{str(e)}" if lang == "English" else f"処理中にエラーが発生しました:\n{str(e)}"
+                err_title = _t("エラー", "Error")
+                err_msg = _t(f"処理中にエラーが発生しました:\n{str(e)}", f"An error occurred during processing:\n{str(e)}")
                 QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 
 FreeCADGui.addCommand('Ring_MakeFish', Tool_MakeFish())

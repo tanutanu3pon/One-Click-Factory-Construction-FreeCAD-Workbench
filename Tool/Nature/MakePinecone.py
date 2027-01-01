@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text, resolve_icon_path
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 GOLDEN_ANGLE_DEG = 137.50776405003785
@@ -104,10 +104,8 @@ class PineconeDialog(TranslatedDialog):
     """松ぼっくり（フィボナッチ螺旋）設計ダイアログ"""
     def __init__(self, parent=None):
         super(PineconeDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("3D Pinecone Generator" if is_en else "松ぼっくり作成")
+        self.setWindowTitle(_t("松ぼっくり作成", "3D Pinecone Generator"))
         self.resize(420, 340)
 
         layout = QtWidgets.QFormLayout(self)
@@ -130,12 +128,10 @@ class PineconeDialog(TranslatedDialog):
         self.spin_count.setRange(35, 90)
         self.spin_count.setSingleStep(5)
         self.spin_count.setValue(55)
-        self.spin_count.setSuffix(" 枚" if not is_en else " scales")
+        self.spin_count.setSuffix(_t(" 枚", " scales"))
 
         self.chk_flat_base = QtWidgets.QCheckBox(
-            "Flatten bottom for stable standing / 3D printing"
-            if is_en
-            else "底面を平らにして自立・3Dプリントしやすくする"
+            _t("底面を平らにして自立・3Dプリントしやすくする", "Flatten bottom for stable standing / 3D printing")
         )
         self.chk_flat_base.setChecked(True)
 
@@ -148,20 +144,20 @@ class PineconeDialog(TranslatedDialog):
         ])
 
         layout.addRow(
-            "<b>Overall Height:</b>" if is_en else "<b>全体の大きさ (全高):</b>",
+            _t("<b>全体の大きさ (全高):</b>", "<b>Overall Height:</b>"),
             self.spin_height
         )
         layout.addRow(
-            "<b>Opening Style:</b>" if is_en else "<b>傘の開き具合:</b>",
+            _t("<b>傘の開き具合:</b>", "<b>Opening Style:</b>"),
             self.combo_open
         )
         layout.addRow(
-            "<b>Number of Scales:</b>" if is_en else "<b>鱗片の枚数 (密度):</b>",
+            _t("<b>鱗片の枚数 (密度):</b>", "<b>Number of Scales:</b>"),
             self.spin_count
         )
         layout.addRow("", self.chk_flat_base)
         layout.addRow(
-            "<b>Color:</b>" if is_en else "<b>カラー:</b>",
+            _t("<b>カラー:</b>", "<b>Color:</b>"),
             self.combo_color
         )
         layout.addRow(QtWidgets.QLabel("<hr>"))
@@ -197,7 +193,7 @@ class Tool_MakePinecone:
     def _core_radius_at(self, t, max_r):
         """高さ正規化座標 t (0.0=底 .. 1.0=頂点) に対する中央コアの半径"""
         t_c = max(0.0, min(1.0, float(t)))
-        # 下膨れの卵?松ぼっくり断面カーブ
+        # 下膨れの卵〜松ぼっくり断面カーブ
         val = (t_c ** 0.55) * ((1.0 - t_c) ** 0.72)
         # 最大値は約 0.43 付近で発生するため正規化
         return max_r * (val / 0.425)
@@ -399,11 +395,9 @@ class Tool_MakePinecone:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakePinecone error: {e}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create pinecone:\n{e}"
-                if lang == "English"
-                else f"松ぼっくりの生成中にエラーが発生しました:\n{e}"
+                _t(f"松ぼっくりの生成中にエラーが発生しました:\n{e}", f"Failed to create pinecone:\n{e}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

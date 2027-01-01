@@ -16,17 +16,13 @@ import FreeCADGui
 
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.PackageInstaller import ensure_packages
 from Core.QtCompat import QtCore, QtGui, QtWidgets
 
 PROJECT = "ring_photo_scan.json"
 EXTS = (".jpg", ".jpeg", ".png")
 _window = None       # 開いている間に破棄されないよう保持する
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 def _center():

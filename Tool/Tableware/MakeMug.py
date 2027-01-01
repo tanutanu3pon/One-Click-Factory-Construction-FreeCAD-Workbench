@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 class Tool_MakeMugSimple:
@@ -310,11 +310,9 @@ class Tool_MakeMugSimple:
         except Exception as e:
             doc.abortTransaction()
             FreeCAD.Console.PrintError(f"Cup creation error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"An error occurred during creation:\n{str(e)}"
-                if lang == "English"
-                else f"生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during creation:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 

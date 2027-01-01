@@ -17,7 +17,7 @@ import socketserver
 import threading
 import time
 
-from .lang import tr
+from .lang import base
 
 MAX_BYTES = 1_000_000
 
@@ -112,7 +112,7 @@ class Bridge:
             except queue.Empty:
                 break
             if job.cancel():
-                job.answer = {"ok": False, "error": tr("AI連携が停止されました。", "The AI link was stopped.")}
+                job.answer = {"ok": False, "error": base("AI連携が停止されました。", "The AI link was stopped.")}
                 job.done.set()
         try:                                         # ほかのFreeCADが始めた連携の情報は消さない
             with open(self.session_path, encoding="utf-8") as f:
@@ -127,13 +127,13 @@ class Bridge:
         if tool == "ping":
             return {"ok": True, "result": {}}
         if not local and not self.running:
-            return {"ok": False, "error": tr("AI連携は停止しています。", "The AI link is stopped.")}
+            return {"ok": False, "error": base("AI連携は停止しています。", "The AI link is stopped.")}
         job = Job(tool, args)
         self.jobs.put(job)
         if not job.done.wait(self.wait):
             if job.cancel():
-                return {"ok": False, "error": tr("FreeCADが別の作業中のため、実行しませんでした。", "FreeCAD was busy with something else, so this was not run.")}
-            return {"ok": False, "error": tr("時間がかかっています。まだ処理中かもしれないので、"
+                return {"ok": False, "error": base("FreeCADが別の作業中のため、実行しませんでした。", "FreeCAD was busy with something else, so this was not run.")}
+            return {"ok": False, "error": base("時間がかかっています。まだ処理中かもしれないので、"
                                           "同じ操作を繰り返さず、FreeCADの画面を確かめてください。",
                 "This is taking a while and may still be running. Do not repeat it; check the FreeCAD screen.")}
         return job.answer

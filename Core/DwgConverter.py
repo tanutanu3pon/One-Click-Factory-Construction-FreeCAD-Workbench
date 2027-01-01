@@ -16,7 +16,7 @@ import zipfile
 
 import FreeCAD
 
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtWidgets
 
 # GNU LibreDWG（GPL-3.0-or-later）の公式の配布物。中身が違えば、使わずに捨てる
@@ -29,10 +29,6 @@ WAIT = 600              # 変換を待つ時間（秒）
 
 class DwgError(Exception):
     pass
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 def home():

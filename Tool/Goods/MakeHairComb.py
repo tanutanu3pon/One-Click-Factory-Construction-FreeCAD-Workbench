@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -24,11 +24,9 @@ def _exec_dialog(dlg):
 class HairCombDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(HairCombDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
         self.setWindowTitle(
-            "Hair Comb & Kanzashi Generator" if is_en else "ヘアコーム・かんざし作成"
+            _t("ヘアコーム・かんざし作成", "Hair Comb & Kanzashi Generator")
         )
         self.resize(420, 350)
 
@@ -66,7 +64,7 @@ class HairCombDialog(TranslatedDialog):
         self.spin_teeth = QtWidgets.QSpinBox()
         self.spin_teeth.setRange(5, 25)
         self.spin_teeth.setValue(13)
-        self.spin_teeth.setSuffix(" 本" if not is_en else " teeth")
+        self.spin_teeth.setSuffix(_t(" 本", " teeth"))
 
         self.lbl_curve = QtWidgets.QLabel("<b>頭に沿う湾曲深さ (0でフラット):</b>")
         self.spin_curve = QtWidgets.QDoubleSpinBox()
@@ -76,9 +74,7 @@ class HairCombDialog(TranslatedDialog):
         self.spin_curve.setSuffix(" mm")
 
         self.chk_ornament = QtWidgets.QCheckBox(
-            "Add decorative pearls / wave / floral cap"
-            if is_en
-            else "装飾仕上げを追加 (パール / 波型ウェーブ / 花座)"
+            _t("装飾仕上げを追加 (パール / 波型ウェーブ / 花座)", "Add decorative pearls / wave / floral cap")
         )
         self.chk_ornament.setChecked(True)
 
@@ -103,14 +99,13 @@ class HairCombDialog(TranslatedDialog):
 
     def _on_style_changed(self, *args):
         idx = self.combo_style.currentIndex()
-        is_en = (get_language() == "English")
         if idx == 0:  # 湾曲ヘアコーム
             self.lbl_width.setText(translate_text("<b>全幅 (コーム幅):</b>", get_language()))
             self.lbl_length.setText(translate_text("<b>全長 (背＋歯の長さ):</b>", get_language()))
             self.lbl_thick.setText(translate_text("<b>コームの厚み:</b>", get_language()))
             self.lbl_curve.setText(translate_text("<b>頭に沿う湾曲深さ (0でフラット):</b>", get_language()))
             self.chk_ornament.setText(
-                "Add top arch pearl ornaments" if is_en else "背の上端にパール装飾を並べる"
+                _t("背の上端にパール装飾を並べる", "Add top arch pearl ornaments")
             )
             self.spin_width.setRange(35.0, 160.0)
             self.spin_width.setValue(84.0)
@@ -127,7 +122,7 @@ class HairCombDialog(TranslatedDialog):
             self.lbl_thick.setText(translate_text("<b>足の太さ (最大径):</b>", get_language()))
             self.lbl_curve.setText(translate_text("<b>頭に沿う縦反り (0で直線):</b>", get_language()))
             self.chk_ornament.setText(
-                "Add wavy anti-slip prongs" if is_en else "抜けにくい波型ウェーブ形状にする"
+                _t("抜けにくい波型ウェーブ形状にする", "Add wavy anti-slip prongs")
             )
             self.spin_width.setRange(14.0, 50.0)
             self.spin_width.setValue(24.0)
@@ -144,7 +139,7 @@ class HairCombDialog(TranslatedDialog):
             self.lbl_thick.setText(translate_text("<b>軸の最大太さ:</b>", get_language()))
             self.lbl_curve.setText(translate_text("<b>軸の優美な反り (0で真直ぐ):</b>", get_language()))
             self.chk_ornament.setText(
-                "Add floral metal caps (Kikuza)" if is_en else "玉の上下に花座（菊座風装飾）を付ける"
+                _t("玉の上下に花座（菊座風装飾）を付ける", "Add floral metal caps (Kikuza)")
             )
             self.spin_width.setRange(10.0, 36.0)
             self.spin_width.setValue(18.0)
@@ -662,11 +657,9 @@ class Tool_MakeHairComb:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeHairComb error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create hair comb / kanzashi:\n{str(e)}"
-                if lang == "English"
-                else f"ヘアコーム・かんざしの生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"ヘアコーム・かんざしの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create hair comb / kanzashi:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

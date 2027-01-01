@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -41,11 +41,8 @@ _BEARING_SEATS = [
 class MotorMountDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(MotorMountDialog, self).__init__(parent)
-        is_en = (get_language() == "English")
         self.setWindowTitle(
-            "Universal Motor & Bearing Bracket Generator"
-            if is_en
-            else "モーター・ベアリングブラケット作成"
+            _t("モーター・ベアリングブラケット作成", "Universal Motor & Bearing Bracket Generator")
         )
         self.resize(440, 420)
 
@@ -98,16 +95,12 @@ class MotorMountDialog(TranslatedDialog):
             self.combo_bearing.addItem(b_item[0])
 
         self.chk_gusset = QtWidgets.QCheckBox(
-            "Add side triangular reinforcement gussets"
-            if is_en
-            else "左右に三角補強リブ（ガセット）を付ける"
+            _t("左右に三角補強リブ（ガセット）を付ける", "Add side triangular reinforcement gussets")
         )
         self.chk_gusset.setChecked(True)
 
         self.chk_slots = QtWidgets.QCheckBox(
-            "Use elongated adjustment slots on base"
-            if is_en
-            else "底面取付穴を位置調整しやすい長穴にする"
+            _t("底面取付穴を位置調整しやすい長穴にする", "Use elongated adjustment slots on base")
         )
         self.chk_slots.setChecked(True)
 
@@ -328,14 +321,11 @@ class Tool_MakeMotorMount:
             is_en = lang == "English"
             text = ""
             if need_w > plate_w:
-                text = (f"The bolt holes do not fit. Make the bracket at least {math.ceil(need_w)} mm wide." if is_en
-                        else f"取付穴が入りません。ブラケット幅を {math.ceil(need_w)} mm 以上にしてください。")
+                text = (_t(f"取付穴が入りません。ブラケット幅を {math.ceil(need_w)} mm 以上にしてください。", f"The bolt holes do not fit. Make the bracket at least {math.ceil(need_w)} mm wide."))
             elif need_h > height:
-                text = (f"The motor holes do not fit. Make the wall higher (about {math.ceil(need_h) + 4} mm or more)." if is_en
-                        else f"モーターの穴が入りません。立壁を高くしてください（{math.ceil(need_h) + 4} mm 以上が目安）。")
+                text = (_t(f"モーターの穴が入りません。立壁を高くしてください（{math.ceil(need_h) + 4} mm 以上が目安）。", f"The motor holes do not fit. Make the wall higher (about {math.ceil(need_h) + 4} mm or more)."))
             elif z_center - half - edge < t:
-                text = ("The lower bolt holes hit the base. Make the wall higher." if is_en
-                        else "下の取付穴が底板にかかります。立壁を高くしてください。")
+                text = (_t("下の取付穴が底板にかかります。立壁を高くしてください。", "The lower bolt holes hit the base. Make the wall higher."))
             if text:
                 QtWidgets.QMessageBox.warning(None, translate_text("寸法エラー", lang), text)
                 return
@@ -431,9 +421,7 @@ class Tool_MakeMotorMount:
             QtWidgets.QMessageBox.critical(
                 None,
                 translate_text("エラー", lang),
-                f"Failed to create motor mount:\n{str(e)}"
-                if lang == "English"
-                else f"ブラケットの生成中にエラーが発生しました:\n{str(e)}",
+                _t(f"ブラケットの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create motor mount:\n{str(e)}"),
             )
         finally:
             if not committed:

@@ -10,7 +10,7 @@ import FreeCADGui
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -36,11 +36,9 @@ MATERIALS = {
 class WeightDialog(TranslatedDialog):
     def __init__(self, summary_label, raw_vol_cm3, is_compound, parent=None):
         super(WeightDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
         self.mat_keys = list(MATERIALS.keys())
 
-        self.setWindowTitle("Weight & Cost Calculator" if is_en else "重量・コスト計算")
+        self.setWindowTitle(_t("重量・コスト計算", "Weight & Cost Calculator"))
         self.resize(420, 300)
 
         layout = QtWidgets.QFormLayout(self)
@@ -54,11 +52,9 @@ class WeightDialog(TranslatedDialog):
         self.spin_price.setRange(0.0, 1000000.0)
         self.spin_price.setDecimals(1)
         self.spin_price.setSingleStep(1.0)
-        self.spin_price.setSuffix(" JPY/g" if is_en else " 円/g")
+        self.spin_price.setSuffix(_t(" 円/g", " JPY/g"))
         self.spin_price.setToolTip(
-            "Reference price. Enter the current market price."
-            if is_en
-            else "参考単価です。最新の相場・購入価格を入力してください。"
+            _t("参考単価です。最新の相場・購入価格を入力してください。", "Reference price. Enter the current market price.")
         )
         self._on_material_changed(self.combo_mat.currentIndex())
         self.combo_mat.currentIndexChanged.connect(self._on_material_changed)
@@ -69,17 +65,13 @@ class WeightDialog(TranslatedDialog):
         self.spin_infill.setSuffix("%")
 
         self.chk_dedup = QtWidgets.QCheckBox(
-            "Deduplicate overlapping Compound volumes"
-            if is_en
-            else "Compound の重なり体積を補正する（二重計上防止）"
+            _t("Compound の重なり体積を補正する（二重計上防止）", "Deduplicate overlapping Compound volumes")
         )
         self.chk_dedup.setChecked(True)
         self.chk_dedup.setEnabled(bool(is_compound))
 
         self.chk_apply_color = QtWidgets.QCheckBox(
-            "Apply material color to selected objects"
-            if is_en
-            else "選択モデルに材質色を適用する"
+            _t("選択モデルに材質色を適用する", "Apply material color to selected objects")
         )
         self.chk_apply_color.setChecked(True)
 
@@ -90,10 +82,10 @@ class WeightDialog(TranslatedDialog):
         lbl_target = QtWidgets.QLabel(info_text)
         lbl_target.setWordWrap(True)
 
-        layout.addRow("Target:" if is_en else "対象モデル:", lbl_target)
-        layout.addRow("Material:" if is_en else "材質:", self.combo_mat)
-        layout.addRow("Unit Price:" if is_en else "単価:", self.spin_price)
-        layout.addRow("Infill:" if is_en else "充填率 (Infill):", self.spin_infill)
+        layout.addRow(_t("対象モデル:", "Target:"), lbl_target)
+        layout.addRow(_t("材質:", "Material:"), self.combo_mat)
+        layout.addRow(_t("単価:", "Unit Price:"), self.spin_price)
+        layout.addRow(_t("充填率 (Infill):", "Infill:"), self.spin_infill)
         layout.addRow("", self.chk_dedup)
         layout.addRow("", self.chk_apply_color)
         layout.addRow(QtWidgets.QLabel("<hr>"))
@@ -231,7 +223,7 @@ class Tool_Weight:
         for i, x in enumerate(xs):
             if progress_cb and i % 4 == 0:
                 pct = 45 + int(40 * (i / float(max(1, n_per_axis))))
-                progress_cb(pct, "Estimating overlapping volume...")
+                progress_cb(pct, _t("重なりの体積を見積もっています...", "Estimating overlapping volume..."))
                 QtWidgets.QApplication.processEvents()
             for y in ys:
                 for z in zs:

@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -24,10 +24,8 @@ def _exec_dialog(dlg):
 class BailDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(BailDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("Jewelry Findings (Bail & Clasp)" if is_en else "バチカン・金具パーツ作成")
+        self.setWindowTitle(_t("バチカン・金具パーツ作成", "Jewelry Findings (Bail & Clasp)"))
         self.resize(400, 320)
 
         layout = QtWidgets.QFormLayout(self)
@@ -379,11 +377,9 @@ class Tool_MakeBail:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeBail error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create jewelry finding:\n{str(e)}"
-                if lang == "English"
-                else f"金具パーツの生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"金具パーツの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create jewelry finding:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

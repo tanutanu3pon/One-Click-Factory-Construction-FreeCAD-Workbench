@@ -13,7 +13,7 @@ import FreeCADGui
 import Core.OffsetPath as OffsetPath
 from Core.Controller import TranslatedDialog
 from Core.JwwFile import arc_points
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtCore, QtGui, QtWidgets
 from Core.Undo import undo_step
 from Tool.Construction.JoinLine import Joiner, Source
@@ -22,10 +22,6 @@ from Tool.Convert.ImportDXF import make_wire
 GAP = 0.01
 MANY = 3000             # これより線の部品が多いと、計算に時間がかかる
 RED, BLUE = (215, 30, 40), (30, 110, 215)
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 def _memory():

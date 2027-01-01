@@ -13,7 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.FontPicker import TextFontDialog
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 class Tool_Tyoukoku:
@@ -45,9 +45,7 @@ class Tool_Tyoukoku:
                     return obj
 
             msg = (
-                "The selected object is not a valid solid model for engraving."
-                if lang == "English"
-                else "選択されたオブジェクトは刻印可能な立体モデルではありません。"
+                _t("選択されたオブジェクトは刻印可能な立体モデルではありません。", "The selected object is not a valid solid model for engraving.")
             )
             QtWidgets.QMessageBox.warning(None, translate_text("エラー", lang), msg)
             return None
@@ -76,8 +74,8 @@ class Tool_Tyoukoku:
             return candidates[0]
 
         items = [f"{idx + 1}: {o.Label} ({o.Name})" for idx, o in enumerate(candidates)]
-        dlg_title = "Select Target Ring" if lang == "English" else "刻印対象の選択"
-        dlg_label = "Select a ring to engrave:" if lang == "English" else "刻印するリングを選択してください:"
+        dlg_title = _t("刻印対象の選択", "Select Target Ring")
+        dlg_label = _t("刻印するリングを選択してください:", "Select a ring to engrave:")
 
         choice, ok = QtWidgets.QInputDialog.getItem(
             None, dlg_title, dlg_label, items, len(items) - 1, False
@@ -355,7 +353,7 @@ class Tool_Tyoukoku:
         if not ring_obj:
             return
 
-        default_txt = "Takuya to Yui" if lang == "English" else "拓也 to 結衣"
+        default_txt = _t("拓也 to 結衣", "Takuya to Yui")
         text, font_path, ok1 = TextFontDialog.get_text_and_font(
             FreeCADGui.getMainWindow(),
             translate_text("刻印設定", lang),
@@ -448,9 +446,7 @@ class Tool_Tyoukoku:
 
                 if not y_mins:
                     raise ValueError(
-                        "Could not generate valid 3D character shapes from the input text."
-                        if lang == "English"
-                        else "入力された文字から有効な刻印形状を生成できませんでした。"
+                        _t("入力された文字から有効な刻印形状を生成できませんでした。", "Could not generate valid 3D character shapes from the input text.")
                     )
 
                 global_center_y = (max(y_maxs) + min(y_mins)) / 2.0
@@ -480,9 +476,7 @@ class Tool_Tyoukoku:
                     if total_chars > 0:
                         loop_percent = int(15 + (65 * (i / total_chars)))
                         msg_progress = (
-                            f"Engraving character ({i+1}/{total_chars})..."
-                            if lang == "English"
-                            else f"立体文字を生成・内壁に配置中 ({i+1}/{total_chars}文字)..."
+                            _t(f"立体文字を生成・内壁に配置中 ({i+1}/{total_chars}文字)...", f"Engraving character ({i+1}/{total_chars})...")
                         )
                         bar.update(loop_percent, msg_progress)
 
@@ -544,9 +538,7 @@ class Tool_Tyoukoku:
 
                     if result_shape is None or result_shape.isNull() or len(result_shape.Solids) == 0:
                         raise RuntimeError(
-                            "Boolean cut failed. Please check font size and engraving depth."
-                            if lang == "English"
-                            else "ブーリアン減算に失敗しました。文字サイズや彫刻の深さを確認してください。"
+                            _t("ブーリアン減算に失敗しました。文字サイズや彫刻の深さを確認してください。", "Boolean cut failed. Please check font size and engraving depth.")
                         )
 
                     result_shape.Placement = orig_placement
@@ -563,11 +555,9 @@ class Tool_Tyoukoku:
         except Exception as e:
             doc.abortTransaction()
             FreeCAD.Console.PrintError(f"Engraving error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"An error occurred during engraving:\n{str(e)}"
-                if lang == "English"
-                else f"刻印処理中にエラーが発生しました:\n{str(e)}"
+                _t(f"刻印処理中にエラーが発生しました:\n{str(e)}", f"An error occurred during engraving:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 

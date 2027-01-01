@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.Parts import begin_parts, bundle_parts
 
 
@@ -25,10 +25,8 @@ def _exec_dialog(dlg):
 class TeapotDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(TeapotDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("Teapot & Kyusu Generator" if is_en else "ティーポット・急須作成")
+        self.setWindowTitle(_t("ティーポット・急須作成", "Teapot & Kyusu Generator"))
         self.resize(400, 320)
 
         layout = QtWidgets.QFormLayout(self)
@@ -64,9 +62,7 @@ class TeapotDialog(TranslatedDialog):
         self.spin_wall.setSuffix(" mm")
 
         self.chk_separate_lid = QtWidgets.QCheckBox(
-            "Create lid as a separate removable object"
-            if is_en
-            else "蓋を別オブジェクト（着脱可能）として出力する"
+            _t("蓋を別オブジェクト（着脱可能）として出力する", "Create lid as a separate removable object")
         )
         self.chk_separate_lid.setChecked(True)
 
@@ -190,11 +186,11 @@ class Tool_MakeTeapot:
         """中空のポット本体ソリッドと、注ぎ口貫通トリム用の内部空洞ソリッドを生成"""
         outer_pts, inner_pts, z_in_bot = self._body_profile_points(r_body, h_body, r_mouth, wall)
 
-        # 外壁カーブ（高台上端?口外縁）
+        # 外壁カーブ（高台上端〜口外縁）
         bs_out = Part.BSplineCurve()
         bs_out.interpolate(outer_pts[1:])
 
-        # 内壁カーブ（蓋受け段差下端?内底縁）
+        # 内壁カーブ（蓋受け段差下端〜内底縁）
         bs_in = Part.BSplineCurve()
         bs_in.interpolate(inner_pts[1:])
 
@@ -534,11 +530,9 @@ class Tool_MakeTeapot:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeTeapot error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create teapot:\n{str(e)}"
-                if lang == "English"
-                else f"ティーポット・急須の生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"ティーポット・急須の生成中にエラーが発生しました:\n{str(e)}", f"Failed to create teapot:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

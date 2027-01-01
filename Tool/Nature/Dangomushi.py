@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -691,7 +691,7 @@ class Tool_MakeDangomushi:
                             local_limbs.extend(self._make_limb_list(cur_leg, leg_radii))
 
                     # --------------------------------------------------
-                    # E. 円弧スパインへの順運動学配置（前後対称アーチ?真球）
+                    # E. 円弧スパインへの順運動学配置（前後対称アーチ〜真球）
                     # --------------------------------------------------
                     pos_y = r_belly * math.sin(alpha0)
                     pos_z = r_belly * (math.cos(alpha0) - cos_edge)
@@ -771,11 +771,9 @@ class Tool_MakeDangomushi:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"Dangomushi creation error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"An error occurred during creation:\n{str(e)}"
-                if lang == "English"
-                else f"生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during creation:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

@@ -13,17 +13,13 @@ import FreeCADGui
 import Core.Progress as Progress
 import Core.VRExport as VRExport
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.QtCompat import QtCore, QtGui, QtWidgets
 
 CLUSTER_TRIANGLES, CLUSTER_MESHES, CLUSTER_MATERIALS, CLUSTER_SIZE = 5000, 8, 8, 4.0
 HEAVY = 200000          # これを超えたら、重いことを知らせる
 FINENESS = (150.0, 600.0, 2500.0)       # 全体の大きさ ÷ この値 = 曲面のずれの上限
 SCALES = (1.0, 10.0, 0.1, 0.02, 0.01, 1000.0)
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 # ---------------------------------------------------------------- FreeCAD から形を取り出す

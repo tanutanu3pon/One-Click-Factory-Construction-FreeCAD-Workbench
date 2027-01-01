@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _fit_width(poles, half_width, movable):
@@ -157,7 +157,6 @@ class UkiDialog(TranslatedDialog):
         layout.addRow(btn_box)
 
     def validate_and_accept(self):
-        lang = get_language()
         vals = self.get_values()
 
         type_idx = vals["type_idx"]
@@ -177,23 +176,19 @@ class UkiDialog(TranslatedDialog):
 
         # 1. 穴径自体が外形を突き破るケースの防止
         if is_center_hole_type and actual_r_max <= hole_r + 0.6:
-            title = "Input Error" if lang == "English" else "寸法エラー"
+            title = _t("寸法エラー", "Input Error")
             msg = (
-                f"The line hole radius ({hole_r:.1f} mm) is too large for the float body radius ({actual_r_max:.1f} mm).\n"
-                f"Please reduce the hole radius or increase the maximum width."
-                if lang == "English"
-                else f"糸通し穴の半径 ({hole_r:.1f} mm) がウキ本体の実半径 ({actual_r_max:.1f} mm) に対して大きすぎます。\n"
-                     f"穴の半径を小さくするか、最大幅を大きくしてください。"
+                _t(f"糸通し穴の半径 ({hole_r:.1f} mm) がウキ本体の実半径 ({actual_r_max:.1f} mm) に対して大きすぎます。\n"
+                     f"穴の半径を小さくするか、最大幅を大きくしてください。", f"The line hole radius ({hole_r:.1f} mm) is too large for the float body radius ({actual_r_max:.1f} mm).\n"
+                f"Please reduce the hole radius or increase the maximum width.")
             )
             QtWidgets.QMessageBox.warning(self, title, msg)
             return
 
         if type_idx == 3 and hole_r > 0.05 and hole_r >= (W / 2.0) * 0.85:
-            title = "Input Error" if lang == "English" else "寸法エラー"
+            title = _t("寸法エラー", "Input Error")
             msg = (
-                "The bottom lug hole radius is too large relative to the float width."
-                if lang == "English"
-                else "足カン穴の半径がウキの最大幅に対して大きすぎます。穴の半径を小さくしてください。"
+                _t("足カン穴の半径がウキの最大幅に対して大きすぎます。穴の半径を小さくしてください。", "The bottom lug hole radius is too large relative to the float width.")
             )
             QtWidgets.QMessageBox.warning(self, title, msg)
             return
@@ -205,23 +200,18 @@ class UkiDialog(TranslatedDialog):
 
             if actual_r_max < min_required_r or L < (wall_t * 2.0 + 1.5):
                 max_allow_wall = max(0.0, (actual_r_max - hole_r - 0.35) / 2.0) if is_center_hole_type else max(0.0, actual_r_max - 0.35)
-                title = "Hollow Space Error" if lang == "English" else "中空スペース不足"
-                if lang == "English":
-                    msg = (
-                        f"Cannot secure a watertight air chamber with the current dimensions.\n"
-                        f"(Actual body radius: {actual_r_max:.2f} mm < Required: {min_required_r:.2f} mm)\n\n"
-                        f"To prevent water leakage into the air chamber:\n"
-                        f"・Increase Maximum Width, or\n"
-                        f"・Reduce Hole Radius / Wall Thickness (Max wall: approx. {max_allow_wall:.1f} mm)."
-                    )
-                else:
-                    msg = (
-                        f"現在の寸法では、水密を保つ内管壁と外壁を確保すると内部にエア空間を作れません。\n"
-                        f"（ウキ実半径: {actual_r_max:.2f} mm ＜ 必要最小半径: {min_required_r:.2f} mm）\n\n"
-                        f"エア空間の貫通・浸水を防ぐため、以下のいずれかを調整してください：\n"
-                        f"・最大幅（外径）を大きくする\n"
-                        f"・糸通し穴の半径、または壁の厚みを小さくする（壁厚目安: {max_allow_wall:.1f} mm 以下）"
-                    )
+                title = _t("中空スペース不足", "Hollow Space Error")
+                msg = _t(
+                    f"現在の寸法では、水密を保つ内管壁と外壁を確保すると内部にエア空間を作れません。\n"
+                    f"（ウキ実半径: {actual_r_max:.2f} mm ＜ 必要最小半径: {min_required_r:.2f} mm）\n\n"
+                    f"エア空間の貫通・浸水を防ぐため、以下のいずれかを調整してください：\n"
+                    f"・最大幅（外径）を大きくする\n"
+                    f"・糸通し穴の半径、または壁の厚みを小さくする（壁厚目安: {max_allow_wall:.1f} mm 以下）",
+                    f"Cannot secure a watertight air chamber with the current dimensions.\n"
+                    f"(Actual body radius: {actual_r_max:.2f} mm < Required: {min_required_r:.2f} mm)\n\n"
+                    f"To prevent water leakage into the air chamber:\n"
+                    f"・Increase Maximum Width, or\n"
+                    f"・Reduce Hole Radius / Wall Thickness (Max wall: approx. {max_allow_wall:.1f} mm).")
                 QtWidgets.QMessageBox.warning(self, title, msg)
                 return
 
@@ -512,11 +502,9 @@ class Tool_MakeUki:
         except Exception as e:
             doc.abortTransaction()
             FreeCAD.Console.PrintError(f"Uki creation error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"An error occurred during creation:\n{str(e)}"
-                if lang == "English"
-                else f"生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during creation:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 

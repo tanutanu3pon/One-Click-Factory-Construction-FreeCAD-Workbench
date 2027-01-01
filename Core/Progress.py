@@ -51,6 +51,15 @@ def suspend_active_progress_for_modal():
     _restore_main_window_updates()
 
 
+def _localized(args):
+    """お知らせの窓に出す英語の文を、3つ目からの言語に訳す（日本語と英語では、そのまま）"""
+    try:
+        from Core.Language import localize
+        return tuple(localize(a) if isinstance(a, str) else a for a in args)
+    except Exception:
+        return args
+
+
 def _install_modal_dialog_hooks():
     """Hook modal dialogs so main window updates are restored before showing messages."""
     if getattr(QtWidgets.QMessageBox, "_cf_progress_hooked", False):
@@ -60,7 +69,7 @@ def _install_modal_dialog_hooks():
         @staticmethod
         def _wrapped(*args, **kwargs):
             suspend_active_progress_for_modal()
-            return orig_fn(*args, **kwargs)
+            return orig_fn(*_localized(args), **kwargs)
         return _wrapped
 
     def _make_instance_wrapper(orig_method):

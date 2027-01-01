@@ -13,8 +13,9 @@ import FreeCADGui
 
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
+from Core.SiteData import origin_of
 from Core.Controller import TranslatedInputDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 # 平面直角座標系の適用区域（平成14年国土交通省告示第9号）
@@ -79,10 +80,6 @@ SURFACE_KINDS = (                       # J-LandXML のサーフェスの種類
 )
 
 
-def _t(ja, en):
-    return en if get_language() == "English" else ja
-
-
 def _own_version():
     """package.xml に書いてある、このワークベンチの版"""
     base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -93,8 +90,8 @@ def _own_version():
         return "1.0"
 
 
-def read_surface(obj, scale):
-    """(点の一覧, 三角形の一覧)。三角形の番号は 1 から"""
+def read_surface(obj, scale, home=(0.0, 0.0, 0.0)):
+    """(点の一覧, 三角形の一覧)。三角形の番号は 1 から。home = 図面の原点の、もとの位置（東, 北, 高さ）"""
     mesh, shape = getattr(obj, "Mesh", None), getattr(obj, "Shape", None)
     if mesh is not None and hasattr(mesh, "Topology"):
         raw_pts, raw_tri = mesh.Topology
@@ -102,7 +99,7 @@ def read_surface(obj, scale):
         raw_pts, raw_tri = shape.tessellate(0.1 if scale < 1.0 else 0.01)
     else:
         return [], []
-    return ([(p.x * scale, p.y * scale, p.z * scale) for p in raw_pts],
+    return ([(p.x * scale + home[0], p.y * scale + home[1], p.z * scale + home[2]) for p in raw_pts],
             [(t[0] + 1, t[1] + 1, t[2] + 1) for t in raw_tri])
 
 
@@ -219,10 +216,8 @@ class Tool_ExportLandXML:
             if not 1 <= crs_zone <= 19:
                 QtWidgets.QMessageBox.critical(
                     None,
-                    "Error" if lang == "English" else "エラー",
-                    "Could not determine the coordinate zone."
-                    if lang == "English"
-                    else "平面直角座標系の系番号を判別できませんでした。"
+                    _t("エラー", "Error"),
+                    _t("平面直角座標系の系番号を判別できませんでした。", "Could not determine the coordinate zone.")
                 )
                 return
 
@@ -270,7 +265,7 @@ class Tool_ExportLandXML:
                 kinds[number] = SURFACE_KINDS[names.index(kind)][0]
 
         # 4. 出力先のファイルパス選択
-        save_title = "LandXMLファイルの保存" if lang == "日本語" else "Save LandXML File"
+        save_title = _t("LandXMLファイルの保存", "Save LandXML File")
         file_filter = "LandXML Files (*.xml);;All Files (*)"
         prefix = "J-LandXML" if is_jlandxml else "LandXML12"
         default_name = f"{target_obj.Name}_{prefix}.xml"
@@ -288,10 +283,14 @@ class Tool_ExportLandXML:
                     initial_text=translate_text("サーフェス要素を抽出中...", lang)
                 )
 
-                surfaces, skipped = [], []
+                surfaces, skipped, moved = [], [], 0
                 for number, obj in enumerate(targets):
                     bar.update(20 + int(35 * number / len(targets)), translate_text("メッシュの節点・要素を解析中...", lang))
-                    points, faces = read_surface(obj, scale_factor)
+                    spot = None if is_jlandxml and not is_m_scale else origin_of(obj)      # 原点の近くに寄せて読み込んだ物は、もとの座標に戻す
+                    k = scale_factor * 1000.0
+                    home = (spot[1] * k, spot[0] * k, spot[2] * k) if spot and any(spot) else (0.0, 0.0, 0.0)
+                    moved += any(home)
+                    points, faces = read_surface(obj, scale_factor, home)
                     if points and faces:
                         surfaces.append((obj.Label, kinds[number], points, faces))
                     else:
@@ -306,7 +305,7 @@ class Tool_ExportLandXML:
 
                 bar.update(60, translate_text("LandXMLツリー構造を生成中...", lang))
 
-                root = build_tree(surfaces, unit_str, "Japanese" if lang == "日本語" else "English",
+                root = build_tree(surfaces, unit_str, _t("Japanese", "English"),
                                   crs_zone if is_jlandxml else 0, phase, targets[0].Document.Label)
                 total_pts = sum(len(points) for _, _, points, _ in surfaces)
                 total_faces = sum(len(faces) for _, _, _, faces in surfaces)
@@ -347,6 +346,8 @@ class Tool_ExportLandXML:
                 )
 
             succ_msg += _t(f"\n・サーフェスの数: {len(surfaces)}", f"\n・Surfaces: {len(surfaces)}")
+            if moved:
+                succ_msg += _t("\n・原点の近くに寄せて読み込んだ面は、もとの測量座標に戻して書き出しました", "\n- Surfaces imported near the origin were written at their original survey coordinates")
             if skipped:
                 succ_msg += _t(f"\n※面がないため出力していないもの: {'、'.join(skipped)}",
                                f"\n* Not exported (no faces): {', '.join(skipped)}")
@@ -357,11 +358,9 @@ class Tool_ExportLandXML:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"LandXML export error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"An error occurred during export:\n{str(e)}"
-                if lang == "English"
-                else f"出力中にエラーが発生しました:\n{str(e)}"
+                _t(f"出力中にエラーが発生しました:\n{str(e)}", f"An error occurred during export:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 

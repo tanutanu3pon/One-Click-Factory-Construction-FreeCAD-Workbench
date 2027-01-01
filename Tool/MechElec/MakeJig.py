@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.Undo import undo_step
 
 # 【修正】TranslatedDialog を継承させて自動翻訳を有効化
@@ -105,9 +105,7 @@ class Tool_MakeJig:
         if min(size_x, size_y, size_z) + margin * 2.0 < 0.01:
             QtWidgets.QMessageBox.warning(
                 None, translate_text("エラー", lang),
-                "This object is flat, so a box with zero margin has no thickness. Enter a margin and try again."
-                if lang == "English" else
-                "厚みのない物なので、余白が0だと箱を作れません。余白を入れて、もう一度実行してください。")
+                _t("厚みのない物なので、余白が0だと箱を作れません。余白を入れて、もう一度実行してください。", "This object is flat, so a box with zero margin has no thickness. Enter a margin and try again."))
             return
         
         with Progress.ProgressManager() as bar:
@@ -141,24 +139,18 @@ class Tool_MakeJig:
 
         final_volume = jig_w * jig_l * jig_h
         
-        if lang == "English":
-            title_done = "Calculation Completed"
-            msg_done = (
-                f"Required cardboard box dimensions (inner size) determined!\n\n"
-                f"* Width (X): {jig_w:.1f} mm\n"
-                f"* Depth (Y): {jig_l:.1f} mm\n"
-                f"* Height (Z): {jig_h:.1f} mm\n\n"
-                f"Final Total Volume: {final_volume:,.1f} mm3"
-            )
-        else:
-            title_done = "計算完了"
-            msg_done = (
-                f"必要となる段ボール（内寸）の大きさが確定しました！\n\n"
-                f"■ 幅 (X): {jig_w:.1f} mm\n"
-                f"■ 奥行 (Y): {jig_l:.1f} mm\n"
-                f"■ 高さ (Z): {jig_h:.1f} mm\n\n"
-                f"確定総体積: {final_volume:,.1f} mm3"
-            )
+        title_done = _t("計算完了", "Calculation Completed")
+        msg_done = _t(
+            f"必要となる段ボール（内寸）の大きさが確定しました！\n\n"
+            f"■ 幅 (X): {jig_w:.1f} mm\n"
+            f"■ 奥行 (Y): {jig_l:.1f} mm\n"
+            f"■ 高さ (Z): {jig_h:.1f} mm\n\n"
+            f"確定総体積: {final_volume:,.1f} mm3",
+            f"Required cardboard box dimensions (inner size) determined!\n\n"
+            f"* Width (X): {jig_w:.1f} mm\n"
+            f"* Depth (Y): {jig_l:.1f} mm\n"
+            f"* Height (Z): {jig_h:.1f} mm\n\n"
+            f"Final Total Volume: {final_volume:,.1f} mm3")
 
         QtWidgets.QMessageBox.information(None, title_done, msg_done)
 

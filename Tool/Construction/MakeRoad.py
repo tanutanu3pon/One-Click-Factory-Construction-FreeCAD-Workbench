@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 # 【修正】TranslatedDialog を継承させて自動翻訳を有効化
 class RoadDialog(TranslatedDialog):
@@ -250,12 +250,8 @@ class Tool_MakeRoad:
                 
                 bar.update(100, translate_text("完了しました！", lang))
                 
-                if lang == "English":
-                    title_succ = "Success"
-                    msg_succ = f"Road section #{next_idx} (multi-layer structure) deployed!"
-                else:
-                    title_succ = "成功"
-                    msg_succ = f"第{next_idx}区間の道路（多層構造）を配備しました！"
+                title_succ = _t("成功", "Success")
+                msg_succ = _t(f"第{next_idx}区間の道路（多層構造）を配備しました！", f"Road section #{next_idx} (multi-layer structure) deployed!")
 
                 QtWidgets.QMessageBox.information(None, title_succ, msg_succ)
 
@@ -263,8 +259,8 @@ class Tool_MakeRoad:
                 if FreeCAD.activeDocument():
                     FreeCAD.activeDocument().abortTransaction()
                 FreeCAD.Console.PrintError(f"Road creation error: {str(e)}\n")
-                err_title = "Error" if lang == "English" else "エラー"
-                err_msg = f"An error occurred during creation:\n{str(e)}" if lang == "English" else f"生成中にエラーが発生しました:\n{str(e)}"
+                err_title = _t("エラー", "Error")
+                err_msg = _t(f"生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during creation:\n{str(e)}")
                 QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 
 FreeCADGui.addCommand('Construction_MakeRoad', Tool_MakeRoad())

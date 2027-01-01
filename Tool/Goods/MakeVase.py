@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 # 【修正】TranslatedDialog を継承させて自動翻訳を有効化
 class VaseDialog(TranslatedDialog):
@@ -243,8 +243,8 @@ class Tool_MakeVase:
             except Exception as e:
                 doc.abortTransaction()
                 FreeCAD.Console.PrintError(f"Spiral vase error: {str(e)}\n")
-                err_title = "Error" if lang == "English" else "エラー"
-                err_msg = f"An error occurred during creation:\n{str(e)}" if lang == "English" else f"生成中にエラーが発生しました:\n{str(e)}"
+                err_title = _t("エラー", "Error")
+                err_msg = _t(f"生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during creation:\n{str(e)}")
                 QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 
 FreeCADGui.addCommand('Ring_Vase', Tool_MakeVase())

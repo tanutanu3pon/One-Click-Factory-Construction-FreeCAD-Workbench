@@ -277,7 +277,7 @@ class Route:
     """
 
     def __init__(self, points, marks, closed, section, grade=None, base=None, cuts=()):
-        """section: 断面の決め方（Section）。grade: 縦断勾配（None なら線の高さ）。cuts: 断面を足す距離"""
+        """section: 断面の決め方（Section）。grade: 縦断勾配（None なら線の高さ、関数なら距離から高さを返す）。cuts: 断面を足す距離"""
         self.closed, self.section = closed, section
         ring = points + points[:1] if closed else list(points)
         dist = [0.0]
@@ -335,7 +335,9 @@ class Route:
             nodes.append((q, normal, c))
         nodes.sort(key=lambda n: n[2])
         nodes = [n for k, n in enumerate(nodes) if not k or n[2] - nodes[k - 1][2] > slack or n[2] in (0.0, self.length)]
-        if grade is not None:
+        if callable(grade):
+            nodes = [((p[0], p[1], grade(s)), n, s) for p, n, s in nodes]
+        elif grade is not None:
             z = ring[0][2]
             nodes = [((p[0], p[1], z + grade * s), n, s) for p, n, s in nodes]
         if base:

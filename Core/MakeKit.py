@@ -13,15 +13,11 @@ import Part
 
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, resolve_icon_path
-from Core.Language import get_language
+from Core.Language import tr as t
 from Core.Parts import begin_parts, bundle_parts
 from Core.QtCompat import QtCore, QtGui, QtWidgets
 
 NOTE = "#b34700"
-
-
-def t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 def memory():
@@ -43,7 +39,8 @@ class KitDialog(TranslatedDialog):
         self.setWindowTitle(title)
         self._ready, self._good = False, False
         columns = QtWidgets.QHBoxLayout(self)
-        left = QtWidgets.QVBoxLayout()
+        left = self.left = QtWidgets.QVBoxLayout()
+        self.tabs = None
         columns.addLayout(left, 3)
         self.form = QtWidgets.QFormLayout()
         left.addLayout(self.form)
@@ -66,6 +63,15 @@ class KitDialog(TranslatedDialog):
         btn_close = QtWidgets.QPushButton(t("閉じる", "Close"))
         btn_close.clicked.connect(self.reject)
         right.addWidget(btn_close)
+
+    def page(self, text):
+        """入力欄が多いとき、見出しの付いたページに分ける。次の入力欄から、このページに入る"""
+        if self.tabs is None:
+            self.tabs = QtWidgets.QTabWidget()
+            self.left.insertWidget(0, self.tabs)
+        page = QtWidgets.QWidget()
+        self.form = QtWidgets.QFormLayout(page)
+        self.tabs.addTab(page, text)
 
     # -------- 入力欄
     def spin(self, label, value, low, high, step=1.0, unit=" mm", decimals=1):
@@ -175,6 +181,27 @@ def polygon(painter, place, points, fill=None, line=(40, 50, 65)):
     painter.drawPolygon(QtGui.QPolygonF([place(p) for p in points]))
 
 
+def polyline(painter, place, points, color=(40, 50, 65), width=1):
+    """下絵に、開いた線を描く"""
+    pen = QtGui.QPen(QtGui.QColor(*color))
+    pen.setWidth(width)
+    painter.setPen(pen)
+    painter.drawPolyline(QtGui.QPolygonF([place(p) for p in points]))
+
+
+def words(painter, place, k, x, y, wide, high, text, color=(40, 50, 65), left=False):
+    """下絵に文字を書く。幅 wide・高さ high に収め、まん中（left なら左端）を (x, y) に合わせる"""
+    size = min(high, wide / max(sum(1.0 if ord(c) > 255 else 0.6 for c in text), 1.0)) * k
+    font = painter.font()
+    font.setPixelSize(max(4, int(size)))
+    font.setBold(True)
+    painter.setFont(font)
+    painter.setPen(QtGui.QPen(QtGui.QColor(*color)))
+    q, w = place((x, y)), wide * k + 20
+    spot = QtCore.QRectF(q.x() if left else q.x() - w / 2, q.y() - size, w, 2 * size)
+    painter.drawText(spot, (QtCore.Qt.AlignLeft if left else QtCore.Qt.AlignHCenter) | QtCore.Qt.AlignVCenter, text)
+
+
 # ---------------------------------------------------------------- 形の部品
 def vec(x, y, z=0.0):
     return FreeCAD.Vector(x, y, z)
@@ -195,15 +222,33 @@ def make_face(path):
     return Part.Face(Part.Wire(edges))
 
 
+def make_arc(a, b, c, steps=12):
+    """3つの点を通る円弧の、始まりを除いた点の並び（下絵用）"""
+    arc = Part.Arc(vec(*a), vec(*b), vec(*c)).toShape()
+    points = [(q.x, q.y) for q in arc.discretize(Number=steps + 1)]
+    if math.dist(points[0], a) > math.dist(points[-1], a):
+        points.reverse()
+    return points[1:]
+
+
 def slab(x, y, wide, deep, thick, radius):
-    """角の丸い板。左下が (x, y)、下の面が z=0"""
+    """角の丸い板。左下が (x, y)、下の面が z=0。thick が 0 なら面だけ"""
     r = min(radius, wide / 2 - 0.1, deep / 2 - 0.1)
     c = r * (1 - math.sqrt(0.5))
     x1, y1 = x + wide, y + deep
     path = [("line", (x + r, y)), ("line", (x1 - r, y)), ("arc", (x1 - c, y + c), (x1, y + r)), ("line", (x1, y1 - r)),
             ("arc", (x1 - c, y1 - c), (x1 - r, y1)), ("line", (x + r, y1)), ("arc", (x + c, y1 - c), (x, y1 - r)),
             ("line", (x, y + r)), ("arc", (x + c, y + c), (x + r, y))]
-    return make_face(path).extrude(vec(0, 0, thick))
+    face = make_face(path)
+    return face.extrude(vec(0, 0, thick)) if thick else face
+
+
+def rounded(cx, cy, wide, deep, radius, z=0.0):
+    """角の丸い四角の輪郭（ロフト用）。中心が (cx, cy)、高さが z"""
+    face = slab(cx - wide / 2, cy - deep / 2, wide, deep, 0, radius)
+    wire = face.OuterWire
+    wire.translate(vec(0, 0, z))
+    return wire
 
 
 def stretch(x, y, z):
@@ -233,6 +278,151 @@ def text_solids(text, wide, high, depth, size=None):
     grow = FreeCAD.Matrix()
     grow.scale(k, k, 1.0)
     return [face.transformGeometry(grow).extrude(vec(0, 0, depth)) for face in faces]
+
+
+def bore_names():
+    """軸の穴の種類（bore_tool の kind と同じ順）"""
+    return [t("丸い穴", "Round"), t("Dカット", "D-cut"), t("六角", "Hexagonal")]
+
+
+def bore_tool(d, kind, high, z=0.0):
+    """軸の穴を抜く立体。中心が原点で、z から上へ high。Dカットの平らな面は +x の側、六角の d は二面幅"""
+    if kind == 2:
+        r = d / math.sqrt(3)
+        ring = [vec(r * math.cos(math.radians(60 * i)), r * math.sin(math.radians(60 * i)), z) for i in range(6)]
+        return Part.Face(Part.makePolygon(ring + ring[:1])).extrude(vec(0, 0, high))
+    hole = Part.makeCylinder(d / 2, high, vec(0, 0, z))
+    if kind == 1:                                    # 5 mm の軸で、平らな面までが 4.5 mm になる割合
+        hole = hole.common(Part.makeBox(d * 0.9, 2 * d, high, vec(-d / 2, -d, z)))
+    return hole
+
+
+def plate(points, high, z=0.0):
+    """点の並びを輪郭にした板"""
+    ring = [vec(x, y, z) for x, y in points]
+    return Part.Face(Part.makePolygon(ring + ring[:1])).extrude(vec(0, 0, high))
+
+
+def ribbon(points, wide):
+    """折れ線に幅を付けた、帯の輪郭"""
+    left, right = [], []
+    for i, (x, y) in enumerate(points):
+        (ax, ay), (bx, by) = points[max(i - 1, 0)], points[min(i + 1, len(points) - 1)]
+        size = math.hypot(bx - ax, by - ay)
+        nx, ny = -(by - ay) / size * wide / 2, (bx - ax) / size * wide / 2
+        left.append((x + nx, y + ny))
+        right.append((x - nx, y - ny))
+    return left + right[::-1]
+
+
+def band(points, wide, n=8):
+    """両端を丸めた、幅のある線の輪郭"""
+    half = len(points)
+    ring = ribbon(points, wide)
+    left, right = ring[:half], ring[half:]           # right は終わりから始まりへ並ぶ
+
+    def _cap(a, b):
+        cx, cy = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        start = math.atan2(a[1] - cy, a[0] - cx)
+        return [(cx + wide / 2 * math.cos(start - math.pi * i / n), cy + wide / 2 * math.sin(start - math.pi * i / n)) for i in range(1, n)]
+    return left + _cap(left[-1], right[0]) + right + _cap(right[-1], left[0])
+
+
+def pierced(outer, holes, high, z=0.0):
+    """穴のあいた板。切り抜きの計算をしないので、細い穴が多くても崩れない"""
+    from Core.TextShape import face_of
+    return face_of(list(outer), [list(h) for h in holes], z).extrude(vec(0, 0, high))
+
+
+def tub(wide, deep, high, wall, floor, radius):
+    """上が開いた箱。中心が原点"""
+    return slab(-wide / 2, -deep / 2, wide, deep, high, radius).cut(slab(-wide / 2 + wall, -deep / 2 + wall, wide - 2 * wall, deep - 2 * wall, high, max(radius - wall, 0.6)).translated(vec(0, 0, floor)))
+
+
+def circle(x, y, r, n=32):
+    """円の輪郭（絵のための点の並び）"""
+    return [(x + r * math.cos(2 * math.pi * i / n), y + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+
+def box(x0, y0, x1, y1):
+    """四角の輪郭"""
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def skin_note():
+    return t("ふちは紙やすりでなめらかにし、使ったあとは洗って乾かしてください。はだに合わないときは、使うのをやめてください。",
+             "Sand the edges smooth, and wash and dry it after use. Stop using it if it irritates your skin.")
+
+
+def hook_ring(r, wall, open_, high, turn=0.0):
+    """棒をはさむ C の形。内側の半径 r、口の開き open_（度）。turn は口の向き（0 = -x）"""
+    mid, half = r + wall / 2, open_ / 2
+    line = [(mid * math.cos(math.radians(a)), mid * math.sin(math.radians(a))) for a in [turn - (180 - half) + (360 - open_) * i / 48 for i in range(49)]]
+    tips = [Part.makeCylinder(wall * 0.7, high, vec(x, y, 0)) for x, y in (line[0], line[-1])]
+    return carve(join(plate(ribbon(line, wall), high), tips), [Part.makeCylinder(r, high + 2, vec(0, 0, -1))])
+
+
+def bottle_socket(body, neck, pitch, play, z, deep=12.0):
+    """ペットボトルの口をねじ込む穴を、body の上（z から上へ deep）に付ける。口は上を向く
+
+    ボトルの口のねじは、外径が約 27.4 mm、山の高さが約 1.2 mm。めねじは、山を1巻き半だけ内側へ出す
+    """
+    r = (neck + play) / 2
+    body = carve(join(body, [Part.makeCylinder(r + 2.6, deep + 0.5, vec(0, 0, z - 0.5))]), [Part.makeCylinder(r, deep + 1, vec(0, 0, z))])
+    high, tip, foot = 1.0, 0.16 * pitch, 0.30 * pitch
+    rows, n, turns = [], 30, 1.5
+    low = z + deep - 1.2 - foot - turns * pitch
+    for i in range(n + 1):
+        a, f = 2 * math.pi * turns * i / n, min(1.0, i / 4, (n - i) / 4)
+        near = r + 0.15 - (high + 0.15) * (0.5 - 0.5 * math.cos(math.pi * f))            # 両端は、壁の中へ消す
+        ring = [vec(q * math.cos(a), q * math.sin(a), low + turns * pitch * i / n + h) for q, h in ((near, -tip), (near, tip), (r + 0.8, foot), (r + 0.8, -foot))]
+        rows.append(Part.makePolygon(ring + ring[:1]))
+    for ruled in (False, True):
+        try:
+            ridge = Part.makeLoft(rows, True, ruled)
+            if ridge.isValid():
+                break
+        except Exception:
+            if ruled:
+                raise
+    if ridge.Volume < 0:
+        ridge.reverse()
+    return join(body, [ridge])
+
+
+def bottle_note():
+    return t("ペットボトルの口は、メーカーで少し違います。まず1つ印刷して、ねじ込めるか確かめ、きついときは、すき間を増やしてください。",
+             "Bottle necks differ slightly between makers. Print one first and check the fit. If it is tight, increase the clearance.")
+
+
+def not_medical():
+    return t("医療機器ではありません。体に合わないときや痛いときは、使うのをやめてください。治療中の人は、先に医師や作業療法士に相談してください。",
+             "This is not a medical device. Stop using it if it hurts or does not suit you. If you are under treatment, ask your doctor or therapist first.")
+
+
+def skin(rings, want):
+    """とじた輪郭（同じ数の点の並び）を順につないだ立体。want は、見積もった体積。大きく違えば、つなぎ方を変える"""
+    wires = []
+    for ring in rings:
+        curve = Part.BSplineCurve()
+        curve.interpolate(ring, PeriodicFlag=True)
+        wires.append(Part.Wire([curve.toShape()]))
+    spare = None
+    for ruled in (False, True):
+        try:
+            made = Part.makeLoft(wires, True, ruled)
+            if made.isNull() or not made.Solids:
+                continue
+            if made.Volume < 0:
+                made.reverse()
+            if made.isValid() and abs(made.Volume - want) < 0.05 * want:
+                return made
+            spare = spare or made
+        except Exception as e:
+            FreeCAD.Console.PrintLog(f"MakeKit: {e}\n")
+    if spare is None:
+        raise ValueError(t("形をつなげませんでした。寸法を少し変えてみてください。", "The shape could not be created. Try slightly different dimensions."))
+    return spare
 
 
 def check_shape(shape, label):
@@ -305,7 +495,10 @@ def soften(shape, edges, radius, chamfer=False):
 
 # ---------------------------------------------------------------- 作成
 def create(title, name, build):
-    """build(進み具合を伝える関数) が返す [(名前, 表示名, 形, 色), ...] を書類に入れる。取り消しは1回で済む"""
+    """build(進み具合を伝える関数) が返す [(名前, 表示名, 形, 色), ...] を書類に入れる。取り消しは1回で済む
+
+    5つ目に透け具合（0～100）を足してもよい。面のない形（線だけ）は、色を線に付ける
+    """
     doc = FreeCAD.ActiveDocument or FreeCAD.newDocument(name)
     doc.openTransaction("Create" + name)
     begin_parts(doc)
@@ -313,15 +506,23 @@ def create(title, name, build):
     try:
         with Progress.ProgressManager() as bar:
             bar.start(title=title, initial_text=t("形を計算しています...", "Calculating the shape..."))
-            for part, label, shape, color in build(lambda done, text="": bar.update(int(done), text) if text else bar.update(int(done))):
-                check_shape(shape, label)
+            for part, label, shape, color, *clear in build(lambda done, text="": bar.update(int(done), text) if text else bar.update(int(done))):
+                wires = shape is not None and not shape.isNull() and not shape.Faces and bool(shape.Edges)
+                if not wires:
+                    check_shape(shape, label)
                 obj = doc.addObject("Part::Feature", part)
                 obj.Label = label
                 obj.Shape = shape
                 view = getattr(obj, "ViewObject", None)
                 if view is not None:
                     view.ShapeColor = color
-                    view.DisplayMode = "Shaded"
+                    if wires:
+                        view.LineColor = color
+                        view.LineWidth = 1.0
+                    else:
+                        view.DisplayMode = "Shaded"
+                    if clear and clear[0]:
+                        view.Transparency = clear[0]
                 made.append(obj)
             bundle_parts(doc, title)
             doc.commitTransaction()

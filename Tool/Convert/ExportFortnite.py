@@ -14,7 +14,7 @@ import Core.FortniteFile as FortniteFile
 import Core.Progress as Progress
 import Core.RobloxFile as RobloxFile
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtCore, QtGui, QtWidgets
 from Tool.Convert.ExportCities import asset_name
 from Tool.Convert.ExportRoblox import make_meshes
@@ -23,10 +23,6 @@ from Tool.Convert.ExportVR import _write, collect, file_name, total_size
 SCALES = (1.0, 1000.0, 10.0, 0.1)
 TILE = 5.12                 # フォートナイトの床1枚（m）
 HEAVY = 2500                # 公式の目安（大きな、単純な物）
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 # ---------------------------------------------------------------- 書き出し

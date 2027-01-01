@@ -10,7 +10,7 @@ import FreeCADGui
 
 from Core.QtCompat import QtWidgets, QtCore, QtGui
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 # モードレスダイアログのGC破棄防止用モジュール参照
 _presenter_dialog_window = None
@@ -40,7 +40,7 @@ class ModelPresenterDialog(TranslatedDialog):
         lang = get_language()
         is_en = (lang == "English")
 
-        self.setWindowTitle("3D Model Presenter" if is_en else "3Dモデル演出プレゼンター")
+        self.setWindowTitle(_t("3Dモデル演出プレゼンター", "3D Model Presenter"))
         if hasattr(QtCore.Qt, "WindowType"):
             flags = QtCore.Qt.WindowType.Window | QtCore.Qt.WindowType.WindowStaysOnTopHint
         else:
@@ -70,11 +70,11 @@ class ModelPresenterDialog(TranslatedDialog):
 
         self.combo_palette = QtWidgets.QComboBox()
         self.palettes = {
-            "Studio Neutral": (0.85, 0.86, 0.88),
-            "Warm Gold": (0.96, 0.82, 0.42),
-            "Cool Silver": (0.78, 0.83, 0.90),
-            "Rose Copper": (0.90, 0.58, 0.52),
-            "Emerald Jade": (0.35, 0.76, 0.62),
+            _t("ニュートラル", "Studio Neutral"): (0.85, 0.86, 0.88),
+            _t("ゴールド", "Warm Gold"): (0.96, 0.82, 0.42),
+            _t("シルバー", "Cool Silver"): (0.78, 0.83, 0.90),
+            _t("ローズ銅", "Rose Copper"): (0.90, 0.58, 0.52),
+            _t("エメラルド", "Emerald Jade"): (0.35, 0.76, 0.62),
         }
         self.combo_palette.addItems(list(self.palettes.keys()))
         form.addRow("Palette:" if is_en else "カラーパレット:", self.combo_palette)
@@ -201,9 +201,7 @@ class ModelPresenterDialog(TranslatedDialog):
                 self._cam_snapshot = None
 
     def apply_presentation(self):
-        lang = get_language()
-        is_en = (lang == "English")
-        color = self.palettes.get(self.combo_palette.currentText(), (0.85, 0.86, 0.88))
+        color = (list(self.palettes.values()) or [(0.85, 0.86, 0.88)])[max(0, self.combo_palette.currentIndex())]
         intensity = self.slider_light.value() / 100.0
 
         # 対象オブジェクトの着色（初回のみ元色を記録）
@@ -229,17 +227,15 @@ class ModelPresenterDialog(TranslatedDialog):
                 pass
 
         FreeCADGui.updateGui()
-        self.lbl_status.setText("Style & light applied." if is_en else "カラーとライト設定を適用しました。")
+        self.lbl_status.setText(_t("カラーとライト設定を適用しました。", "Style & light applied."))
 
     def on_turntable_toggled(self, checked):
-        lang = get_language()
-        is_en = (lang == "English")
         if checked:
-            self.btn_turntable.setText("Stop Turntable" if is_en else "旋回停止")
+            self.btn_turntable.setText(_t("旋回停止", "Stop Turntable"))
             if not self.timer.isActive():
                 self.timer.start()
         else:
-            self.btn_turntable.setText("Start Turntable" if is_en else "旋回開始")
+            self.btn_turntable.setText(_t("旋回開始", "Start Turntable"))
             if self.timer.isActive():
                 self.timer.stop()
 
@@ -280,7 +276,7 @@ class ModelPresenterDialog(TranslatedDialog):
         if self.btn_turntable.isChecked():
             self.btn_turntable.blockSignals(True)
             self.btn_turntable.setChecked(False)
-            self.btn_turntable.setText("Start Turntable" if get_language() == "English" else "旋回開始")
+            self.btn_turntable.setText(_t("旋回開始", "Start Turntable"))
             self.btn_turntable.blockSignals(False)
 
         for snap in self._light_snapshots:
@@ -374,9 +370,7 @@ class Tool_ModelPresenter:
         doc = FreeCAD.activeDocument()
         if not doc:
             msg = (
-                "No active document found."
-                if lang == "English"
-                else "アクティブなドキュメントがありません。"
+                _t("アクティブなドキュメントがありません。", "No active document found.")
             )
             QtWidgets.QMessageBox.warning(
                 None, translate_text("エラー", lang), msg

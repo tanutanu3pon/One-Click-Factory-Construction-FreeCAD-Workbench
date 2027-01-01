@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text, resolve_icon_path
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -99,10 +99,8 @@ class StarfishDialog(TranslatedDialog):
     """ヒトデ設計ダイアログ"""
     def __init__(self, parent=None):
         super(StarfishDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("3D Starfish Generator" if is_en else "ヒトデ作成")
+        self.setWindowTitle(_t("ヒトデ作成", "3D Starfish Generator"))
         self.resize(420, 350)
 
         layout = QtWidgets.QFormLayout(self)
@@ -124,7 +122,7 @@ class StarfishDialog(TranslatedDialog):
         self.spin_arms = QtWidgets.QSpinBox()
         self.spin_arms.setRange(5, 12)
         self.spin_arms.setValue(5)
-        self.spin_arms.setSuffix(" 本" if not is_en else " arms")
+        self.spin_arms.setSuffix(_t(" 本", " arms"))
 
         self.spin_sway = QtWidgets.QDoubleSpinBox()
         self.spin_sway.setRange(0.0, 20.0)
@@ -133,9 +131,7 @@ class StarfishDialog(TranslatedDialog):
         self.spin_sway.setSuffix(" %")
 
         self.chk_bumps = QtWidgets.QCheckBox(
-            "Add organic tubercles (bumps) along arms"
-            if is_en
-            else "背骨と側面に大小の粒状突起（イボ）を付ける"
+            _t("背骨と側面に大小の粒状突起（イボ）を付ける", "Add organic tubercles (bumps) along arms")
         )
         self.chk_bumps.setChecked(True)
 
@@ -148,24 +144,24 @@ class StarfishDialog(TranslatedDialog):
         ])
 
         layout.addRow(
-            "<b>Overall Diameter:</b>" if is_en else "<b>全体の大きさ (外接直径):</b>",
+            _t("<b>全体の大きさ (外接直径):</b>", "<b>Overall Diameter:</b>"),
             self.spin_size
         )
         layout.addRow(
-            "<b>Species / Shape:</b>" if is_en else "<b>ヒトデの種類:</b>",
+            _t("<b>ヒトデの種類:</b>", "<b>Species / Shape:</b>"),
             self.combo_type
         )
         layout.addRow(
-            "<b>Number of Arms:</b>" if is_en else "<b>腕の本数:</b>",
+            _t("<b>腕の本数:</b>", "<b>Number of Arms:</b>"),
             self.spin_arms
         )
         layout.addRow(
-            "<b>Arm Wave (Organic Curve):</b>" if is_en else "<b>腕のうねり具合:</b>",
+            _t("<b>腕のうねり具合:</b>", "<b>Arm Wave (Organic Curve):</b>"),
             self.spin_sway
         )
         layout.addRow("", self.chk_bumps)
         layout.addRow(
-            "<b>Color:</b>" if is_en else "<b>カラー:</b>",
+            _t("<b>カラー:</b>", "<b>Color:</b>"),
             self.combo_color
         )
         layout.addRow(QtWidgets.QLabel("<hr>"))
@@ -237,7 +233,7 @@ class Tool_MakeStarfish:
             dy = yl - y_curve
             dist = math.sqrt(dx * dx + dy * dy)
 
-            # 根元から先端にかけて直線?わずかに引き締まるテーパー半径
+            # 根元から先端にかけて直線〜わずかに引き締まるテーパー半径
             rad = r_root * ((1.0 - t) ** 1.06) + r_tip * t
             d_list.append(dist - rad)
 
@@ -499,11 +495,9 @@ class Tool_MakeStarfish:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeStarfish error: {e}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create starfish:\n{e}"
-                if lang == "English"
-                else f"ヒトデの生成中にエラーが発生しました:\n{e}"
+                _t(f"ヒトデの生成中にエラーが発生しました:\n{e}", f"Failed to create starfish:\n{e}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

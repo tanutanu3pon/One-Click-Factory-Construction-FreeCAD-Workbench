@@ -15,7 +15,7 @@ import Part
 import Core.JwwFile as JwwFile
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtWidgets
 from Core.Undo import undo_step
 
@@ -23,10 +23,6 @@ MANY_TEXTS = 1000
 STYLES = {1: "Solid", 2: "Dotted", 3: "Dashed", 4: "Dashed", 5: "Dashdot", 6: "Dashdot", 7: "Dashdot", 8: "Dashdot",
           9: "Dotted", 16: "Dashdot", 17: "Dashdot", 18: "Dashed", 19: "Dashed"}
 GUIDE_LINE = 9          # 補助線（印刷されない線）
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 def _name(number):

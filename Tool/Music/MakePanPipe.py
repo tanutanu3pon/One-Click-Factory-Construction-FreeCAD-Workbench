@@ -98,15 +98,15 @@ class PanPipeDialog(Kit.KitDialog):
         super(PanPipeDialog, self).__init__(t("パンパイプ作成", "Pan Pipe Maker"), parent)
         self.base_end = Kit.memory().GetFloat("PanPipeEnd", END)
         en = 1 if t("", "en") else 0
-        self.combo_scale = self.combo(t("音階:", "Scale:"), [s[en] for s in Sound.SCALES])
+        self.combo_scale = self.combo(t("音階:", "Musical scale:"), [s[en] for s in Sound.SCALES])
         self.lowest = 60
         self.combo_first = self.combo(t("いちばん低い音:", "Lowest note:"), [
-            f"{Sound.note_name(n)}（{Sound.note_name(n, True)}）" for n in range(self.lowest, 85)], 12)
+            t(f"{Sound.note_name(n)}（{Sound.note_name(n, True)}）", f"{Sound.note_name(n)} ({Sound.note_name(n, True)})") for n in range(self.lowest, 85)], 12)
         self.spin_count = self.whole(t("管の本数:", "Number of pipes:"), 8, 2, 20, t(" 本", ""))
         self.spin_bore = self.spin(t("いちばん太い管の内径:", "Widest bore:"), 10.0, 6.0, 20.0, 0.5)
         self.chk_taper = self.check(t("高い音の管ほど細くする（高い音が鳴らしやすい）", "Make higher pipes thinner (easier to play)"), True)
         self.spin_wall = self.spin(t("壁の厚み:", "Wall thickness:"), 1.6, 1.2, 4.0, 0.2)
-        self.combo_label = self.combo(t("音の名前:", "Note names:"), [t("付けない", "None"), t("ドレミ", "Do re mi (Japanese)"), "C D E"],
+        self.combo_label = self.combo(t("音の名前:", "Note names:"), [t("付けない", "None"), t("ドレミ", "Do re mi"), "C D E"],
                                       1 if not en else 2)
         self.heading(t("音の合わせ込み", "Tuning"))
         self.spin_a4 = self.spin(t("ラ（A4）の高さ:", "A4:"), 440.0, 415.0, 466.0, 1.0, " Hz")

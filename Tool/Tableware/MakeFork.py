@@ -9,9 +9,26 @@ import FreeCADGui
 import Part
 
 from Core.QtCompat import QtWidgets, QtGui, QtCore
+import Core.Cutlery as Cutlery
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
+
+
+# 種類ごとの初めの寸法: 幅, 長さ, 厚み, 歯の数, 切り込みの深さ, 柄の長さ, 柄の幅, 柄の厚み, 先の反り
+KINDS = (None, Cutlery.BABY_FORK, Cutlery.CAKE_FORK)
+PRESETS = ((26.0, 55.0, 2.2, 4, 35.0, 125.0, 10.0, 3.2, 12.0), (22.0, 36.0, 2.6, 3, 15.0, 95.0, 15.0, 9.0, 5.0), (20.0, 42.0, 2.2, 3, 22.0, 105.0, 11.0, 3.5, 6.0))
+
+
+def kind_names():
+    return [_t("ふつうのフォーク", "Regular fork"), _t("赤ちゃん用フォーク", "Baby fork"), _t("ケーキ用フォーク", "Cake fork")]
+
+
+def kind_note(index):
+    """種類の説明"""
+    return (_t("大きさと歯の数を自由に決められる、基本の形です。", "The basic shape. Choose any size and number of tines."),
+            _t("歯は短く、先は丸くしてあります。柄は、小さな手でもにぎりやすい太さです。", "Short tines with rounded tips, and a thick handle that is easy for small hands to hold."),
+            _t("片側の歯が太く、ケーキを押し切れます。右利き用は、左側の歯が太くなります。", "One wide outer tine lets you cut through cake. It is on the left for right-handed use."))[index]
 
 
 class ForkHeadDialog(TranslatedDialog):
@@ -22,6 +39,15 @@ class ForkHeadDialog(TranslatedDialog):
         self.resize(380, 260)
 
         layout = QtWidgets.QFormLayout(self)
+
+        self.combo_kind = QtWidgets.QComboBox()
+        self.combo_kind.addItems(kind_names())
+        self.lbl_kind = QtWidgets.QLabel()
+        self.lbl_kind.setWordWrap(True)
+        self.chk_left = QtWidgets.QCheckBox(_t("左利き用にする", "Left-handed"))
+        layout.addRow("<b>" + _t("種類:", "Type:") + "</b>", self.combo_kind)
+        layout.addRow(self.lbl_kind)
+        layout.addRow(self.chk_left)
 
         self.spin_width = QtWidgets.QDoubleSpinBox()
         self.spin_width.setRange(10.0, 200.0)
@@ -59,9 +85,21 @@ class ForkHeadDialog(TranslatedDialog):
         btn_box.accepted.connect(self.accept)
         btn_box.rejected.connect(self.reject)
         layout.addRow(btn_box)
+        self.combo_kind.currentIndexChanged.connect(self.pick_kind)
+        self.pick_kind()
+
+    def pick_kind(self, *_args):
+        """種類に合わせて、寸法の初めの値を入れる"""
+        index = self.combo_kind.currentIndex()
+        for box, value in zip((self.spin_width, self.spin_length, self.spin_thick, self.spin_tines, self.spin_tine_depth), PRESETS[index]):
+            box.setValue(value)
+        self.lbl_kind.setText(kind_note(index))
+        self.chk_left.setEnabled(KINDS[index] == Cutlery.CAKE_FORK)
 
     def get_values(self):
         return {
+            "kind": self.combo_kind.currentIndex(),
+            "left_hand": self.chk_left.isChecked(),
             "width": self.spin_width.value(),
             "length": self.spin_length.value(),
             "thick": self.spin_thick.value(),
@@ -72,7 +110,7 @@ class ForkHeadDialog(TranslatedDialog):
 
 class ForkHandleDialog(TranslatedDialog):
     """【ステップ2】柄（ハンドル）と仕上げ設計ダイアログ"""
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, kind=0):
         super(ForkHandleDialog, self).__init__(parent)
         self.setWindowTitle("フォーク工場：【ステップ2】柄と仕上げ")
         self.resize(380, 220)
@@ -81,22 +119,22 @@ class ForkHandleDialog(TranslatedDialog):
 
         self.spin_h_length = QtWidgets.QDoubleSpinBox()
         self.spin_h_length.setRange(20.0, 1000.0)
-        self.spin_h_length.setValue(125.0)
+        self.spin_h_length.setValue(PRESETS[kind][5])
         self.spin_h_length.setSuffix(" mm")
 
         self.spin_h_width = QtWidgets.QDoubleSpinBox()
         self.spin_h_width.setRange(2.0, 50.0)
-        self.spin_h_width.setValue(10.0)
+        self.spin_h_width.setValue(PRESETS[kind][6])
         self.spin_h_width.setSuffix(" mm")
 
         self.spin_h_thick = QtWidgets.QDoubleSpinBox()
         self.spin_h_thick.setRange(1.0, 30.0)
-        self.spin_h_thick.setValue(3.2)
+        self.spin_h_thick.setValue(PRESETS[kind][7])
         self.spin_h_thick.setSuffix(" mm")
 
         self.spin_curve = QtWidgets.QDoubleSpinBox()
         self.spin_curve.setRange(0.0, 50.0)
-        self.spin_curve.setValue(12.0)
+        self.spin_curve.setValue(PRESETS[kind][8])
         self.spin_curve.setSuffix(" mm")
 
         self.spin_fillet = QtWidgets.QDoubleSpinBox()
@@ -109,7 +147,14 @@ class ForkHandleDialog(TranslatedDialog):
         layout.addRow("柄の最大幅（手元）:", self.spin_h_width)
         layout.addRow("柄の厚み:", self.spin_h_thick)
         layout.addRow("<b>すくい部（ヘッド）の湾曲高さ:</b>", self.spin_curve)
-        layout.addRow("<b>【仕上げ】外周の丸み (フィレットR):</b>", self.spin_fillet)
+        layout.addRow("<b>【仕上げ】外周の丸み (フィレットR):</b>" if kind == 0 else _t("歯の角の丸み:", "Tine edge radius:"), self.spin_fillet)
+        if kind:
+            notes = [_t("柄や外側の角は、すべて丸くなります。歯の間の角は、印刷したあとに紙やすりでもなめらかにしてください。", "The handle and outer edges are always rounded. Also sand the edges between the tines after printing."), Cutlery.food_note()]
+            if KINDS[kind] == Cutlery.BABY_FORK:
+                notes.insert(1, Cutlery.baby_note())
+            lbl_note = QtWidgets.QLabel("<br>".join(notes))
+            lbl_note.setWordWrap(True)
+            layout.addRow(lbl_note)
         layout.addRow(QtWidgets.QLabel("<hr>"))
 
         btn_box = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
@@ -134,8 +179,36 @@ class Tool_MakeFork:
         return {
             'Pixmap': icon_path if os.path.exists(icon_path) else "",
             'MenuText': "フォークの作成",
-            'ToolTip': "歯の先端を徐々に補足し、首元を綺麗な曲線で繋いだ本格フォークを生成します"
+            'ToolTip': "フォークを作ります。ふつうのフォークのほか、赤ちゃん用フォーク、ケーキ用フォークを選べます"
         }
+
+    def _make_special(self, doc, head, handle):
+        """赤ちゃん用・ケーキ用。角のない1つの形を作ってから、歯の間を切り抜く"""
+        p = dict(head, **handle)
+        p.update(kind=KINDS[head["kind"]], wall=head["thick"], curve=handle["curve_h"], dish=0.05 * head["width"])
+        name = kind_names()[head["kind"]]
+        bad = Cutlery.check(p)
+        if bad:
+            QtWidgets.QMessageBox.warning(None, _t("エラー", "Error"), bad)
+            return
+        doc.openTransaction("CreateFork")
+        try:
+            with Progress.ProgressManager() as bar:
+                bar.start(title=name, initial_text=_t("形を計算しています...", "Calculating the shape..."))
+                shape = Cutlery.fork(p, handle["fillet"])
+                bar.update(90)
+                Cutlery.put(doc, "Fork_Master_Model", name, shape, (0.98, 0.80, 0.50) if p["kind"] == Cutlery.BABY_FORK else (0.85, 0.85, 0.88))
+                doc.commitTransaction()
+                doc.recompute()
+                bar.update(100, _t("完了しました", "Done"))
+        except Exception as e:
+            doc.abortTransaction()
+            FreeCAD.Console.PrintError(f"Fork creation error: {str(e)}\n")
+            QtWidgets.QMessageBox.critical(None, _t("エラー", "Error"), _t(f"作成できませんでした。\n{e}", f"Could not create it.\n{e}"))
+            return
+        if FreeCADGui.activeView():
+            FreeCADGui.activeView().viewAxometric()
+            FreeCADGui.activeView().fitAll()
 
     def Activated(self):
         lang = get_language()
@@ -145,9 +218,13 @@ class Tool_MakeFork:
         if d_head.exec_() != QtWidgets.QDialog.Accepted: return
         v_head = d_head.get_values()
 
-        d_handle = ForkHandleDialog()
+        d_handle = ForkHandleDialog(kind=v_head["kind"])
         if d_handle.exec_() != QtWidgets.QDialog.Accepted: return
         v_handle = d_handle.get_values()
+
+        if KINDS[v_head["kind"]]:
+            self._make_special(doc, v_head, v_handle)
+            return
 
         w_max = v_head["width"]
         l_head = v_head["length"]
@@ -342,8 +419,8 @@ class Tool_MakeFork:
             except Exception as e:
                 doc.abortTransaction()
                 FreeCAD.Console.PrintError(f"Fork creation error: {str(e)}\n")
-                err_title = "Error" if lang == "English" else "エラー"
-                err_msg = f"An error occurred during creation:\n{str(e)}" if lang == "English" else f"生成中にエラーが発生しました:\n{str(e)}"
+                err_title = _t("エラー", "Error")
+                err_msg = _t(f"生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during creation:\n{str(e)}")
                 QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 
 

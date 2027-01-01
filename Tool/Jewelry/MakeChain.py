@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -24,10 +24,8 @@ def _exec_dialog(dlg):
 class ChainDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(ChainDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("Necklace Chain Generator" if is_en else "ネックレスチェーン生成")
+        self.setWindowTitle(_t("ネックレスチェーン生成", "Necklace Chain Generator"))
         self.resize(410, 340)
 
         layout = QtWidgets.QFormLayout(self)
@@ -68,7 +66,7 @@ class ChainDialog(TranslatedDialog):
         self.spin_count.setRange(4, 80)
         self.spin_count.setSingleStep(2)
         self.spin_count.setValue(16)
-        self.spin_count.setSuffix(" コマ" if not is_en else " links")
+        self.spin_count.setSuffix(_t(" コマ", " links"))
 
         layout.addRow("<b>チェーン種類:</b>", self.combo_style)
         layout.addRow("<b>配置形状:</b>", self.combo_layout)
@@ -254,9 +252,7 @@ class Tool_MakeChain:
             if progress_cb and (i % max(1, count // 10) == 0):
                 pct = 20 + int(65 * (i / float(count)))
                 msg = (
-                    f"Assembling chain links ({i + 1}/{count})..."
-                    if lang == "English"
-                    else f"チェーンコマを連結配置中 ({i + 1}/{count})..."
+                    _t(f"チェーンコマを連結配置中 ({i + 1}/{count})...", f"Assembling chain links ({i + 1}/{count})...")
                 )
                 progress_cb(pct, msg)
 
@@ -327,11 +323,9 @@ class Tool_MakeChain:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeChain error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create chain:\n{str(e)}"
-                if lang == "English"
-                else f"チェーンの生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"チェーンの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create chain:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

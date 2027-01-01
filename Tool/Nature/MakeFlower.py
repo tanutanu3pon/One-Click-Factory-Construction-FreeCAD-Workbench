@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -432,9 +432,7 @@ class Tool_MakeFlower:
 
         if progress_cb:
             msg = (
-                "Fusing petals and flower center into a single solid..."
-                if lang == "English"
-                else "花芯と花びらを中心で一体結合（ソリッド化）中..."
+                _t("花芯と花びらを中心で一体結合（ソリッド化）中...", "Fusing petals and flower center into a single solid...")
             )
             progress_cb(70, msg)
 
@@ -546,11 +544,9 @@ class Tool_MakeFlower:
         except Exception as e:
             doc.abortTransaction()
             FreeCAD.Console.PrintError(f"Flower creation error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"An error occurred during creation:\n{str(e)}"
-                if lang == "English"
-                else f"生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during creation:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 

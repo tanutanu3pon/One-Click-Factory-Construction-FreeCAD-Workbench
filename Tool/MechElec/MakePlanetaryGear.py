@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.Parts import begin_parts, bundle_parts
 
 # 歯先に残す平らな幅の最小値（モジュールに対する比率）
@@ -77,9 +77,7 @@ def create_gear_solid(m, z, height, internal=False, backlash=0.15, tip_relief=0.
     tip_height, _ = calc_tip_height(m, z, internal, backlash, tip_relief)
     if tip_height <= 0.0:
         raise ValueError(
-            "Gear tooth is too thin: reduce the backlash or the tip relief."
-            if get_language() == "English" else
-            "歯の先が細くなりすぎます。バックラッシ（歯のすき間）か、歯先を削る量を小さくしてください。")
+            _t("歯の先が細くなりすぎます。バックラッシ（歯のすき間）か、歯先を削る量を小さくしてください。", "Gear tooth is too thin: reduce the backlash or the tip relief."))
 
     if not internal:
         ra = r + tip_height
@@ -230,13 +228,12 @@ class PlanetaryGearAnimator(TranslatedDialog):
             self.move(x, y)
 
     def toggle_play(self, checked):
-        lang = get_language()
         if checked:
-            txt = "Pause" if lang == "English" else "一時停止"
+            txt = _t("一時停止", "Pause")
             self.btn_play.setText(txt)
             self.timer.start()
         else:
-            txt = "Play" if lang == "English" else "再生"
+            txt = _t("再生", "Play")
             self.btn_play.setText(txt)
             self.timer.stop()
 
@@ -320,45 +317,37 @@ class PlanetaryGearDialog(TranslatedDialog):
         self.init_ui()
 
     def init_ui(self):
-        lang = get_language()
         layout = QtWidgets.QVBoxLayout(self)
         tab_widget = QtWidgets.QTabWidget()
 
         tab1 = QtWidgets.QWidget()
         tab1_layout = QtWidgets.QVBoxLayout(tab1)
         
-        if lang == "English":
-            formula_text = (
-                "<div style='font-size: 125%; line-height: 1.4;'>"
-                "<b>[4 Key Design Requirements]</b><br>"
-                "1. <b>Center Distance:</b> Z<sub>ring</sub> = Z<sub>sun</sub> + 2xZ<sub>planet</sub><br>"
-                "2. <b>Equidistant Mesh:</b> (Z<sub>sun</sub> + Z<sub>ring</sub>) / N = Integer<br>"
-                "3. <b>Adjacent Clearance:</b> (Z<sub>planet</sub> + 2) &lt; (Z<sub>sun</sub> + Z<sub>planet</sub>) x sin(&pi; / N)<br>"
-                "4. <b>Internal Gear Clearance:</b> Z<sub>ring</sub> - Z<sub>planet</sub> &ge; 8<br><br>"
-                "<b>[Gear Ratio by Operating Mode]</b><br>"
-                "・Sun Input / Ring Fixed: <i>i = 1 + (Z<sub>ring</sub> / Z<sub>sun</sub>)</i><br>"
-                "・Ring Input / Sun Fixed: <i>i = 1 + (Z<sub>sun</sub> / Z<sub>ring</sub>)</i><br>"
-                "・Carrier Fixed (Reverse): <i>i = - (Z<sub>ring</sub> / Z<sub>sun</sub>)</i>"
-                "</div><hr>"
-            )
-            tab1_title = "Planetary Gear Design"
-            tab2_title = "Shaft & Base Design"
-        else:
-            formula_text = (
-                "<div style='font-size: 135%; line-height: 1.4;'>"
-                "<b>【機構成立の4大条件】</b><br>"
-                "1. <b>中心距離:</b> Z<sub>ring</sub> ＝ Z<sub>sun</sub> ＋ 2×Z<sub>planet</sub><br>"
-                "2. <b>等配条件:</b> (Z<sub>sun</sub> + Z<sub>ring</sub>) / N ＝ 整数<br>"
-                "3. <b>隣接干渉:</b> (Z<sub>planet</sub> + 2) &lt; (Z<sub>sun</sub> + Z<sub>planet</sub>) × sin(π / N)<br>"
-                "4. <b>内歯車干渉:</b> Z<sub>ring</sub> - Z<sub>planet</sub> ≧ 8<br><br>"
-                "<b>【作動モード別 減速比】</b><br>"
-                "・太陽入力/内歯固定: <i>i = 1 + (Z<sub>ring</sub> / Z<sub>sun</sub>)</i><br>"
-                "・内歯入力/太陽固定: <i>i = 1 + (Z<sub>sun</sub> / Z<sub>ring</sub>)</i><br>"
-                "・キャリア固定 (逆転): <i>i = - (Z<sub>ring</sub> / Z<sub>sun</sub>)</i>"
-                "</div><hr>"
-            )
-            tab1_title = "遊星歯車の基本設計"
-            tab2_title = "軸・台座の設計"
+        formula_text = _t(
+            "<div style='font-size: 135%; line-height: 1.4;'>"
+            "<b>【機構成立の4大条件】</b><br>"
+            "1. <b>中心距離:</b> Z<sub>ring</sub> ＝ Z<sub>sun</sub> ＋ 2×Z<sub>planet</sub><br>"
+            "2. <b>等配条件:</b> (Z<sub>sun</sub> + Z<sub>ring</sub>) / N ＝ 整数<br>"
+            "3. <b>隣接干渉:</b> (Z<sub>planet</sub> + 2) &lt; (Z<sub>sun</sub> + Z<sub>planet</sub>) × sin(π / N)<br>"
+            "4. <b>内歯車干渉:</b> Z<sub>ring</sub> - Z<sub>planet</sub> ≧ 8<br><br>"
+            "<b>【作動モード別 減速比】</b><br>"
+            "・太陽入力/内歯固定: <i>i = 1 + (Z<sub>ring</sub> / Z<sub>sun</sub>)</i><br>"
+            "・内歯入力/太陽固定: <i>i = 1 + (Z<sub>sun</sub> / Z<sub>ring</sub>)</i><br>"
+            "・キャリア固定 (逆転): <i>i = - (Z<sub>ring</sub> / Z<sub>sun</sub>)</i>"
+            "</div><hr>",
+            "<div style='font-size: 125%; line-height: 1.4;'>"
+            "<b>[4 Key Design Requirements]</b><br>"
+            "1. <b>Center Distance:</b> Z<sub>ring</sub> = Z<sub>sun</sub> + 2xZ<sub>planet</sub><br>"
+            "2. <b>Equidistant Mesh:</b> (Z<sub>sun</sub> + Z<sub>ring</sub>) / N = Integer<br>"
+            "3. <b>Adjacent Clearance:</b> (Z<sub>planet</sub> + 2) &lt; (Z<sub>sun</sub> + Z<sub>planet</sub>) x sin(&pi; / N)<br>"
+            "4. <b>Internal Gear Clearance:</b> Z<sub>ring</sub> - Z<sub>planet</sub> &ge; 8<br><br>"
+            "<b>[Gear Ratio by Operating Mode]</b><br>"
+            "・Sun Input / Ring Fixed: <i>i = 1 + (Z<sub>ring</sub> / Z<sub>sun</sub>)</i><br>"
+            "・Ring Input / Sun Fixed: <i>i = 1 + (Z<sub>sun</sub> / Z<sub>ring</sub>)</i><br>"
+            "・Carrier Fixed (Reverse): <i>i = - (Z<sub>ring</sub> / Z<sub>sun</sub>)</i>"
+            "</div><hr>")
+        tab1_title = _t("遊星歯車の基本設計", "Planetary Gear Design")
+        tab2_title = _t("軸・台座の設計", "Shaft & Base Design")
 
         info_label = QtWidgets.QLabel(formula_text)
         info_label.setWordWrap(True)
@@ -411,35 +400,30 @@ class PlanetaryGearDialog(TranslatedDialog):
         tab2 = QtWidgets.QWidget()
         tab2_layout = QtWidgets.QVBoxLayout(tab2)
         
-        if lang == "English":
-            basic_formula_text = (
-                "<div style='font-size: 125%; line-height: 1.4;'>"
-                "<b>[Standard Spur Gear Dimensions]</b> (Module: <i>m</i>, Teeth: <i>Z</i>)<br><br>"
-                "・Pitch Diameter: <i>d = m x Z</i><br>"
-                "・Tip Diameter: <i>d<sub>a</sub> = m x (Z + 2)</i><br>"
-                "・Root Diameter: <i>d<sub>f</sub> = m x (Z - 2.5)</i><br>"
-                "・Addendum: <i>h<sub>a</sub> = m</i><br>"
-                "・Dedendum: <i>h<sub>f</sub> = 1.25 x m</i><br>"
-                "・Whole Depth: <i>h = 2.25 x m</i><br>"
-                "・Circular Pitch: <i>p = &pi; x m</i><br>"
-                "・Center Distance: <i>a = m x (Z<sub>1</sub> + Z<sub>2</sub>) / 2</i>"
-                "</div><hr>"
-            )
-        else:
-            basic_formula_text = (
-                "<div style='font-size: 135%; line-height: 1.4;'>"
-                "<b>【標準平歯車の各部寸法計算】</b> (モジュール: <i>m</i>, 歯数: <i>Z</i>)<br><br>"
-                "・基準ピッチ円直径: <i>d = m × Z</i><br>"
-                "・歯先円直径: <i>d<sub>a</sub> = m × (Z + 2)</i><br>"
-                "・歯底円直径: <i>d<sub>f</sub> = m × (Z - 2.5)</i><br>"
-                "・歯末のたけ: <i>h<sub>a</sub> = m</i><br>"
-                "・歯元のたけ: <i>h<sub>f</sub> = 1.25 × m</i><br>"
-                "・全歯丈: <i>h = 2.25 × m</i><br>"
-                "・円ピッチ: <i>p = π × m</i><br>"
-                "・中心距離 (2歯車間): <i>a = m × (Z<sub>1</sub> + Z<sub>2</sub>) / 2</i><br><br>"
-                "<span style='font-size: 90%; color: #555;'>※参考: もの作りのための機械設計工学</span>"
-                "</div><hr>"
-            )
+        basic_formula_text = _t(
+            "<div style='font-size: 135%; line-height: 1.4;'>"
+            "<b>【標準平歯車の各部寸法計算】</b> (モジュール: <i>m</i>, 歯数: <i>Z</i>)<br><br>"
+            "・基準ピッチ円直径: <i>d = m × Z</i><br>"
+            "・歯先円直径: <i>d<sub>a</sub> = m × (Z + 2)</i><br>"
+            "・歯底円直径: <i>d<sub>f</sub> = m × (Z - 2.5)</i><br>"
+            "・歯末のたけ: <i>h<sub>a</sub> = m</i><br>"
+            "・歯元のたけ: <i>h<sub>f</sub> = 1.25 × m</i><br>"
+            "・全歯丈: <i>h = 2.25 × m</i><br>"
+            "・円ピッチ: <i>p = π × m</i><br>"
+            "・中心距離 (2歯車間): <i>a = m × (Z<sub>1</sub> + Z<sub>2</sub>) / 2</i><br><br>"
+            "<span style='font-size: 90%; color: #555;'>※参考: もの作りのための機械設計工学</span>"
+            "</div><hr>",
+            "<div style='font-size: 125%; line-height: 1.4;'>"
+            "<b>[Standard Spur Gear Dimensions]</b> (Module: <i>m</i>, Teeth: <i>Z</i>)<br><br>"
+            "・Pitch Diameter: <i>d = m x Z</i><br>"
+            "・Tip Diameter: <i>d<sub>a</sub> = m x (Z + 2)</i><br>"
+            "・Root Diameter: <i>d<sub>f</sub> = m x (Z - 2.5)</i><br>"
+            "・Addendum: <i>h<sub>a</sub> = m</i><br>"
+            "・Dedendum: <i>h<sub>f</sub> = 1.25 x m</i><br>"
+            "・Whole Depth: <i>h = 2.25 x m</i><br>"
+            "・Circular Pitch: <i>p = &pi; x m</i><br>"
+            "・Center Distance: <i>a = m x (Z<sub>1</sub> + Z<sub>2</sub>) / 2</i>"
+            "</div><hr>")
 
         basic_info_label = QtWidgets.QLabel(basic_formula_text)
         basic_info_label.setWordWrap(True)
@@ -545,7 +529,6 @@ class PlanetaryGearDialog(TranslatedDialog):
             )
 
     def validate_and_accept(self):
-        lang = get_language()
         z_sun = self.spin_z_sun.value()
         z_planet = self.spin_z_planet.value()
         n = self.spin_num_planets.value()
@@ -559,39 +542,25 @@ class PlanetaryGearDialog(TranslatedDialog):
                     valid_z_planets.append(zp)
                     if len(valid_z_planets) >= 5: break
             
-            if lang == "English":
-                title_err = "Error (Equidistant Mesh Failed)"
-                msg_err = (
-                    f"Planetary gears cannot be mesh-aligned with current teeth parameters!\n\n"
-                    f"Valid candidates for Planet Teeth (Z_planet):\n => {', '.join(map(str, valid_z_planets))}"
-                )
-            else:
-                title_err = "数値エラー（等配条件不可）"
-                msg_err = (
-                    f"現在の入力では遊星歯車を均等配置できません！\n\n"
-                    f"設定可能な 遊星歯数(Z_planet) の候補:\n ⇒ {', '.join(map(str, valid_z_planets))} など"
-                )
+            title_err = _t("数値エラー（等配条件不可）", "Error (Equidistant Mesh Failed)")
+            msg_err = _t(
+                f"現在の入力では遊星歯車を均等配置できません！\n\n"
+                f"設定可能な 遊星歯数(Z_planet) の候補:\n ⇒ {', '.join(map(str, valid_z_planets))} など",
+                f"Planetary gears cannot be mesh-aligned with current teeth parameters!\n\n"
+                f"Valid candidates for Planet Teeth (Z_planet):\n => {', '.join(map(str, valid_z_planets))}")
             QtWidgets.QMessageBox.warning(self, title_err, msg_err)
             return
 
         limit_val = (z_sun + z_planet) * math.sin(math.pi / n)
         if (z_planet + 2) >= limit_val:
-            if lang == "English":
-                title_err = "Error (Physical Collision)"
-                msg_err = "Adjacent planet gears will collide physically!\nPlease increase teeth or reduce planet count."
-            else:
-                title_err = "数値エラー（物理干渉）"
-                msg_err = "遊星歯車同士が物理的に衝突してしまいます！\n歯数を増やすか個数を減らしてください。"
+            title_err = _t("数値エラー（物理干渉）", "Error (Physical Collision)")
+            msg_err = _t("遊星歯車同士が物理的に衝突してしまいます！\n歯数を増やすか個数を減らしてください。", "Adjacent planet gears will collide physically!\nPlease increase teeth or reduce planet count.")
             QtWidgets.QMessageBox.warning(self, title_err, msg_err)
             return
 
         if (z_ring - z_planet) < 8:
-            if lang == "English":
-                title_err = "Error (Internal Interference)"
-                msg_err = "Difference between Ring and Planet teeth is less than 8, causing internal interference!"
-            else:
-                title_err = "数値エラー（内歯車干渉）"
-                msg_err = "内歯車と遊星歯車の歯数差が8未満のため干渉します！"
+            title_err = _t("数値エラー（内歯車干渉）", "Error (Internal Interference)")
+            msg_err = _t("内歯車と遊星歯車の歯数差が8未満のため干渉します！", "Difference between Ring and Planet teeth is less than 8, causing internal interference!")
             QtWidgets.QMessageBox.warning(self, title_err, msg_err)
             return
 
@@ -602,25 +571,20 @@ class PlanetaryGearDialog(TranslatedDialog):
 
     def check_tooth_tips(self, z_sun, z_planet, z_ring):
         """歯の厚みと遊星歯車の穴を確認する。作成してよければ True"""
-        english = get_language() == "English"
         m = self.spin_module.value()
         backlash = self.spin_backlash.value()
         tip_relief = self.spin_tip_relief.value()
         gears = [
-            ("Sun" if english else "太陽歯車", z_sun, False),
-            ("Planet" if english else "遊星歯車", z_planet, False),
-            ("Ring" if english else "内歯車", z_ring, True),
+            (_t("太陽歯車", "Sun"), z_sun, False),
+            (_t("遊星歯車", "Planet"), z_planet, False),
+            (_t("内歯車", "Ring"), z_ring, True),
         ]
 
         # 歯先カット量が大きすぎる（表示する上限は切り捨て）
         max_relief = math.floor((1.0 - MIN_ADDENDUM) * m * 100.0 + 1e-6) / 100.0
         if tip_relief > max_relief + 1e-9:
-            if english:
-                title_err = "Error (Tip Relief)"
-                msg_err = f"The tip relief is too large for this module.\nPlease set it to {max_relief:.2f} mm or less."
-            else:
-                title_err = "数値エラー（歯先カット量）"
-                msg_err = f"モジュールに対して歯先カット量が大きすぎます。\n{max_relief:.2f} mm 以下にしてください。"
+            title_err = _t("数値エラー（歯先カット量）", "Error (Tip Relief)")
+            msg_err = _t(f"モジュールに対して歯先カット量が大きすぎます。\n{max_relief:.2f} mm 以下にしてください。", f"The tip relief is too large for this module.\nPlease set it to {max_relief:.2f} mm or less.")
             QtWidgets.QMessageBox.warning(self, title_err, msg_err)
             return False
 
@@ -628,18 +592,12 @@ class PlanetaryGearDialog(TranslatedDialog):
         max_backlash = min(calc_max_backlash(m, z, internal) for _, z, internal in gears)
         max_backlash = math.floor(max_backlash * 100.0 + 1e-6) / 100.0
         if backlash > max_backlash + 1e-9:
-            if english:
-                title_err = "Error (Backlash)"
-                msg_err = (
-                    f"The backlash is too large for this module, so the teeth become too thin.\n"
-                    f"Please set it to {max_backlash:.2f} mm or less, or increase the module."
-                )
-            else:
-                title_err = "数値エラー（バックラッシ）"
-                msg_err = (
-                    f"モジュールに対してバックラッシが大きすぎるため、歯が細くなりすぎます。\n"
-                    f"{max_backlash:.2f} mm 以下にするか、モジュールを大きくしてください。"
-                )
+            title_err = _t("数値エラー（バックラッシ）", "Error (Backlash)")
+            msg_err = _t(
+                f"モジュールに対してバックラッシが大きすぎるため、歯が細くなりすぎます。\n"
+                f"{max_backlash:.2f} mm 以下にするか、モジュールを大きくしてください。",
+                f"The backlash is too large for this module, so the teeth become too thin.\n"
+                f"Please set it to {max_backlash:.2f} mm or less, or increase the module.")
             QtWidgets.QMessageBox.warning(self, title_err, msg_err)
             return False
 
@@ -647,18 +605,12 @@ class PlanetaryGearDialog(TranslatedDialog):
         hole_radius = calc_pin_diameter(m, z_planet, self.spin_carrier_shaft_dia.value()) / 2.0 + PIN_CLEARANCE
         root_radius = (m * z_planet / 2.0 - 1.25 * m) * math.cos(math.pi / z_planet)
         if hole_radius >= root_radius:
-            if english:
-                title_err = "Error (Planet Hole)"
-                msg_err = (
-                    f"The planet gear is too small for its pin hole (dia. {hole_radius * 2.0:.2f} mm).\n"
-                    f"Please increase the module or the planet teeth."
-                )
-            else:
-                title_err = "数値エラー（遊星歯車の穴）"
-                msg_err = (
-                    f"遊星歯車が小さすぎて、ピン穴（直径 {hole_radius * 2.0:.2f} mm）が歯に届いてしまいます。\n"
-                    f"モジュールか遊星歯車の歯数を大きくしてください。"
-                )
+            title_err = _t("数値エラー（遊星歯車の穴）", "Error (Planet Hole)")
+            msg_err = _t(
+                f"遊星歯車が小さすぎて、ピン穴（直径 {hole_radius * 2.0:.2f} mm）が歯に届いてしまいます。\n"
+                f"モジュールか遊星歯車の歯数を大きくしてください。",
+                f"The planet gear is too small for its pin hole (dia. {hole_radius * 2.0:.2f} mm).\n"
+                f"Please increase the module or the planet teeth.")
             QtWidgets.QMessageBox.warning(self, title_err, msg_err)
             return False
 
@@ -670,18 +622,12 @@ class PlanetaryGearDialog(TranslatedDialog):
                 trimmed.append(f"・{name}: {cut:.3f} mm")
         if trimmed:
             lines = "\n".join(trimmed)
-            if english:
-                title = "Pointed Tooth Tips"
-                msg = (
-                    f"With these values the tooth tips become pointed, so they will be shortened:\n\n{lines}\n\n"
-                    f"A smaller backlash avoids this. Create the gears anyway?"
-                )
-            else:
-                title = "歯先の確認"
-                msg = (
-                    f"この設定では歯先がとがるため、次の量だけ歯を低くして作成します。\n\n{lines}\n\n"
-                    f"バックラッシを小さくすると避けられます。このまま作成しますか？"
-                )
+            title = _t("歯先の確認", "Pointed Tooth Tips")
+            msg = _t(
+                f"この設定では歯先がとがるため、次の量だけ歯を低くして作成します。\n\n{lines}\n\n"
+                f"バックラッシを小さくすると避けられます。このまま作成しますか？",
+                f"With these values the tooth tips become pointed, so they will be shortened:\n\n{lines}\n\n"
+                f"A smaller backlash avoids this. Create the gears anyway?")
             answer = QtWidgets.QMessageBox.question(
                 self, title, msg,
                 QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
@@ -753,10 +699,8 @@ class Tool_MakePlanetaryGear:
             english = get_language() == "English"
             QtWidgets.QMessageBox.critical(
                 None,
-                "Error" if english else "エラー",
-                f"An error occurred while creating the planetary gear:\n{e}"
-                if english
-                else f"遊星ギアの生成中にエラーが発生しました:\n{e}"
+                _t("エラー", "Error"),
+                _t(f"遊星ギアの生成中にエラーが発生しました:\n{e}", f"An error occurred while creating the planetary gear:\n{e}")
             )
             return
 

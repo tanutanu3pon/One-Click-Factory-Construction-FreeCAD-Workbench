@@ -12,7 +12,7 @@ import FreeCAD
 import FreeCADGui
 
 from . import buttons, claude_config, ollama, state
-from .lang import tr
+from .lang import show, tr
 from .qt import QtCore, QtGui, QtWidgets
 
 EXAMPLES = (
@@ -201,7 +201,7 @@ class Panel(QtWidgets.QDockWidget):
         try:
             claude_config.register(path, entry)
         except claude_config.ConfigError as e:
-            state.say(str(e), True)
+            state.say(show(str(e)), True)
             return
         self.refresh_claude()
         state.say(tr("登録しました。\n\nClaudeを開き直して、例文を貼り付けてみてください。",
@@ -212,7 +212,7 @@ class Panel(QtWidgets.QDockWidget):
         try:
             done = path and claude_config.unregister(path)
         except claude_config.ConfigError as e:
-            state.say(str(e), True)
+            state.say(show(str(e)), True)
             return
         self.refresh_claude()
         state.say(tr("登録を外しました。Claudeを開き直すと反映されます。", "Unregistered. This takes effect when you reopen Claude.") if done else tr("登録はありませんでした。", "It was not registered."))
@@ -293,7 +293,7 @@ class Panel(QtWidgets.QDockWidget):
             good, bad = ollama.Client().models()
             reason = tr("使えるモデルが、まだありません。", "There are no usable models yet.")
         except ollama.OllamaError as e:
-            good, bad, reason = [], [], str(e)
+            good, bad, reason = [], [], show(str(e))
         finally:
             QtWidgets.QApplication.restoreOverrideCursor()
         self.model.addItems(good)
@@ -312,8 +312,8 @@ class Panel(QtWidgets.QDockWidget):
             if bad:
                 words += tr("<p><font color='#6E737D'>使えないモデル：<br>",
                     "<p><font color='#6E737D'>Models that cannot be used:<br>") + "<br>".join(
-                    tr(f"・{html.escape(str(n))}（{html.escape(why)}）",
-                        f"- {html.escape(str(n))} ({html.escape(why)})") for n, why in bad) + "</font></p>"
+                    tr(f"・{html.escape(str(n))}（{html.escape(show(why))}）",
+                        f"- {html.escape(str(n))} ({html.escape(show(why))})") for n, why in bad) + "</font></p>"
             self.view.setHtml(words)
         self.send_button.setEnabled(bool(good) and not self.talk.busy)
 
@@ -350,7 +350,7 @@ class Panel(QtWidgets.QDockWidget):
         if self.talk.busy:
             return
         answer = state.run_tool("undo", {})
-        self.log.append(self._note(tr("1つ戻しました。", "Undone.") if answer["ok"] else answer["error"], answer["ok"]))
+        self.log.append(self._note(tr("1つ戻しました。", "Undone.") if answer["ok"] else show(answer["error"]), answer["ok"]))
         self._draw()
 
     def clear(self):
@@ -400,17 +400,17 @@ class Panel(QtWidgets.QDockWidget):
             elif kind == "tool":
                 self._flush()
                 title, good, error = data
-                self.log.append(self._note(title + ("" if good else tr("：", ": ") + error), good))
+                self.log.append(self._note(show(title) + ("" if good else tr("：", ": ") + show(error)), good))
             elif kind == "doubt":
                 self._flush()
                 self.log.append(tr("<p><font color='#B9770E'>↻ 頼まれた形と違うため、やり直させています</font></p>",
                     "<p><font color='#B9770E'>↻ This differs from your request, so the AI is trying again</font></p>"))
             elif kind == "fact":
                 self._flush()
-                self.log.append(f"<p><font color='#1F618D'>📏 {self._plain(data)}</font></p>")
+                self.log.append(f"<p><font color='#1F618D'>📏 {self._plain(show(data))}</font></p>")
             elif kind in ("error", "stopped"):
                 self._flush()
-                self.log.append(self._note(data or tr("止めました。", "Stopped."), False))
+                self.log.append(self._note(show(data) if data else tr("止めました。", "Stopped."), False))
             elif kind == "done":
                 self._flush()
                 self.wait = ""

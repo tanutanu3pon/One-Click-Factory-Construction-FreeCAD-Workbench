@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text, resolve_icon_path
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -242,10 +242,8 @@ class ButterflyDialog(TranslatedDialog):
     """蝶（バタフライ）設計ダイアログ"""
     def __init__(self, parent=None):
         super(ButterflyDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("3D Butterfly Generator" if is_en else "蝶（バタフライ）の作成")
+        self.setWindowTitle(_t("蝶（バタフライ）の作成", "3D Butterfly Generator"))
         self.resize(445, 405)
 
         layout = QtWidgets.QFormLayout(self)
@@ -287,9 +285,7 @@ class ButterflyDialog(TranslatedDialog):
         self.spin_thick.setSuffix(" mm")
 
         self.chk_antennae = QtWidgets.QCheckBox(
-            "Include sturdy clubbed antennae"
-            if is_en
-            else "頭部にぷっくりした触角（アンテナ）を付ける"
+            _t("頭部にぷっくりした触角（アンテナ）を付ける", "Include sturdy clubbed antennae")
         )
         self.chk_antennae.setChecked(True)
 
@@ -304,28 +300,28 @@ class ButterflyDialog(TranslatedDialog):
         ])
 
         layout.addRow(
-            "<b>Wingspan (Width):</b>" if is_en else "<b>蝶の大きさ (最大横幅):</b>",
+            _t("<b>蝶の大きさ (最大横幅):</b>", "<b>Wingspan (Width):</b>"),
             self.spin_size
         )
         layout.addRow(
-            "<b>Butterfly Species:</b>" if is_en else "<b>蝶の種類:</b>",
+            _t("<b>蝶の種類:</b>", "<b>Butterfly Species:</b>"),
             self.combo_species
         )
         layout.addRow(
-            "<b>Wing Decoration:</b>" if is_en else "<b>翅（はね）の装飾:</b>",
+            _t("<b>翅（はね）の装飾:</b>", "<b>Wing Decoration:</b>"),
             self.combo_pattern
         )
         layout.addRow(
-            "<b>Wing V-Lift Angle:</b>" if is_en else "<b>翅のV字立ち上がり角度:</b>",
+            _t("<b>翅のV字立ち上がり角度:</b>", "<b>Wing V-Lift Angle:</b>"),
             self.spin_angle
         )
         layout.addRow(
-            "<b>Wing Thickness:</b>" if is_en else "<b>翅の厚み:</b>",
+            _t("<b>翅の厚み:</b>", "<b>Wing Thickness:</b>"),
             self.spin_thick
         )
         layout.addRow("", self.chk_antennae)
         layout.addRow(
-            "<b>Color:</b>" if is_en else "<b>カラー:</b>",
+            _t("<b>カラー:</b>", "<b>Color:</b>"),
             self.combo_color
         )
         layout.addRow(QtWidgets.QLabel("<hr>"))
@@ -948,11 +944,9 @@ class Tool_MakeButterfly:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeButterfly error: {e}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create butterfly:\n{e}"
-                if lang == "English"
-                else f"蝶の生成中にエラーが発生しました:\n{e}"
+                _t(f"蝶の生成中にエラーが発生しました:\n{e}", f"Failed to create butterfly:\n{e}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

@@ -13,7 +13,7 @@ import FreeCAD
 import Part
 
 from . import toolspec
-from .lang import tr
+from .lang import base, tr
 from .toolspec import ToolError
 
 V = FreeCAD.Vector
@@ -45,7 +45,7 @@ def _doc(create=False):
     doc = FreeCAD.ActiveDocument
     if doc is None:
         if not create:
-            raise ToolError(tr("開いているドキュメントがありません。", "No document is open."))
+            raise ToolError(base("開いているドキュメントがありません。", "No document is open."))
         doc = FreeCAD.newDocument("AI_Model")
     doc.UndoMode = 1
     return doc
@@ -56,11 +56,11 @@ def _find(doc, key):
     if obj is None:
         same = [o for o in doc.Objects if o.Label == key]
         if len(same) > 1:
-            raise ToolError(tr(f"「{key}」が複数あります。list_objects の name で指定してください。",
+            raise ToolError(base(f"「{key}」が複数あります。list_objects の name で指定してください。",
                 f"More than one object is called \"{key}\". Use its name from list_objects."))
         obj = same[0] if same else None
     if obj is None:
-        raise ToolError(tr(f"「{key}」が見つかりません。list_objects で名前を確かめてください。",
+        raise ToolError(base(f"「{key}」が見つかりません。list_objects で名前を確かめてください。",
             f"\"{key}\" was not found. Check the names with list_objects."))
     return obj
 
@@ -69,7 +69,7 @@ def _solid(doc, key):
     obj = _find(doc, key)
     shape = getattr(obj, "Shape", None)
     if shape is None or shape.isNull() or not shape.Solids:
-        raise ToolError(tr(f"「{key}」は立体ではありません。", f"\"{key}\" is not a solid."))
+        raise ToolError(base(f"「{key}」は立体ではありません。", f"\"{key}\" is not a solid."))
     return obj
 
 
@@ -127,14 +127,14 @@ def _finish(doc, obj, before):
     doc.recompute()
     new = _broken(doc) - before
     if new:
-        names = tr("、", ", ").join(doc.getObject(n).Label for n in sorted(new))
-        raise ToolError(tr(f"この寸法では形を作れませんでした（{names}）。", f"The shape could not be built with these sizes ({names})."))
+        names = base("、", ", ").join(doc.getObject(n).Label for n in sorted(new))
+        raise ToolError(base(f"この寸法では形を作れませんでした（{names}）。", f"The shape could not be built with these sizes ({names})."))
     if obj is not None:
         s = obj.Shape
         if s.isNull() or not s.Solids or s.Volume < 1e-6:
-            raise ToolError(tr("立体が残りませんでした。位置と大きさを見直してください。", "No solid was left. Check the position and size."))
+            raise ToolError(base("立体が残りませんでした。位置と大きさを見直してください。", "No solid was left. Check the position and size."))
         if not s.isValid():
-            raise ToolError(tr("形に破れや重なりができました。寸法を少し変えてください。", "The shape has gaps or overlaps. Change the sizes slightly."))
+            raise ToolError(base("形に破れや重なりができました。寸法を少し変えてください。", "The shape has gaps or overlaps. Change the sizes slightly."))
 
 
 def _half(obj):
@@ -158,9 +158,9 @@ def _use_diameter(kind, a):
     """直径で渡されたら半径に直す"""
     if "diameter" in a:
         if kind not in ("cylinder", "sphere"):
-            raise ToolError(tr("diameter が使えるのは cylinder と sphere だけです。", "diameter works only for cylinder and sphere."))
+            raise ToolError(base("diameter が使えるのは cylinder と sphere だけです。", "diameter works only for cylinder and sphere."))
         if "radius" in a:
-            raise ToolError(tr("radius と diameter は、どちらか1つだけにしてください。", "Give either radius or diameter, not both."))
+            raise ToolError(base("radius と diameter は、どちらか1つだけにしてください。", "Give either radius or diameter, not both."))
         a["radius"] = a.pop("diameter") / 2
 
 
@@ -192,13 +192,13 @@ def create_primitive(doc, a):
     _use_diameter(a["kind"], a)
     given = {k for k in SIZE_NAMES if k in a}
     if given != set(props):
-        raise ToolError(tr(f"{a['kind']} に必要な寸法は {'、'.join(props)} です。",
+        raise ToolError(base(f"{a['kind']} に必要な寸法は {'、'.join(props)} です。",
             f"{a['kind']} needs these sizes: {', '.join(props)}."))
     if a["kind"] == "torus" and not 0 < a["radius2"] < a["radius"]:
-        raise ToolError(tr("トーラスの radius2（太さの半径）は、0より大きく radius より小さくしてください。",
+        raise ToolError(base("トーラスの radius2（太さの半径）は、0より大きく radius より小さくしてください。",
             "radius2 of a torus (tube radius) must be greater than 0 and smaller than radius."))
     if a["kind"] == "cone" and abs(a["radius"] - a["radius2"]) < 1e-6:
-        raise ToolError(tr("上下の半径が同じときは cylinder を使ってください。", "Use cylinder when both radii are the same."))
+        raise ToolError(base("上下の半径が同じときは cylinder を使ってください。", "Use cylinder when both radii are the same."))
     obj = _add(doc, type_id, "AI_" + a["kind"], a, a["kind"])
     for k, prop in props.items():
         setattr(obj, prop, a[k])
@@ -212,10 +212,10 @@ def _face(points):
     if len(pts) > 1 and pts[0].distanceToPoint(pts[-1]) <= 1e-6:
         pts.pop()
     if len(pts) < 3:
-        raise ToolError(tr("輪郭には、異なる点が3つ以上必要です。", "An outline needs at least 3 different points."))
+        raise ToolError(base("輪郭には、異なる点が3つ以上必要です。", "An outline needs at least 3 different points."))
     face = Part.Face(Part.makePolygon(pts + [pts[0]]))
     if not face.isValid() or face.Area < 1e-6:
-        raise ToolError(tr("輪郭が交差しているか、つぶれています。点の順番を見直してください。",
+        raise ToolError(base("輪郭が交差しているか、つぶれています。点の順番を見直してください。",
             "The outline crosses itself or is flat. Check the order of the points."))
     return face
 
@@ -238,7 +238,7 @@ def create_extrusion(doc, a):
 
 def create_revolution(doc, a):
     if any(r < 0 for r, _ in a["points"]):
-        raise ToolError(tr("断面の半径は0以上にしてください。", "Profile radius must be 0 or more."))
+        raise ToolError(base("断面の半径は0以上にしてください。", "Profile radius must be 0 or more."))
     face = _face([V(r, 0, z) for r, z in a["points"]])
     obj = _feature(doc, face.revolve(V(0, 0, 0), V(0, 0, 1), 360), "AI_revolution", a, tr("回転体", "Revolution"))
     _remember(obj, a, ("points",))
@@ -249,7 +249,7 @@ def combine(doc, a):
     base = _solid(doc, a["base"])
     tools = [_solid(doc, t) for t in a["tools"]]
     if len({o.Name for o in [base] + tools}) != len(tools) + 1:
-        raise ToolError(tr("同じ立体が2回指定されています。", "The same solid is listed twice."))
+        raise ToolError(base("同じ立体が2回指定されています。", "The same solid is listed twice."))
     op = a["operation"]
     if op == "cut":
         tool = tools[0]
@@ -284,7 +284,7 @@ def _copies(shape, a):
 def repeat(doc, a):
     src = _solid(doc, a["object"])
     if a["mode"] == "linear" and V(*a.get("step", [0, 0, 0])).Length < 1e-6:
-        raise ToolError(tr("linear では step（間隔）を指定してください。", "linear needs step (the spacing)."))
+        raise ToolError(base("linear では step（間隔）を指定してください。", "linear needs step (the spacing)."))
     obj = _add(doc, "Part::Feature", "AI_repeat", a, tr("並べた形", "Pattern"))
     obj.Shape = _copies(src.Shape, a)
     _remember(obj, dict(a, object=src.Name), ("object", "mode", "count", "center", "step"))
@@ -331,13 +331,13 @@ def _edges(shape):
 def round_edges(doc, a):
     src = _solid(doc, a["object"])
     if ("edges" in a) == ("edge_numbers" in a):
-        raise ToolError(tr("edges か edge_numbers の、どちらか1つを指定してください。", "Give either edges or edge_numbers, not both."))
+        raise ToolError(base("edges か edge_numbers の、どちらか1つを指定してください。", "Give either edges or edge_numbers, not both."))
     box, usable = src.Shape.BoundBox, _edges(src.Shape)
     if "edge_numbers" in a:
         numbers = sorted(set(a["edge_numbers"]))
         wrong = set(numbers) - {i for i, _ in usable}
         if wrong:
-            raise ToolError(tr(f"丸められない縁の番号です: {sorted(wrong)}", f"These edges cannot be rounded: {sorted(wrong)}"))
+            raise ToolError(base(f"丸められない縁の番号です: {sorted(wrong)}", f"These edges cannot be rounded: {sorted(wrong)}"))
     else:
         def match(e):
             b = e.BoundBox
@@ -350,7 +350,7 @@ def round_edges(doc, a):
             return True
         numbers = [i for i, e in usable if match(e)]
     if not numbers:
-        raise ToolError(tr("当てはまる縁がありません。check_model で縁の番号を確かめてください。",
+        raise ToolError(base("当てはまる縁がありません。check_model で縁の番号を確かめてください。",
             "No matching edges. Find edge numbers with check_model."))
     fillet = a["style"] == "fillet"
     obj = _add(doc, "Part::Fillet" if fillet else "Part::Chamfer", "AI_" + a["style"], a,
@@ -370,11 +370,11 @@ def adjust_solid(doc, a):
     if sizes:
         props = next((p for t, p in KINDS.values() if t == obj.TypeId), None)
         if props is None:
-            raise ToolError(tr("この立体の寸法は直接変えられません。元になった立体を変えるか、作り直してください。",
+            raise ToolError(base("この立体の寸法は直接変えられません。元になった立体を変えるか、作り直してください。",
                 "The size of this solid cannot be changed directly. Change the solid it was made from, or rebuild it."))
         wrong = set(sizes) - set(props)
         if wrong:
-            raise ToolError(tr(f"この立体で変えられる寸法は {'、'.join(props)} です。",
+            raise ToolError(base(f"この立体で変えられる寸法は {'、'.join(props)} です。",
                 f"Sizes you can change on this solid: {', '.join(props)}."))
         for k, v in sizes.items():
             setattr(obj, props[k], v)
@@ -389,10 +389,10 @@ def adjust_solid(doc, a):
 def remove_solid(doc, a):
     obj = _find(doc, a["object"])
     if not getattr(obj, MARK, False):
-        raise ToolError(tr("利用者が作った物は、AIからは消せません。", "The AI cannot delete things the user made."))
+        raise ToolError(base("利用者が作った物は、AIからは消せません。", "The AI cannot delete things the user made."))
     users = [o.Label for o in obj.InList]
     if users:
-        raise ToolError(tr(f"「{'、'.join(users)}」に使われているため消せません。",
+        raise ToolError(base(f"「{'、'.join(users)}」に使われているため消せません。",
             f"It cannot be deleted because it is used by: {', '.join(users)}."))
     children = list(obj.OutList)
     doc.removeObject(obj.Name)
@@ -411,20 +411,20 @@ def check_model(doc, a):
     obj = _solid(doc, a["object"])
     s, notes = obj.Shape, []
     if not s.isValid():
-        notes.append(tr("形に破れや重なりがあります。", "The shape has gaps or overlaps."))
+        notes.append(base("形に破れや重なりがあります。", "The shape has gaps or overlaps."))
     if len(s.Solids) > 1:
-        notes.append(tr(f"立体が {len(s.Solids)} 個に分かれています。1つにするなら combine の fuse を使います。",
+        notes.append(base(f"立体が {len(s.Solids)} 個に分かれています。1つにするなら combine の fuse を使います。",
             f"There are {len(s.Solids)} separate solids. Use fuse in combine to join them."))
     if any(not x.isClosed() for x in s.Shells):
-        notes.append(tr("閉じていない面があります。", "Some surfaces are not closed."))
+        notes.append(base("閉じていない面があります。", "Some surfaces are not closed."))
     if abs(s.BoundBox.ZMin) > 0.001:
-        notes.append(tr(f"底面が Z={_r(s.BoundBox.ZMin)} にあります。造形時はスライスソフトで台に置いてください。",
+        notes.append(base(f"底面が Z={_r(s.BoundBox.ZMin)} にあります。造形時はスライスソフトで台に置いてください。",
             f"The bottom is at Z={_r(s.BoundBox.ZMin)}. Place it on the bed in your slicer before printing."))
     edges = [{"number": i, "length": _r(e.Length),
               "center": [_r(e.BoundBox.Center.x), _r(e.BoundBox.Center.y), _r(e.BoundBox.Center.z)],
               "size": [_r(e.BoundBox.XLength), _r(e.BoundBox.YLength), _r(e.BoundBox.ZLength)]}
              for i, e in _edges(s)]
-    return dict(_info(obj), solids=len(s.Solids), notes=notes or [tr("問題は見つかりませんでした。", "No problems found.")],
+    return dict(_info(obj), solids=len(s.Solids), notes=notes or [base("問題は見つかりませんでした。", "No problems found.")],
                 edge_count=len(edges), edges=edges[:150])
 
 
@@ -432,7 +432,7 @@ def look_at_model(doc, a):
     gui = _gui()
     view = gui.getDocument(doc.Name).ActiveView if gui else None
     if view is None or not hasattr(view, "saveImage"):
-        raise ToolError(tr("3Dビューが開いていません。", "The 3D view is not open."))
+        raise ToolError(base("3Dビューが開いていません。", "The 3D view is not open."))
     direction = a.get("direction", "isometric")
     getattr(view, "view" + direction.capitalize())()
     view.fitAll()
@@ -446,7 +446,7 @@ def look_at_model(doc, a):
     finally:
         os.remove(path)
     if not data:
-        raise ToolError(tr("画像を作れませんでした。", "The image could not be made."))
+        raise ToolError(base("画像を作れませんでした。", "The image could not be made."))
     return {"direction": direction, "image_png": base64.b64encode(data).decode("ascii")}
 
 
@@ -460,7 +460,7 @@ def export_folder():
 def _free_path(folder, name, ext):
     name = name.strip(" .")
     if not re.fullmatch(r"[\w\- ().]+", name) or re.fullmatch(r"(?i)(con|prn|aux|nul|com\d|lpt\d)(\..*)?", name):
-        raise ToolError(tr("ファイル名には、文字、数字、-、_ だけを使ってください。", "Use only letters, numbers, - and _ in the file name."))
+        raise ToolError(base("ファイル名には、文字、数字、-、_ だけを使ってください。", "Use only letters, numbers, - and _ in the file name."))
     path, n = os.path.join(folder, f"{name}.{ext}"), 2
     while os.path.exists(path):
         path, n = os.path.join(folder, f"{name}_{n}.{ext}"), n + 1
@@ -472,7 +472,7 @@ def export_model(doc, a):
     obj = None
     if fmt != "fcstd":
         if "object" not in a:
-            raise ToolError(tr("書き出す立体を object で指定してください。", "Choose the solid to export with object."))
+            raise ToolError(base("書き出す立体を object で指定してください。", "Choose the solid to export with object."))
         obj = _solid(doc, a["object"])
     folder = export_folder()
     os.makedirs(folder, exist_ok=True)
@@ -486,14 +486,14 @@ def export_model(doc, a):
     else:
         doc.saveCopy(path)
     if not os.path.isfile(path):
-        raise ToolError(tr("ファイルを書き出せませんでした。", "The file could not be written."))
+        raise ToolError(base("ファイルを書き出せませんでした。", "The file could not be written."))
     return {"saved": path, "bytes": os.path.getsize(path)}
 
 
 def undo(doc, a):
     names = list(getattr(doc, "UndoNames", []))
     if not names or not names[0].startswith("KOTOHORI: "):
-        raise ToolError(tr("直前の操作はAIのものではないため、取り消しませんでした。",
+        raise ToolError(base("直前の操作はAIのものではないため、取り消しませんでした。",
             "The last action was not done by the AI, so it was not undone."))
     doc.undo()
     doc.recompute()
@@ -542,14 +542,14 @@ def _make(name, args):
         raise
     result = _info(obj) if obj is not None else {"deleted": args["object"]}
     if name == "combine" and args["operation"] == "cut" and abs(volume - obj.Shape.Volume) < 1e-6:
-        result["warning"] = tr("切り取っても体積が変わっていません。相手の立体が重なっていない可能性があります。",
+        result["warning"] = base("切り取っても体積が変わっていません。相手の立体が重なっていない可能性があります。",
             "The volume did not change after cutting. The solids may not overlap.")
     elif name == "combine" and args["operation"] == "cut":
         b = _find(doc, args["base"]).Shape.BoundBox
         for t in args["tools"]:
             c = _find(doc, t).Shape.BoundBox
             if c.XMin < b.XMin - 1e-6 or c.YMin < b.YMin - 1e-6 or c.XMax > b.XMax + 1e-6 or c.YMax > b.YMax + 1e-6:
-                result["warning"] = tr(f"「{t}」が「{args['base']}」の横へはみ出しています。穴のつもりなら位置が違います。",
+                result["warning"] = base(f"「{t}」が「{args['base']}」の横へはみ出しています。穴のつもりなら位置が違います。",
                     f"\"{t}\" sticks out of the side of \"{args['base']}\". If it is meant to be a hole, its position is wrong.")
     gui = _gui()
     if gui is not None:
@@ -572,7 +572,7 @@ def run(name, args):
     except ToolError as e:
         message = str(e)
     except Exception as e:
-        message = tr(f"FreeCADで作れませんでした（{type(e).__name__}: {e}）。寸法や位置を変えてみてください。",
+        message = base(f"FreeCADで作れませんでした（{type(e).__name__}: {e}）。寸法や位置を変えてみてください。",
             f"FreeCAD could not build it ({type(e).__name__}: {e}). Try other sizes or positions.")
     FreeCAD.Console.PrintWarning(f"[KOTOHORI] {name}: {message}\n")
     return {"ok": False, "error": message}

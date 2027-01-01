@@ -15,7 +15,7 @@ import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.FontPicker import TextFontDialog
 from Core.ImageTrace import mask_faces
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 class Tool_Inkan:
@@ -749,11 +749,9 @@ class Tool_Inkan:
         except Exception as e:
             doc.abortTransaction()
             FreeCAD.Console.PrintError(f"Inkan creation error: {str(e)}\n")
-            err_title = "Processing Error" if lang == "English" else "加工エラー"
+            err_title = _t("加工エラー", "Processing Error")
             err_msg = (
-                f"Failed to generate stamp model.\nDetails: {translate_text(str(e), lang)}"
-                if lang == "English"
-                else f"印鑑・スタンプの生成に失敗しました。\n詳細: {str(e)}"
+                _t(f"印鑑・スタンプの生成に失敗しました。\n詳細: {str(e)}", f"Failed to generate stamp model.\nDetails: {translate_text(str(e), lang)}")
             )
             QtWidgets.QMessageBox.warning(None, err_title, err_msg)
 

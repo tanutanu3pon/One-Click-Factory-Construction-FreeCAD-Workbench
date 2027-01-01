@@ -11,7 +11,7 @@ import tempfile
 
 from Core.QtCompat import QtWidgets, QtCore, QtGui
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 # フォントDBへの重複登録（メモリリーク）を防ぐセッションキャッシュ
 # key: 正規化ファイルパス -> value: ファミリ名 (取得失敗時は None)
@@ -283,7 +283,7 @@ class TextFontDialog(TranslatedDialog):
         layout = QtWidgets.QVBoxLayout(self)
         form = QtWidgets.QFormLayout()
 
-        self.edit_text = QtWidgets.QLineEdit()
+        self.edit_text = self.make_entry()
         self.edit_text.setText(text)
         form.addRow(label, self.edit_text)
 
@@ -293,22 +293,22 @@ class TextFontDialog(TranslatedDialog):
         self.combo_font.setMinimumContentsLength(24)
         self.combo_font.setMaxVisibleItems(25)
         self.fonts_list = _scan_available_fonts(base_dir, is_en)
-        self.btn_browse_font = QtWidgets.QPushButton("..." if is_en else "参照...")
+        self.btn_browse_font = QtWidgets.QPushButton(_t("参照...", "..."))
         self.btn_browse_font.setMaximumWidth(64)
         font_row.addWidget(self.combo_font, 1)
         font_row.addWidget(self.btn_browse_font)
-        form.addRow("<b>Font:</b>" if is_en else "<b>フォント:</b>", font_row)
+        form.addRow(_t("<b>フォント:</b>", "<b>Font:</b>"), font_row)
 
         # フォントの絞り込み
         filter_row = QtWidgets.QHBoxLayout()
         self.edit_font_filter = QtWidgets.QLineEdit()
         self.edit_font_filter.setPlaceholderText(
-            "Part of the font name" if is_en else "フォント名の一部（例: 明朝、Yu、Bold）"
+            _t("フォント名の一部（例: 明朝、Yu、Bold）", "Part of the font name")
         )
-        self.chk_japanese = QtWidgets.QCheckBox("Japanese only" if is_en else "日本語対応のみ")
+        self.chk_japanese = QtWidgets.QCheckBox(_t("日本語対応のみ", "Japanese only"))
         filter_row.addWidget(self.edit_font_filter, 1)
         filter_row.addWidget(self.chk_japanese)
-        form.addRow("<b>Find Font:</b>" if is_en else "<b>フォントを探す:</b>", filter_row)
+        form.addRow(_t("<b>フォントを探す:</b>", "<b>Find Font:</b>"), filter_row)
         self.lbl_font_count = QtWidgets.QLabel("")
         form.addRow("", self.lbl_font_count)
         self._refresh_font_combo()
@@ -326,7 +326,7 @@ class TextFontDialog(TranslatedDialog):
         self.lbl_preview.setStyleSheet(
             "background-color: #ffffff; color: #222222; border: 1px solid #bbbbbb; padding: 6px;"
         )
-        form.addRow("<b>Preview:</b>" if is_en else "<b>フォントプレビュー:</b>", self.lbl_preview)
+        form.addRow(_t("<b>フォントプレビュー:</b>", "<b>Preview:</b>"), self.lbl_preview)
 
         layout.addLayout(form)
 
@@ -344,10 +344,14 @@ class TextFontDialog(TranslatedDialog):
         self.btn_browse_font.clicked.connect(self.on_browse_font)
         self.update_preview()
 
+    def make_entry(self):
+        """文字の入力欄。何行も書く道具では、差し替える"""
+        return QtWidgets.QLineEdit()
+
     def on_browse_font(self, *args):
         lang = get_language()
-        title = "Select Font File" if lang == "English" else "フォントファイルを選択"
-        filt = "Font Files (*.ttf *.otf *.ttc);;All Files (*)"
+        title = _t("フォントファイルを選択", "Select Font File")
+        filt = _t("フォントファイル", "Font files") + " (*.ttf *.otf *.ttc);;" + _t("すべてのファイル", "All files") + " (*)"
         path, _ = QtWidgets.QFileDialog.getOpenFileName(self, title, "", filt)
         if not path or not os.path.isfile(path):
             return
@@ -367,10 +371,8 @@ class TextFontDialog(TranslatedDialog):
             if not faces:
                 QtWidgets.QMessageBox.warning(
                     self,
-                    "Font Error" if lang == "English" else "フォントエラー",
-                    "This font file cannot be used."
-                    if lang == "English"
-                    else "このフォントファイルは使用できません。"
+                    _t("フォントエラー", "Font Error"),
+                    _t("このフォントファイルは使用できません。", "This font file cannot be used.")
                 )
                 return
             for face in faces:
@@ -398,7 +400,7 @@ class TextFontDialog(TranslatedDialog):
         self.combo_font.blockSignals(True)
         self.combo_font.clear()
         # 先頭は「自動」（番号 -1）
-        self.combo_font.addItem("Automatic (standard)" if get_language() == "English" else "自動（標準）", -1)
+        self.combo_font.addItem(_t("自動（標準）", "Automatic (standard)"), -1)
         new_row = None
         shown = 0
         for i, face in enumerate(self.fonts_list):
@@ -422,7 +424,7 @@ class TextFontDialog(TranslatedDialog):
 
         total = len(self.fonts_list)
         self.lbl_font_count.setText(
-            f"{shown} of {total} fonts" if get_language() == "English" else f"{shown} / {total} 書体を表示中"
+            _t(f"{shown} / {total} 書体を表示中", f"{shown} of {total} fonts")
         )
 
     def _on_font_filter_changed(self, *args):
@@ -466,13 +468,12 @@ class TextFontDialog(TranslatedDialog):
         self.lbl_preview.setText(text)
 
     def validate_and_accept(self):
-        is_en = (get_language() == "English")
         text = self.edit_text.text()
         if not text.strip():
             QtWidgets.QMessageBox.warning(
                 self,
-                "Input Error" if is_en else "入力エラー",
-                "Please enter at least one character." if is_en else "文字を1文字以上入力してください。"
+                _t("入力エラー", "Input Error"),
+                _t("文字を1文字以上入力してください。", "Please enter at least one character.")
             )
             return
 
@@ -485,10 +486,8 @@ class TextFontDialog(TranslatedDialog):
         if not font_path or not os.path.isfile(font_path):
             QtWidgets.QMessageBox.warning(
                 self,
-                "Font Error" if is_en else "フォントエラー",
-                "No valid font file is selected. Please select a .ttf/.otf/.ttc file."
-                if is_en
-                else "有効なフォントファイルが見つかりません。「参照...」から .ttf / .otf / .ttc ファイルを選択してください。"
+                _t("フォントエラー", "Font Error"),
+                _t("有効なフォントファイルが見つかりません。「参照...」から .ttf / .otf / .ttc ファイルを選択してください。", "No valid font file is selected. Please select a .ttf/.otf/.ttc file.")
             )
             return
 
@@ -497,12 +496,10 @@ class TextFontDialog(TranslatedDialog):
             shown = missing[:20] + ("..." if len(missing) > 20 else "")
             answer = QtWidgets.QMessageBox.question(
                 self,
-                "Missing Characters" if is_en else "文字の確認",
-                f"The selected font does not contain these characters:\n\n{shown}\n\n"
-                "They will be missing or replaced by a box. Create anyway?"
-                if is_en
-                else f"選んだフォントには、次の文字が入っていません。\n\n{shown}\n\n"
-                "この文字は出ないか、四角の記号になります。このまま作成しますか？",
+                _t("文字の確認", "Missing Characters"),
+                _t(f"選んだフォントには、次の文字が入っていません。\n\n{shown}\n\n"
+                "この文字は出ないか、四角の記号になります。このまま作成しますか？", f"The selected font does not contain these characters:\n\n{shown}\n\n"
+                "They will be missing or replaced by a box. Create anyway?"),
                 QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
                 QtWidgets.QMessageBox.No
             )

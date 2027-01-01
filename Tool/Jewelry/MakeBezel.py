@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.Parts import begin_parts, bundle_parts
 
 
@@ -25,10 +25,8 @@ def _exec_dialog(dlg):
 class BezelDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(BezelDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("Gem Setting (Prong & Bezel)" if is_en else "石座（爪留め・覆輪）作成")
+        self.setWindowTitle(_t("石座（爪留め・覆輪）作成", "Gem Setting (Prong & Bezel)"))
         self.resize(400, 310)
 
         layout = QtWidgets.QFormLayout(self)
@@ -61,9 +59,7 @@ class BezelDialog(TranslatedDialog):
         self.spin_wall.setSuffix(" mm")
 
         self.chk_guide_gem = QtWidgets.QCheckBox(
-            "Also create translucent reference gemstone"
-            if is_en
-            else "位置合わせ用の仮宝石ガイド（半透明）も生成する"
+            _t("位置合わせ用の仮宝石ガイド（半透明）も生成する", "Also create translucent reference gemstone")
         )
         self.chk_guide_gem.setChecked(True)
 
@@ -311,11 +307,9 @@ class Tool_MakeBezel:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeBezel error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create gem setting:\n{str(e)}"
-                if lang == "English"
-                else f"石座の生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"石座の生成中にエラーが発生しました:\n{str(e)}", f"Failed to create gem setting:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

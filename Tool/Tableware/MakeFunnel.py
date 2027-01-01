@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -24,10 +24,8 @@ def _exec_dialog(dlg):
 class FunnelDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(FunnelDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("Funnel Generator" if is_en else "漏斗（じょうご）作成")
+        self.setWindowTitle(_t("漏斗（じょうご）作成", "Funnel Generator"))
         self.resize(400, 340)
 
         layout = QtWidgets.QFormLayout(self)
@@ -63,16 +61,12 @@ class FunnelDialog(TranslatedDialog):
         self.spin_wall.setSuffix(" mm")
 
         self.chk_air_rib = QtWidgets.QCheckBox(
-            "Add 3 outer air-vent ribs (prevents airlock)"
-            if is_en
-            else "ノズル外側に空気抜きリブ (3本) を付ける"
+            _t("ノズル外側に空気抜きリブ (3本) を付ける", "Add 3 outer air-vent ribs (prevents airlock)")
         )
         self.chk_air_rib.setChecked(True)
 
         self.chk_tab = QtWidgets.QCheckBox(
-            "Add side hanging tab with hole"
-            if is_en
-            else "フチに吊り下げ用サイドタブ（フック穴付き）を付ける"
+            _t("フチに吊り下げ用サイドタブ（フック穴付き）を付ける", "Add side hanging tab with hole")
         )
         self.chk_tab.setChecked(True)
 
@@ -323,11 +317,9 @@ class Tool_MakeFunnel:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeFunnel error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create funnel:\n{str(e)}"
-                if lang == "English"
-                else f"漏斗の生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"漏斗の生成中にエラーが発生しました:\n{str(e)}", f"Failed to create funnel:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

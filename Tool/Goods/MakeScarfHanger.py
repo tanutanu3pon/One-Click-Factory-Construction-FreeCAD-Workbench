@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -24,11 +24,9 @@ def _exec_dialog(dlg):
 class ScarfHangerDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(ScarfHangerDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
         self.setWindowTitle(
-            "Scarf & Tie Hanger Generator" if is_en else "スカーフ・ネクタイハンガー作成"
+            _t("スカーフ・ネクタイハンガー作成", "Scarf & Tie Hanger Generator")
         )
         self.resize(410, 340)
 
@@ -44,7 +42,7 @@ class ScarfHangerDialog(TranslatedDialog):
         self.spin_count = QtWidgets.QSpinBox()
         self.spin_count.setRange(2, 5)
         self.spin_count.setValue(3)
-        self.spin_count.setSuffix(" 列" if not is_en else " cols")
+        self.spin_count.setSuffix(_t(" 列", " cols"))
 
         self.lbl_size = QtWidgets.QLabel("<b>1つのリング内径:</b>")
         self.spin_size = QtWidgets.QDoubleSpinBox()
@@ -66,9 +64,7 @@ class ScarfHangerDialog(TranslatedDialog):
         self.spin_hook.setSuffix(" mm")
 
         self.chk_grip = QtWidgets.QCheckBox(
-            "Add anti-slip bead ribs on rings/bars"
-            if is_en
-            else "ズレ落ち防止の滑り止めビード節を付ける"
+            _t("ズレ落ち防止の滑り止めビード節を付ける", "Add anti-slip bead ribs on rings/bars")
         )
         self.chk_grip.setChecked(True)
 
@@ -92,13 +88,12 @@ class ScarfHangerDialog(TranslatedDialog):
 
     def _on_style_changed(self, *args):
         idx = self.combo_style.currentIndex()
-        is_en = (get_language() == "English")
         if idx == 0:
             self.lbl_count.setText(translate_text("<b>横並びの輪の数 (2段で計2倍):</b>", get_language()))
             self.lbl_size.setText(translate_text("<b>1つのリング内径:</b>", get_language()))
             self.spin_count.setRange(2, 5)
             self.spin_count.setValue(3)
-            self.spin_count.setSuffix(" 列" if not is_en else " cols")
+            self.spin_count.setSuffix(_t(" 列", " cols"))
             self.spin_size.setRange(38.0, 90.0)
             self.spin_size.setValue(58.0)
         else:
@@ -106,7 +101,7 @@ class ScarfHangerDialog(TranslatedDialog):
             self.lbl_size.setText(translate_text("<b>バーの有効長さ (幅):</b>", get_language()))
             self.spin_count.setRange(3, 8)
             self.spin_count.setValue(5)
-            self.spin_count.setSuffix(" 段" if not is_en else " bars")
+            self.spin_count.setSuffix(_t(" 段", " bars"))
             self.spin_size.setRange(90.0, 260.0)
             self.spin_size.setValue(165.0)
 
@@ -659,11 +654,9 @@ class Tool_MakeScarfHanger:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeScarfHanger error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create scarf/tie hanger:\n{str(e)}"
-                if lang == "English"
-                else f"ハンガーの生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"ハンガーの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create scarf/tie hanger:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

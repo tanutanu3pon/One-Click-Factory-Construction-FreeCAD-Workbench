@@ -18,8 +18,9 @@ import Mesh
 
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
+import Core.SimaFile as SimaFile
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.PackageInstaller import ensure_packages
 
 _NS_MAIN = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
@@ -66,7 +67,7 @@ def _first_sheet_path(z):
     raise ValueError("ワークシートが見つかりません。 / No worksheet was found.")
 
 
-def _read_xlsx_rows(file_path):
+def _read_xlsx_rows(file_path, wide=3):
     """空欄のセルは保存されないため、セル番地から列を特定して読み込む"""
     rows = []
     with zipfile.ZipFile(file_path, "r") as z:
@@ -84,14 +85,14 @@ def _read_xlsx_rows(file_path):
                 if row.tag != f"{_NS_MAIN}row":
                     continue
                 row_no = int(row.get("r") or row_no + 1)
-                vals = ["", "", ""]
+                vals = [""] * wide
                 next_col = 0
                 for c in row.findall(f"{_NS_MAIN}c"):
                     col = _column_index(c.get("r"))
                     if col is None:
                         col = next_col
                     next_col = col + 1
-                    if col > 2:
+                    if col >= wide:
                         continue
                     if c.get("t") == "inlineStr":
                         vals[col] = "".join(t.text or "" for t in c.iter(f"{_NS_MAIN}t"))
@@ -139,6 +140,11 @@ def _read_text_rows(file_path):
     return rows
 
 
+def read_rows(file_path, wide=3):
+    """エクセルの左から wide 列を、行ごとの一覧で返す（ほかのツールからも使う）"""
+    return [cells for _, cells in _read_xlsx_rows(file_path, wide)]
+
+
 def _to_number(text):
     """'1,234.5' や全角数字も数値にする。数値でなければ None"""
     s = str(text).strip().replace(",", "").replace("，", "").replace("－", "-").replace("−", "-")
@@ -162,6 +168,9 @@ def load_points(file_path):
             "旧形式の .xls は読み込めません。.xlsx または .csv で保存し直してください。\n"
             "The old .xls format is not supported. Please save it as .xlsx or .csv."
         )
+    if ext == ".sim":                           # 測量データ（SIMA）。標高のない点は使えない
+        data = SimaFile.read_file(file_path)
+        return [p[1:] for p in data.points if p[3] is not None], [i for i, p in enumerate(data.points, 1) if p[3] is None]
     rows = _read_xlsx_rows(file_path) if ext in (".xlsx", ".xlsm") else _read_text_rows(file_path)
 
     points, skipped = [], []
@@ -226,7 +235,7 @@ class ExcelSurfaceDialog(TranslatedDialog):
     def __init__(self, file_path, points, skipped, parent=None):
         super(ExcelSurfaceDialog, self).__init__(parent)
         is_en = (get_language() == "English")
-        self.setWindowTitle("Create Surface from Coordinates" if is_en else "座標からサーフェスを作成")
+        self.setWindowTitle(_t("座標からサーフェスを作成", "Create Surface from Coordinates"))
         self.resize(480, 280)
         layout = QtWidgets.QFormLayout(self)
 
@@ -235,13 +244,13 @@ class ExcelSurfaceDialog(TranslatedDialog):
             for i, name in enumerate("ABC")
         ]
         info = [os.path.basename(file_path)]
-        info.append(f"{len(points):,} points" if is_en else f"{len(points):,} 点")
+        info.append(_t(f"{len(points):,} 点", f"{len(points):,} points"))
         info += spans
         if skipped:
-            info.append(f"Skipped rows: {len(skipped)}" if is_en else f"読み飛ばした行: {len(skipped)} 行")
+            info.append(_t(f"読み飛ばした行: {len(skipped)} 行", f"Skipped rows: {len(skipped)}"))
         lbl = QtWidgets.QLabel("\n".join(info))
         lbl.setWordWrap(True)
-        layout.addRow("Data:" if is_en else "データ:", lbl)
+        layout.addRow(_t("データ:", "Data:"), lbl)
 
         self.combo_unit = QtWidgets.QComboBox()
         self.combo_unit.addItems(
@@ -249,7 +258,7 @@ class ExcelSurfaceDialog(TranslatedDialog):
             if is_en
             else ["メートル (測量・土木データ)", "ミリメートル (CADデータ)"]
         )
-        layout.addRow("Unit:" if is_en else "座標の単位:", self.combo_unit)
+        layout.addRow(_t("座標の単位:", "Unit:"), self.combo_unit)
 
         self.combo_axis = QtWidgets.QComboBox()
         self.combo_axis.addItems(
@@ -257,21 +266,24 @@ class ExcelSurfaceDialog(TranslatedDialog):
             if is_en
             else ["A列=横(東)・B列=縦(北)  数学座標・CAD", "A列=X(北)・B列=Y(東)  測量座標・平面直角座標"]
         )
-        layout.addRow("Axes:" if is_en else "座標軸の向き:", self.combo_axis)
+        layout.addRow(_t("座標軸の向き:", "Axes:"), self.combo_axis)
+
+        if file_path.lower().endswith(".sim"):          # SIMA は、いつも測量座標で m
+            self.combo_axis.setCurrentIndex(1)
+            self.combo_axis.setEnabled(False)
+            self.combo_unit.setEnabled(False)
 
         self.spin_gap = QtWidgets.QDoubleSpinBox()
         self.spin_gap.setRange(0.0, 1000.0)
         self.spin_gap.setDecimals(2)
         self.spin_gap.setSingleStep(1.0)
         self.spin_gap.setValue(0.0)
-        self.spin_gap.setSuffix(" m (0 = auto)" if is_en else " m (0 = 自動)")
+        self.spin_gap.setSuffix(_t(" m (0 = 自動)", " m (0 = auto)"))
         self.spin_gap.setToolTip(
-            "Points farther apart than this are not connected along the outline. "
-            "Decrease it if concave areas are filled; increase it if edges are missing."
-            if is_en
-            else "外周で、これより離れた点どうしは結びません。凹んだ部分が埋まる場合は小さく、端が欠ける場合は大きくします。"
+            _t("外周で、これより離れた点どうしは結びません。凹んだ部分が埋まる場合は小さく、端が欠ける場合は大きくします。", "Points farther apart than this are not connected along the outline. "
+            "Decrease it if concave areas are filled; increase it if edges are missing.")
         )
-        layout.addRow("Max. gap on outline:" if is_en else "外周の最大点間隔:", self.spin_gap)
+        layout.addRow(_t("外周の最大点間隔:", "Max. gap on outline:"), self.spin_gap)
 
         btn_box = QtWidgets.QDialogButtonBox(
             QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel
@@ -314,17 +326,15 @@ class Tool_MakeExcelSurface:
 
         QtWidgets.QMessageBox.information(
             None,
-            "Information" if is_en else "ご案内",
-            "Select an Excel (.xlsx) or CSV/TXT file.\nColumns A, B and C must contain the coordinates."
-            if is_en
-            else "エクセル（.xlsx）または CSV / TXT ファイルを選択します。\n"
-                 "A列・B列に平面座標、C列に標高を入力してください。"
+            _t("ご案内", "Information"),
+            _t("エクセル（.xlsx）、CSV / TXT、SIMA（.sim）のファイルを選択します。\n"
+                 "エクセルとCSVは、A列・B列に平面座標、C列に標高を入力してください。\nSIMAは、標高の入った点をそのまま使います。", "Select an Excel (.xlsx), CSV/TXT or SIMA (.sim) file.\nIn Excel and CSV, columns A, B and C must contain the coordinates.")
         )
         file_path, _ = QtWidgets.QFileDialog.getOpenFileName(
             None,
-            "Select Coordinate Data" if is_en else "座標データを選択",
+            _t("座標データを選択", "Select Coordinate Data"),
             "",
-            "Excel / CSV / TXT (*.xlsx *.xlsm *.csv *.txt);;All Files (*)"
+            "Excel / CSV / TXT / SIMA (*.xlsx *.xlsm *.csv *.txt *.sim);;All Files (*)"
         )
         if not file_path:
             return
@@ -336,16 +346,14 @@ class Tool_MakeExcelSurface:
             FreeCAD.Console.PrintError(f"Coordinate file error: {e}\n")
             self._show_error(
                 is_en,
-                f"Could not read the file:\n{e}" if is_en else f"ファイルを読み込めませんでした:\n{e}"
+                _t(f"ファイルを読み込めませんでした:\n{e}", f"Could not read the file:\n{e}")
             )
             return
 
         if len(points) < 3:
             self._show_error(
                 is_en,
-                "At least 3 valid points are required.\nPlease check the numbers in columns A, B and C."
-                if is_en
-                else "有効な座標が3点以上ありません。\nA列・B列・C列に数値が入力されているか確認してください。"
+                _t("有効な座標が3点以上ありません。\nA列・B列・C列に数値が入力されているか（SIMAは、標高の入った点があるか）確認してください。", "At least 3 valid points are required.\nPlease check the numbers in columns A, B and C (SIMA: points with elevation).")
             )
             return
 
@@ -382,15 +390,13 @@ class Tool_MakeExcelSurface:
                 rank_xy = xyz[:, :2] - xyz[:, :2].mean(axis=0)
                 if len(xyz) < 3 or np.linalg.matrix_rank(rank_xy, tol=1e-3) < 2:
                     raise ValueError(
-                        "All points lie on a single line." if is_en
-                        else "すべての点が一直線上にあるため、面を作れません。"
+                        _t("すべての点が一直線上にあるため、面を作れません。", "All points lie on a single line.")
                     )
 
                 tri, gap = build_terrain_tin(xyz, vals["max_gap_mm"])
                 if len(tri) == 0:
                     raise ValueError(
-                        "No faces were created. Please increase the maximum gap." if is_en
-                        else "面を作れませんでした。「外周の最大点間隔」を大きくしてください。"
+                        _t("面を作れませんでした。「外周の最大点間隔」を大きくしてください。", "No faces were created. Please increase the maximum gap.")
                     )
 
                 bar.update(70, translate_text("サーフェス（メッシュ）を計算中...", lang))
@@ -409,8 +415,7 @@ class Tool_MakeExcelSurface:
             FreeCAD.Console.PrintError(f"Excel surface error: {e}\n")
             self._show_error(
                 is_en,
-                f"An error occurred during processing:\n{e}" if is_en
-                else f"処理中にエラーが発生しました:\n{e}"
+                _t(f"処理中にエラーが発生しました:\n{e}", f"An error occurred during processing:\n{e}")
             )
             return
 
@@ -464,7 +469,7 @@ class Tool_MakeExcelSurface:
             lines += ["", "外周の形が正しいか、3D画面で確認してください。"]
 
         QtWidgets.QMessageBox.information(
-            None, "Completed" if is_en else "完了", "\n".join(lines)
+            None, _t("完了", "Completed"), "\n".join(lines)
         )
 
 

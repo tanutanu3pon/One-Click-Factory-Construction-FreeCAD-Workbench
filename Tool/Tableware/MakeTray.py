@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -24,10 +24,8 @@ def _exec_dialog(dlg):
 class TrayDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(TrayDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("Serving Tray Generator" if is_en else "お盆・サービングトレイ作成")
+        self.setWindowTitle(_t("お盆・サービングトレイ作成", "Serving Tray Generator"))
         self.resize(400, 350)
 
         layout = QtWidgets.QFormLayout(self)
@@ -78,7 +76,7 @@ class TrayDialog(TranslatedDialog):
         ])
 
         self.chk_handles = QtWidgets.QCheckBox(
-            "Add side handle cutouts" if is_en else "左右のフチに持ち手くり抜き穴を開ける"
+            _t("左右のフチに持ち手くり抜き穴を開ける", "Add side handle cutouts")
         )
         self.chk_handles.setChecked(True)
 
@@ -361,11 +359,9 @@ class Tool_MakeTray:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeTray error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create serving tray:\n{str(e)}"
-                if lang == "English"
-                else f"お盆・トレイの生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"お盆・トレイの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create serving tray:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

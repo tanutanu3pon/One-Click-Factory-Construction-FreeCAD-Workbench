@@ -16,7 +16,7 @@ import Core.JwwFile as JwwFile
 import Core.Progress as Progress
 import Core.Silhouette as Silhouette
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtCore, QtGui, QtWidgets
 from Tool.Convert.ExportVR import _mesh_of, _place_of, collect, file_name
 
@@ -27,10 +27,6 @@ EXACT = ("Plane", "Cylinder", "Cone", "Sphere", "Toroid")       # FreeCAD の投
 # 見る向き: 画面の右, 画面の上, 手前（FreeCAD の向き）
 VIEWS = {"top": ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "front": ((1, 0, 0), (0, 0, 1), (0, -1, 0)),
          "right": ((0, 1, 0), (0, 0, 1), (1, 0, 0))}
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 # ---------------------------------------------------------------- 図形を取り出す

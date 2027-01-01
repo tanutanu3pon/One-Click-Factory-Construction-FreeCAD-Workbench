@@ -15,7 +15,7 @@ import Core.BlockWorld as BlockWorld
 import Core.Progress as Progress
 import Core.VoxFile as VoxFile
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtCore, QtGui, QtWidgets
 from Tool.Convert.ExportMinecraft import make_bodies
 from Tool.Convert.ExportVR import collect, file_name, total_size
@@ -23,10 +23,6 @@ from Tool.Convert.ExportVR import collect, file_name, total_size
 LIMIT = 512                 # 一辺のマスの上限
 ROOM = 30000000             # 全体のマスの上限（計算の時間とメモリーのため）
 MAX_ROWS = 40               # 部品ごとに材質を選べる数
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 def mods_folder():

@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text, resolve_icon_path
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -67,10 +67,8 @@ class LeafTrayDialog(TranslatedDialog):
     """葉っぱトレイ設計ダイアログ"""
     def __init__(self, parent=None):
         super(LeafTrayDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("3D Leaf Tray Generator" if is_en else "葉っぱトレイの作成")
+        self.setWindowTitle(_t("葉っぱトレイの作成", "3D Leaf Tray Generator"))
         self.resize(440, 400)
 
         layout = QtWidgets.QFormLayout(self)
@@ -105,16 +103,12 @@ class LeafTrayDialog(TranslatedDialog):
         self.spin_thick.setSuffix(" mm")
 
         self.chk_veins = QtWidgets.QCheckBox(
-            "Add raised leaf veins inside the tray"
-            if is_en
-            else "トレイ内側に立体的な葉脈（レリーフ）を付ける"
+            _t("トレイ内側に立体的な葉脈（レリーフ）を付ける", "Add raised leaf veins inside the tray")
         )
         self.chk_veins.setChecked(True)
 
         self.chk_flat_base = QtWidgets.QCheckBox(
-            "Flatten bottom for stable placement / 3D printing"
-            if is_en
-            else "底面をわずかに平らにしてガタつき防止・安定設置する"
+            _t("底面をわずかに平らにしてガタつき防止・安定設置する", "Flatten bottom for stable placement / 3D printing")
         )
         self.chk_flat_base.setChecked(True)
 
@@ -129,25 +123,25 @@ class LeafTrayDialog(TranslatedDialog):
         ])
 
         layout.addRow(
-            "<b>Tray Length / Size:</b>" if is_en else "<b>トレイの大きさ (最大寸法):</b>",
+            _t("<b>トレイの大きさ (最大寸法):</b>", "<b>Tray Length / Size:</b>"),
             self.spin_size
         )
         layout.addRow(
-            "<b>Leaf Species:</b>" if is_en else "<b>葉っぱの種類:</b>",
+            _t("<b>葉っぱの種類:</b>", "<b>Leaf Species:</b>"),
             self.combo_species
         )
         layout.addRow(
-            "<b>Bowl Depth:</b>" if is_en else "<b>トレイの深さ (反り高さ):</b>",
+            _t("<b>トレイの深さ (反り高さ):</b>", "<b>Bowl Depth:</b>"),
             self.spin_depth
         )
         layout.addRow(
-            "<b>Wall Thickness:</b>" if is_en else "<b>トレイの厚み:</b>",
+            _t("<b>トレイの厚み:</b>", "<b>Wall Thickness:</b>"),
             self.spin_thick
         )
         layout.addRow("", self.chk_veins)
         layout.addRow("", self.chk_flat_base)
         layout.addRow(
-            "<b>Color:</b>" if is_en else "<b>カラー:</b>",
+            _t("<b>カラー:</b>", "<b>Color:</b>"),
             self.combo_color
         )
         layout.addRow(QtWidgets.QLabel("<hr>"))
@@ -756,11 +750,9 @@ class Tool_MakeLeafTray:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeLeafTray error: {e}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create leaf tray:\n{e}"
-                if lang == "English"
-                else f"葉っぱトレイの生成中にエラーが発生しました:\n{e}"
+                _t(f"葉っぱトレイの生成中にエラーが発生しました:\n{e}", f"Failed to create leaf tray:\n{e}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

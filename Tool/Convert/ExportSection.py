@@ -18,14 +18,10 @@ import Core.Progress as Progress
 import Core.Silhouette as Silhouette
 from Core.Controller import TranslatedDialog
 from Core.JwwFile import arc_points
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtCore, QtGui, QtWidgets
 from Tool.Convert.ExportJWW import collect_shapes, edge_figures
 from Tool.Convert.ExportVR import _mesh_of, _place_of, file_name
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 # ---------------------------------------------------------------- 切る

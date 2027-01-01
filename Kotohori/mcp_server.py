@@ -14,13 +14,13 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import toolspec  # noqa: E402
-from lang import tr  # noqa: E402
+from lang import ai  # noqa: E402
 
 NEW = "2026-07-28"                                  # 握手なしの新しい方式
 OLD = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]   # 最初に握手する方式
 META = "io.modelcontextprotocol/"
 INFO = {"name": "kotohori", "title": "KOTOHORI", "version": toolspec.VERSION}
-NOT_RUNNING = (tr("FreeCADにつながりません。FreeCADを開き、KOTOHORIの「Claudeとつなぐ」の画面で"
+NOT_RUNNING = (ai("FreeCADにつながりません。FreeCADを開き、KOTOHORIの「Claudeとつなぐ」の画面で"
                "「連携を開始」を押してから、もう一度試してください。",
     "Cannot reach FreeCAD. Open FreeCAD, press \"Start link\" on the \"Connect Claude\" page of KOTOHORI, and try again."))
 
@@ -46,7 +46,7 @@ def ask_freecad(session_path, request, timeout=150):
             raise OSError("no answer")
         return json.loads(line.decode("utf-8"))
     except socket.timeout:
-        return {"ok": False, "error": tr("FreeCADの返事に時間がかかっています。画面を確かめてください。",
+        return {"ok": False, "error": ai("FreeCADの返事に時間がかかっています。画面を確かめてください。",
             "FreeCAD is taking a long time to answer. Check its screen.")}
     except (OSError, ValueError, KeyError):
         return {"ok": False, "error": NOT_RUNNING}
@@ -61,7 +61,7 @@ def call_tool(session_path, params):
     except toolspec.ToolError as e:
         answer = {"ok": False, "error": str(e)}
     if not answer.get("ok"):
-        return {"content": [{"type": "text", "text": answer.get("error", tr("失敗しました。", "It failed."))}], "isError": True}
+        return {"content": [{"type": "text", "text": answer.get("error", ai("失敗しました。", "It failed."))}], "isError": True}
     result = dict(answer["result"])
     image = result.pop("image_png", None)
     content = [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}]
@@ -125,7 +125,7 @@ def reply_to(session_path, line):
 
 def main():
     if len(sys.argv) < 2:
-        print(tr("使い方: python mcp_server.py <接続情報のファイル> [--check]",
+        print(ai("使い方: python mcp_server.py <接続情報のファイル> [--check]",
             "Usage: python mcp_server.py <session file> [--check]"), file=sys.stderr)
         return 2
     session_path = sys.argv[1]

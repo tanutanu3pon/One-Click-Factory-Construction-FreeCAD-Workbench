@@ -13,7 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.ImageTrace import drop_background, mask_faces
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.PackageInstaller import ensure_packages
 
 
@@ -22,7 +22,6 @@ class Image3DDialog(TranslatedDialog):
         super(Image3DDialog, self).__init__(parent)
         self._cv2 = cv2_mod
         self._np = np_mod
-        lang = get_language()
 
         self.setWindowTitle("カラー画像3Dセグメント成形")
         self.resize(400, 290)
@@ -79,7 +78,7 @@ class Image3DDialog(TranslatedDialog):
         self.spin_colors = QtWidgets.QSpinBox()
         self.spin_colors.setRange(2, 10)
         self.spin_colors.setValue(5)
-        self.spin_colors.setSuffix(" colors" if lang == "English" else " 色")
+        self.spin_colors.setSuffix(_t(" 色", " colors"))
         layout.addRow("<b>4. 分割色数:</b>", self.spin_colors)
 
         layout.addRow(QtWidgets.QLabel("<hr>"))
@@ -92,7 +91,7 @@ class Image3DDialog(TranslatedDialog):
         )
         self.btn_segment.clicked.connect(self.accept)
 
-        self.btn_cancel = QtWidgets.QPushButton("Cancel" if lang == "English" else "キャンセル")
+        self.btn_cancel = QtWidgets.QPushButton(_t("キャンセル", "Cancel"))
         self.btn_cancel.setStyleSheet("padding: 8px;")
         self.btn_cancel.clicked.connect(self.reject)
 
@@ -102,8 +101,8 @@ class Image3DDialog(TranslatedDialog):
 
     def select_image(self):
         lang = get_language()
-        title_text = "Select Image" if lang == "English" else "画像を選択"
-        file_filter = "Image Files (*.jpg *.jpeg *.png *.bmp)"
+        title_text = _t("画像を選択", "Select Image")
+        file_filter = _t("画像ファイル", "Image files") + " (*.jpg *.jpeg *.png *.bmp)"
 
         download_dir = os.path.join(os.path.expanduser("~"), "Downloads")
         if not os.path.exists(download_dir):
@@ -125,9 +124,7 @@ class Image3DDialog(TranslatedDialog):
 
         if decoded is None or decoded.shape[0] == 0 or decoded.shape[1] == 0:
             err_msg = (
-                "Failed to load the selected image file."
-                if lang == "English"
-                else "選択された画像ファイルの読み込みに失敗しました。"
+                _t("選択された画像ファイルの読み込みに失敗しました。", "Failed to load the selected image file.")
             )
             QtWidgets.QMessageBox.warning(self, translate_text("エラー", lang), err_msg)
             return
@@ -270,7 +267,7 @@ class Tool_MakeImage3D:
                 valid_mask = ~drop_background(gray >= 235, cv2_mod, np_mod)
         else:
             raise ValueError(
-                "Unsupported image format." if lang == "English" else "未対応の画像チャンネル形式です。"
+                _t("未対応の画像チャンネル形式です。", "Unsupported image format.")
             )
 
         return img_bgr, valid_mask
@@ -326,9 +323,7 @@ class Tool_MakeImage3D:
 
                 if len(valid_pixels) == 0:
                     raise ValueError(
-                        "No valid foreground region detected in the image."
-                        if lang == "English"
-                        else "有効なキャラクター領域が検出できませんでした。"
+                        _t("有効なキャラクター領域が検出できませんでした。", "No valid foreground region detected in the image.")
                     )
 
                 k = min(vals["k_colors"], len(valid_pixels))
@@ -356,9 +351,7 @@ class Tool_MakeImage3D:
                 for rank, color_idx in enumerate(sorted_color_indices):
                     pct = 30 + int(60 * (rank / float(max(k, 1))))
                     msg_seg = (
-                        f"Extruding color segment [{rank+1}/{k}]..."
-                        if lang == "English"
-                        else f"色パーツ [{rank+1}/{k}] を立体化中..."
+                        _t(f"色パーツ [{rank+1}/{k}] を立体化中...", f"Extruding color segment [{rank+1}/{k}]...")
                     )
                     bar.update(pct, msg_seg)
 
@@ -400,9 +393,7 @@ class Tool_MakeImage3D:
 
                 if created_segments == 0:
                     raise ValueError(
-                        "No 3D segments could be generated from the contours."
-                        if lang == "English"
-                        else "輪郭から有効な3Dセグメントを生成できませんでした。"
+                        _t("輪郭から有効な3Dセグメントを生成できませんでした。", "No 3D segments could be generated from the contours.")
                     )
 
                 img_plane = doc.getObject("Tracing_Image_Guide")
@@ -435,11 +426,9 @@ class Tool_MakeImage3D:
         except Exception as e:
             doc.abortTransaction()
             FreeCAD.Console.PrintError(f"Image3D generation error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"An error occurred during processing:\n{str(e)}"
-                if lang == "English"
-                else f"処理中にエラーが発生しました:\n{str(e)}"
+                _t(f"処理中にエラーが発生しました:\n{str(e)}", f"An error occurred during processing:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 

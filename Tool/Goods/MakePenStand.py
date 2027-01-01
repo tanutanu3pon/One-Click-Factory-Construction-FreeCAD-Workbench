@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -24,11 +24,9 @@ def _exec_dialog(dlg):
 class PenStandDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(PenStandDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
         self.setWindowTitle(
-            "Tiered Pen Stand & Organizer" if is_en else "多段ペン立て・デスクオーガナイザー作成"
+            _t("多段ペン立て・デスクオーガナイザー作成", "Tiered Pen Stand & Organizer")
         )
         self.resize(410, 330)
 
@@ -43,7 +41,7 @@ class PenStandDialog(TranslatedDialog):
         self.spin_pockets = QtWidgets.QSpinBox()
         self.spin_pockets.setRange(3, 5)
         self.spin_pockets.setValue(4)
-        self.spin_pockets.setSuffix(" 個" if not is_en else " pockets")
+        self.spin_pockets.setSuffix(_t(" 個", " pockets"))
 
         self.spin_max_h = QtWidgets.QDoubleSpinBox()
         self.spin_max_h.setRange(60.0, 160.0)
@@ -64,9 +62,7 @@ class PenStandDialog(TranslatedDialog):
         self.spin_wall.setSuffix(" mm")
 
         self.chk_tray = QtWidgets.QCheckBox(
-            "Add front shallow tray for clips & erasers"
-            if is_en
-            else "前面にクリップ・消しゴム用の浅型小物トレイを一体化"
+            _t("前面にクリップ・消しゴム用の浅型小物トレイを一体化", "Add front shallow tray for clips & erasers")
         )
         self.chk_tray.setChecked(True)
 
@@ -341,11 +337,9 @@ class Tool_MakePenStand:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakePenStand error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create pen stand:\n{str(e)}"
-                if lang == "English"
-                else f"多段ペン立ての生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"多段ペン立ての生成中にエラーが発生しました:\n{str(e)}", f"Failed to create pen stand:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

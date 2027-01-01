@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 # 【修正】TranslatedDialog を継承させて自動翻訳を有効化
 class ModeSelectDialog(TranslatedDialog):
@@ -246,15 +246,14 @@ class TwistWallDialog(TranslatedDialog):
         layout.addRow(btn_box)
 
     def validate_and_accept(self):
-        lang = get_language()
         if self.spin_top_start.value() >= self.spin_base_start.value():
-            err_title = "Input Error" if lang == "English" else "入力エラー"
-            err_msg = "Top width (start) must be smaller than base width." if lang == "English" else "手前の「天端幅」は、「底面幅」よりも小さくしてください。"
+            err_title = _t("入力エラー", "Input Error")
+            err_msg = _t("手前の「天端幅」は、「底面幅」よりも小さくしてください。", "Top width (start) must be smaller than base width.")
             QtWidgets.QMessageBox.warning(self, err_title, err_msg)
             return
         if self.spin_top_end.value() >= self.spin_base_end.value():
-            err_title = "Input Error" if lang == "English" else "入力エラー"
-            err_msg = "Top width (end) must be smaller than base width." if lang == "English" else "奥方向の「天端幅」は、「底面幅」よりも小さくしてください。"
+            err_title = _t("入力エラー", "Input Error")
+            err_msg = _t("奥方向の「天端幅」は、「底面幅」よりも小さくしてください。", "Top width (end) must be smaller than base width.")
             QtWidgets.QMessageBox.warning(self, err_title, err_msg)
             return
         self.accept()
@@ -341,7 +340,7 @@ class Tool_MakeWall:
                         current_start_x = -float(vals["offset_x"])
                         current_start_z = -float(vals["offset_z"])
 
-                msg_sect1 = f"Section #{next_idx}: Building front cross-section..." if lang == "English" else f"第{next_idx}区間：手前側断面を構築中..."
+                msg_sect1 = _t(f"第{next_idx}区間：手前側断面を構築中...", f"Section #{next_idx}: Building front cross-section...")
                 bar.update(20, msg_sect1)
 
                 p1 = FreeCAD.Vector(current_start_x, 0, current_start_z)
@@ -357,7 +356,7 @@ class Tool_MakeWall:
                 
                 next_end_x = current_start_x + local_offset_x
 
-                msg_sect2 = f"Section #{next_idx}: Adjusting back cross-section..." if lang == "English" else f"第{next_idx}区間：奥側断面を調整中..."
+                msg_sect2 = _t(f"第{next_idx}区間：奥側断面を調整中...", f"Section #{next_idx}: Adjusting back cross-section...")
                 bar.update(40, msg_sect2)
 
                 q1 = FreeCAD.Vector(next_end_x, L, current_start_z)
@@ -443,20 +442,16 @@ class Tool_MakeWall:
 
                 bar.update(100, translate_text("完了しました！", lang))
 
-                if lang == "English":
-                    title_succ = "Success"
-                    msg_succ = f"Retaining wall section #{next_idx} completed and recorded to properties!"
-                else:
-                    title_succ = "成功"
-                    msg_succ = f"第{next_idx}区間の擁壁が完成し、情報をプロパティに記録しました！"
+                title_succ = _t("成功", "Success")
+                msg_succ = _t(f"第{next_idx}区間の擁壁が完成し、情報をプロパティに記録しました！", f"Retaining wall section #{next_idx} completed and recorded to properties!")
 
                 QtWidgets.QMessageBox.information(None, title_succ, msg_succ)
 
             except Exception as e:
                 doc.abortTransaction()
                 FreeCAD.Console.PrintError(f"Wall creation error: {str(e)}\n")
-                err_title = "Error" if lang == "English" else "エラー"
-                err_msg = f"An error occurred during creation:\n{str(e)}" if lang == "English" else f"生成中にエラーが発生しました:\n{str(e)}"
+                err_title = _t("エラー", "Error")
+                err_msg = _t(f"生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during creation:\n{str(e)}")
                 QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 
 FreeCADGui.addCommand('Construction_MakeWall', Tool_MakeWall())

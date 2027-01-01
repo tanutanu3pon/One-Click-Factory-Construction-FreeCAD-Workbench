@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text, resolve_icon_path
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -95,10 +95,8 @@ class CactusDialog(TranslatedDialog):
     """サボテン設計ダイアログ"""
     def __init__(self, parent=None):
         super(CactusDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("3D Cactus Generator" if is_en else "サボテンの作成")
+        self.setWindowTitle(_t("サボテンの作成", "3D Cactus Generator"))
         self.resize(430, 380)
 
         layout = QtWidgets.QFormLayout(self)
@@ -120,7 +118,7 @@ class CactusDialog(TranslatedDialog):
         self.spin_ribs = QtWidgets.QSpinBox()
         self.spin_ribs.setRange(6, 16)
         self.spin_ribs.setValue(10)
-        self.spin_ribs.setSuffix(" 本" if not is_en else " ribs")
+        self.spin_ribs.setSuffix(_t(" 本", " ribs"))
 
         self.spin_twist = QtWidgets.QDoubleSpinBox()
         self.spin_twist.setRange(0.0, 90.0)
@@ -130,16 +128,12 @@ class CactusDialog(TranslatedDialog):
         self.spin_twist.setSuffix(" °")
 
         self.chk_pot = QtWidgets.QCheckBox(
-            "Include terracotta-style planter pot"
-            if is_en
-            else "植木鉢（ポット）と一体化する (OFFで本体のみ)"
+            _t("植木鉢（ポット）と一体化する (OFFで本体のみ)", "Include terracotta-style planter pot")
         )
         self.chk_pot.setChecked(True)
 
         self.chk_flower = QtWidgets.QCheckBox(
-            "Add a small cactus blossom on top"
-            if is_en
-            else "てっぺんに小さな花を咲かせる"
+            _t("てっぺんに小さな花を咲かせる", "Add a small cactus blossom on top")
         )
         self.chk_flower.setChecked(True)
 
@@ -156,25 +150,25 @@ class CactusDialog(TranslatedDialog):
         self._on_type_changed(0)
 
         layout.addRow(
-            "<b>Overall Height:</b>" if is_en else "<b>全体の大きさ (全高):</b>",
+            _t("<b>全体の大きさ (全高):</b>", "<b>Overall Height:</b>"),
             self.spin_height
         )
         layout.addRow(
-            "<b>Cactus Species:</b>" if is_en else "<b>サボテンの種類:</b>",
+            _t("<b>サボテンの種類:</b>", "<b>Cactus Species:</b>"),
             self.combo_type
         )
         layout.addRow(
-            "<b>Number of Ribs:</b>" if is_en else "<b>リブ（ひだ）の本数:</b>",
+            _t("<b>リブ（ひだ）の本数:</b>", "<b>Number of Ribs:</b>"),
             self.spin_ribs
         )
         layout.addRow(
-            "<b>Spiral Twist Angle:</b>" if is_en else "<b>ひねり角度 (玉/柱):</b>",
+            _t("<b>ひねり角度 (玉/柱):</b>", "<b>Spiral Twist Angle:</b>"),
             self.spin_twist
         )
         layout.addRow("", self.chk_pot)
         layout.addRow("", self.chk_flower)
         layout.addRow(
-            "<b>Color:</b>" if is_en else "<b>カラー:</b>",
+            _t("<b>カラー:</b>", "<b>Color:</b>"),
             self.combo_color
         )
         layout.addRow(QtWidgets.QLabel("<hr>"))
@@ -650,11 +644,9 @@ class Tool_MakeCactus:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeCactus error: {e}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create cactus:\n{e}"
-                if lang == "English"
-                else f"サボテンの生成中にエラーが発生しました:\n{e}"
+                _t(f"サボテンの生成中にエラーが発生しました:\n{e}", f"Failed to create cactus:\n{e}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

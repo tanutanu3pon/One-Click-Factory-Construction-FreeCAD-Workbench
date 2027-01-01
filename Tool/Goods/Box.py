@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.Parts import begin_parts, bundle_parts
 
 
@@ -76,7 +76,6 @@ class BoxDimensionDialog(TranslatedDialog):
             self.input_t.setValue(max_wall)
 
     def validate_and_accept(self):
-        lang = get_language()
         gap_w, gap_l, gap_h, wall_t, tol = self.get_values()
 
         outer_w = gap_w - (tol * 2.0)
@@ -84,11 +83,9 @@ class BoxDimensionDialog(TranslatedDialog):
         outer_h = gap_h - tol
 
         if outer_w <= 2.0 or outer_l <= 2.0 or outer_h <= 1.0:
-            title = "Input Error" if lang == "English" else "入力エラー"
+            title = _t("入力エラー", "Input Error")
             msg = (
-                "Clearance is too large for the specified gap dimensions."
-                if lang == "English"
-                else "クリアランスが大きすぎるため、箱の外寸を確保できません。"
+                _t("クリアランスが大きすぎるため、箱の外寸を確保できません。", "Clearance is too large for the specified gap dimensions.")
             )
             QtWidgets.QMessageBox.warning(self, title, msg)
             return
@@ -98,11 +95,9 @@ class BoxDimensionDialog(TranslatedDialog):
         inner_h = outer_h - wall_t
 
         if inner_w <= 0.5 or inner_l <= 0.5 or inner_h <= 0.5:
-            title = "Input Error" if lang == "English" else "入力エラー"
+            title = _t("入力エラー", "Input Error")
             msg = (
-                "Wall thickness is too large for the box dimensions (no interior space remains)."
-                if lang == "English"
-                else "壁の厚みが大きすぎるため、箱の内側（くり抜き空間）を確保できません。"
+                _t("壁の厚みが大きすぎるため、箱の内側（くり抜き空間）を確保できません。", "Wall thickness is too large for the box dimensions (no interior space remains).")
             )
             QtWidgets.QMessageBox.warning(self, title, msg)
             return
@@ -283,9 +278,7 @@ class Tool_MakeBox:
 
                 if edge_type != "None":
                     edge_msg = (
-                        f"Processing the edges ({edge_type})..."
-                        if lang == "English"
-                        else f"{edge_type} 加工中..."
+                        _t(f"{edge_type} 加工中...", f"Processing the edges ({edge_type})...")
                     )
                     bar.update(60, edge_msg)
                     safe_edge = min(
@@ -345,11 +338,9 @@ class Tool_MakeBox:
         except Exception as e:
             doc.abortTransaction()
             FreeCAD.Console.PrintError(f"Box creation error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"An error occurred during creation:\n{str(e)}"
-                if lang == "English"
-                else f"生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during creation:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 

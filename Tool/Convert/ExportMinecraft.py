@@ -13,15 +13,11 @@ import numpy as np
 import Core.BlockWorld as BlockWorld
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtCore, QtGui, QtWidgets
 from Tool.Convert.ExportVR import _colors, _mesh_of, _place_of, collect, file_name, total_size
 
 FAR = 100               # これより大きいと、遠くのブロックが置かれないことがある
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 # ---------------------------------------------------------------- FreeCAD から形を取り出す

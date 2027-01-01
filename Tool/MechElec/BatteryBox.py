@@ -10,7 +10,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 BATTERY_SPECS = {
     "単1形 (D)": {"d": 34.2, "l": 61.5, "margin_l": 6.0, "margin_d": 0.6},
@@ -34,7 +34,7 @@ class BatteryBoxDialog(TranslatedDialog):
         self.spin_count = QtWidgets.QSpinBox()
         self.spin_count.setRange(1, 10)
         self.spin_count.setValue(2)
-        self.spin_count.setSuffix(" pcs" if lang == "English" else " 本")
+        self.spin_count.setSuffix(_t(" 本", " pcs"))
 
         self.group_dir = QtWidgets.QButtonGroup(self)
         self.radio_horizontal = QtWidgets.QRadioButton("水平方向 (横に並べる)")
@@ -378,11 +378,9 @@ class Tool_MakeBatteryBox:
         except Exception as e:
             doc.abortTransaction()
             FreeCAD.Console.PrintError(f"BatteryBox creation error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"An error occurred during creation:\n{str(e)}"
-                if lang == "English"
-                else f"生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during creation:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 

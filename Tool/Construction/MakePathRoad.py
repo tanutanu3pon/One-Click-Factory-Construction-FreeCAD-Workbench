@@ -13,8 +13,9 @@ import Part
 
 import Core.Progress as Progress
 import Core.RoadGeometry as RoadGeometry
+import Core.RoadProfile as RoadProfile
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.QtCompat import QtCore, QtWidgets
 from Core.Undo import undo_step
 
@@ -30,10 +31,6 @@ MARK = (0.86, 0.10, 0.12)
 SPEEDS = {80: (280, 70), 60: (150, 50), 50: (100, 40), 40: (60, 35), 30: (30, 25), 20: (15, 20)}
 # 普通自動車の前端から後ろの車軸まで [m]（前の張り出し 1.5 + 車軸の間 6.5）
 VEHICLE = 8.0
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 # ---------------------------------------------------------------- 選んだ線を読む
@@ -94,6 +91,20 @@ def edge_points(edge, sag):
     return [(p.x, p.y, p.z) for p in pts]
 
 
+# ---------------------------------------------------------------- 縦断計画（「道路の高さを計算」で保存した物）
+def saved_profiles():
+    """[(名前, Profile), ...]"""
+    out = []
+    for obj in FreeCAD.ActiveDocument.Objects if FreeCAD.ActiveDocument else []:
+        lines = getattr(obj, "RoadProfile", None)
+        if isinstance(lines, (list, tuple)) and len(lines) > 1:
+            try:
+                out.append((obj.Label, RoadProfile.from_lines(lines)))
+            except Exception as e:
+                FreeCAD.Console.PrintWarning(f"MakePathRoad: {obj.Label}: {e}\n")
+    return out
+
+
 # ---------------------------------------------------------------- 道路の計画
 def widening(v):
     """曲線半径（図面の単位）から、拡幅量（図面の単位）を求める関数"""
@@ -133,9 +144,14 @@ def plan_roads(edges, v):
         grade = None
         if v["height"] == "grade":
             grade = 0.0 if closed else v["grade"] / 100.0
+        more = []
+        if v["height"] == "plan":
+            metre = 1000.0 * k                  # 図面での 1 m
+            grade = lambda s, plan=v["plan"]: plan.height(s / metre + v["first"]) * metre
+            more = [(s - v["first"]) * metre for s in v["plan"].cuts()]
 
-        def _route(cuts=(), p=points, m=marks, c=closed, g=grade):
-            return RoadGeometry.Route(p, m, c, section, g, v["base"] * k, cuts)
+        def _route(cuts=(), p=points, m=marks, c=closed, g=grade, extra=tuple(more)):
+            return RoadGeometry.Route(p, m, c, section, g, v["base"] * k, tuple(cuts) + extra)
 
         route = _route()
         roads.append({"route": route, "again": _route, "closed": closed, "length": route.length / k,
@@ -341,6 +357,7 @@ class PathRoadDialog(TranslatedDialog):
         super(PathRoadDialog, self).__init__(parent)
         self.edges = edges
         self.roads = []
+        self.profiles = saved_profiles()
         self.setWindowTitle(_t("線に沿って道路を作成", "Road Along a Line"))
         self.resize(540, 640)
         layout = QtWidgets.QVBoxLayout(self)
@@ -403,7 +420,9 @@ class PathRoadDialog(TranslatedDialog):
         _title(_t("高さ", "Height"))
         self.combo_height = _combo(_t("高さの決め方:", "Height:"), [
             _t("線の高さに合わせる", "Follow the line"), _t("始点から一定の勾配", "Constant grade from the start"),
-        ])
+        ] + [_t(f"縦断計画を使う: {name}", f"Use the profile: {name}") for name, _p in self.profiles])
+        if self.profiles:                       # 計画を作ってあるなら、一番新しい物を使う
+            self.combo_height.setCurrentIndex(1 + len(self.profiles))
         self.spin_grade = _spin(_t("縦断勾配（上りが＋）:", "Grade (+ is up):"), 0.0, -30, 30, 0.5, " %", 2)
         self.spin_base = _spin(_t("高さの調整:", "Height offset:"), 0, -1e6, 1e6, 100, " mm")
 
@@ -534,7 +553,8 @@ class PathRoadDialog(TranslatedDialog):
             "pave": self.spin_pave.value(), "upper": self.spin_upper.value(), "lower": self.spin_lower.value(),
             "fall_kind": ("both", "left", "right", "none")[self.combo_fall.currentIndex()],
             "fall": self.spin_fall.value(),
-            "height": ("line", "grade")[self.combo_height.currentIndex()],
+            "height": ("line", "grade", "plan")[min(self.combo_height.currentIndex(), 2)],
+            "plan": self.profiles[self.combo_height.currentIndex() - 2][1] if self.combo_height.currentIndex() > 1 else None,
             "grade": self.spin_grade.value(), "base": self.spin_base.value(),
             "speed": self.speeds[self.combo_speed.currentIndex()],
             "spiral_kind": ("none", "length", "a")[self.combo_spiral.currentIndex()],
@@ -571,7 +591,7 @@ class PathRoadDialog(TranslatedDialog):
         self.spin_over.setEnabled(v["cross"])
         self.combo_style.setEnabled(v["label"])
         self.spin_unit.setEnabled(v["label"] and v["style"] == "no")
-        self.spin_first.setEnabled(marked)
+        self.spin_first.setEnabled(marked or v["height"] == "plan")
         self.spin_text.setEnabled(v["label"])
         try:
             self.roads = plan_roads(self.edges, v)
@@ -626,6 +646,15 @@ class PathRoadDialog(TranslatedDialog):
                 notes.append(_t(
                     f"道路{i + 1}: 半径 {small:,.0f} m は、{v['speed']} km/h の標準の下限 {SPEEDS[v['speed']][0]} m より小さいです。",
                     f"Road {i + 1}: radius {small:,.0f} m is below the {SPEEDS[v['speed']][0]} m standard for {v['speed']} km/h."))
+            if v["height"] == "plan":
+                plan, start, end = v["plan"], v["first"], v["first"] + road["length"] / 1000.0
+                if start < plan.s[0] - 0.01 or end > plan.s[-1] + 0.01:
+                    a, b = (RoadGeometry.station_name(s, v["style"], v["unit"]) for s in (plan.s[0], plan.s[-1]))
+                    notes.append(_t(f"道路{i + 1}: 縦断計画は {a} ～ {b} です。その外は、端の勾配のまま延ばします。",
+                                    f"Road {i + 1}: the profile covers {a} to {b}. Beyond that, the end grade continues."))
+                if road["closed"] and abs(plan.height(start) - plan.height(end)) > 0.001:
+                    errors.append(_t(f"道路{i + 1}: 一周する道路なのに、始点と終点の高さが {abs(plan.height(start) - plan.height(end)):,.3f} m 違います。",
+                                     f"Road {i + 1}: a closed loop needs the same height at both ends ({abs(plan.height(start) - plan.height(end)):,.3f} m apart)."))
             if road["closed"] and v["height"] == "grade" and v["grade"]:
                 notes.append(_t(f"道路{i + 1}: 一周する道路なので、縦断勾配は 0 にします。",
                                 f"Road {i + 1}: the grade is set to 0 because the road is a closed loop."))

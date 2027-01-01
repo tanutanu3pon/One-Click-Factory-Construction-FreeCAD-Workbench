@@ -9,12 +9,8 @@ import os
 import FreeCADGui
 
 import Core.DraftStage as DraftStage
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtGui, QtWidgets
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 class Tool_OrthoMode:

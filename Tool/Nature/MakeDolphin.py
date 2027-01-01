@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text, resolve_icon_path
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -210,10 +210,8 @@ class DolphinDialog(TranslatedDialog):
     """イルカ（ドルフィン）設計ダイアログ"""
     def __init__(self, parent=None):
         super(DolphinDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("3D Dolphin Generator" if is_en else "イルカ（ドルフィン）の作成")
+        self.setWindowTitle(_t("イルカ（ドルフィン）の作成", "3D Dolphin Generator"))
         self.resize(450, 410)
 
         layout = QtWidgets.QFormLayout(self)
@@ -247,16 +245,12 @@ class DolphinDialog(TranslatedDialog):
         self.spin_arch.setSuffix(" %")
 
         self.chk_eyes = QtWidgets.QCheckBox(
-            "Add cute 3D relief eyes"
-            if is_en
-            else "頭部側面に控えめで自然な目（アイレリーフ）を付ける"
+            _t("頭部側面に控えめで自然な目（アイレリーフ）を付ける", "Add cute 3D relief eyes")
         )
         self.chk_eyes.setChecked(True)
 
         self.chk_flat_base = QtWidgets.QCheckBox(
-            "Flatten bottom slightly for stable placement (Swimming mode)"
-            if is_en
-            else "お腹の底面をわずかに平らにして自立・3Dプリントしやすくする"
+            _t("お腹の底面をわずかに平らにして自立・3Dプリントしやすくする", "Flatten bottom slightly for stable placement (Swimming mode)")
         )
         self.chk_flat_base.setChecked(True)
 
@@ -274,25 +268,25 @@ class DolphinDialog(TranslatedDialog):
         self._on_pose_changed(0)
 
         layout.addRow(
-            "<b>Overall Size (Max Dim):</b>" if is_en else "<b>全体の大きさ (最大寸法):</b>",
+            _t("<b>全体の大きさ (最大寸法):</b>", "<b>Overall Size (Max Dim):</b>"),
             self.spin_size
         )
         layout.addRow(
-            "<b>Pose / Style:</b>" if is_en else "<b>ポーズ / スタイル:</b>",
+            _t("<b>ポーズ / スタイル:</b>", "<b>Pose / Style:</b>"),
             self.combo_pose
         )
         layout.addRow(
-            "<b>Dolphin Form:</b>" if is_en else "<b>フォルムの種類:</b>",
+            _t("<b>フォルムの種類:</b>", "<b>Dolphin Form:</b>"),
             self.combo_species
         )
         layout.addRow(
-            "<b>Body Arch / Dynamic Curve:</b>" if is_en else "<b>体の反り・躍動感:</b>",
+            _t("<b>体の反り・躍動感:</b>", "<b>Body Arch / Dynamic Curve:</b>"),
             self.spin_arch
         )
         layout.addRow("", self.chk_eyes)
         layout.addRow("", self.chk_flat_base)
         layout.addRow(
-            "<b>Color:</b>" if is_en else "<b>カラー:</b>",
+            _t("<b>カラー:</b>", "<b>Color:</b>"),
             self.combo_color
         )
         layout.addRow(QtWidgets.QLabel("<hr>"))
@@ -1052,11 +1046,9 @@ class Tool_MakeDolphin:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeDolphin error: {e}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create dolphin:\n{e}"
-                if lang == "English"
-                else f"イルカの生成中にエラーが発生しました:\n{e}"
+                _t(f"イルカの生成中にエラーが発生しました:\n{e}", f"Failed to create dolphin:\n{e}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

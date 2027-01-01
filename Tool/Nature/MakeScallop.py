@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text, resolve_icon_path
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -96,10 +96,8 @@ class ScallopDialog(TranslatedDialog):
     """ホタテ貝（完全水密ソリッド）設計ダイアログ"""
     def __init__(self, parent=None):
         super(ScallopDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("3D Scallop Shell Generator" if is_en else "ホタテ貝の作成")
+        self.setWindowTitle(_t("ホタテ貝の作成", "3D Scallop Shell Generator"))
         self.resize(440, 380)
 
         layout = QtWidgets.QFormLayout(self)
@@ -123,7 +121,7 @@ class ScallopDialog(TranslatedDialog):
         self.spin_ribs.setRange(9, 19)
         self.spin_ribs.setSingleStep(2)
         self.spin_ribs.setValue(13)
-        self.spin_ribs.setSuffix(" 本" if not is_en else " ribs")
+        self.spin_ribs.setSuffix(_t(" 本", " ribs"))
 
         self.spin_open = QtWidgets.QDoubleSpinBox()
         self.spin_open.setRange(15.0, 65.0)
@@ -133,16 +131,12 @@ class ScallopDialog(TranslatedDialog):
         self.spin_open.setSuffix(" °")
 
         self.chk_pearl = QtWidgets.QCheckBox(
-            "Place a pearl inside (for Half-open / Tray modes)"
-            if is_en
-            else "内側に真珠（パール）を一体造形する (半開き/トレイ用)"
+            _t("内側に真珠（パール）を一体造形する (半開き/トレイ用)", "Place a pearl inside (for Half-open / Tray modes)")
         )
         self.chk_pearl.setChecked(False)
 
         self.chk_flat_base = QtWidgets.QCheckBox(
-            "Flatten bottom slightly for stable placement / 3D printing"
-            if is_en
-            else "底面をわずかに平らにして自立・3Dプリントしやすくする"
+            _t("底面をわずかに平らにして自立・3Dプリントしやすくする", "Flatten bottom slightly for stable placement / 3D printing")
         )
         self.chk_flat_base.setChecked(True)
 
@@ -159,25 +153,25 @@ class ScallopDialog(TranslatedDialog):
         self._on_mode_changed(0)
 
         layout.addRow(
-            "<b>Shell Width / Size:</b>" if is_en else "<b>貝の大きさ (最大幅):</b>",
+            _t("<b>貝の大きさ (最大幅):</b>", "<b>Shell Width / Size:</b>"),
             self.spin_size
         )
         layout.addRow(
-            "<b>Shell Style:</b>" if is_en else "<b>ホタテのスタイル:</b>",
+            _t("<b>ホタテのスタイル:</b>", "<b>Shell Style:</b>"),
             self.combo_mode
         )
         layout.addRow(
-            "<b>Number of Ribs:</b>" if is_en else "<b>放射リブの本数:</b>",
+            _t("<b>放射リブの本数:</b>", "<b>Number of Ribs:</b>"),
             self.spin_ribs
         )
         layout.addRow(
-            "<b>Opening Angle (Half-open):</b>" if is_en else "<b>二枚貝の開き角度:</b>",
+            _t("<b>二枚貝の開き角度:</b>", "<b>Opening Angle (Half-open):</b>"),
             self.spin_open
         )
         layout.addRow("", self.chk_pearl)
         layout.addRow("", self.chk_flat_base)
         layout.addRow(
-            "<b>Color:</b>" if is_en else "<b>カラー:</b>",
+            _t("<b>カラー:</b>", "<b>Color:</b>"),
             self.combo_color
         )
         layout.addRow(QtWidgets.QLabel("<hr>"))
@@ -632,11 +626,9 @@ class Tool_MakeScallop:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeScallop error: {e}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create scallop shell:\n{e}"
-                if lang == "English"
-                else f"ホタテ貝の生成中にエラーが発生しました:\n{e}"
+                _t(f"ホタテ貝の生成中にエラーが発生しました:\n{e}", f"Failed to create scallop shell:\n{e}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

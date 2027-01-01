@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.Parts import begin_parts, bundle_parts
 
 
@@ -25,11 +25,9 @@ def _exec_dialog(dlg):
 class ScrewCaseDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(ScrewCaseDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
         self.setWindowTitle(
-            "Screw-Top Storage Case Generator" if is_en else "ネジ蓋付き小物ケース作成"
+            _t("ネジ蓋付き小物ケース作成", "Screw-Top Storage Case Generator")
         )
         self.resize(410, 360)
 
@@ -80,7 +78,7 @@ class ScrewCaseDialog(TranslatedDialog):
         ])
 
         self.chk_knurl = QtWidgets.QCheckBox(
-            "Add vertical knurled grip grooves" if is_en else "外周に回しやすい縦ローレット（滑り止め溝）を付ける"
+            _t("外周に回しやすい縦ローレット（滑り止め溝）を付ける", "Add vertical knurled grip grooves")
         )
         self.chk_knurl.setChecked(True)
 
@@ -562,11 +560,9 @@ class Tool_MakeScrewCase:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeScrewCase error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create screw case:\n{str(e)}"
-                if lang == "English"
-                else f"ネジ蓋付きケースの生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"ネジ蓋付きケースの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create screw case:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -24,11 +24,9 @@ def _exec_dialog(dlg):
 class DeskHookDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(DeskHookDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
         self.setWindowTitle(
-            "Desk Bag & Headphone Hanger" if is_en else "机掛けバッグ・ヘッドホンハンガー作成"
+            _t("机掛けバッグ・ヘッドホンハンガー作成", "Desk Bag & Headphone Hanger")
         )
         self.resize(410, 340)
 
@@ -65,9 +63,7 @@ class DeskHookDialog(TranslatedDialog):
         self.spin_hook_w.setSuffix(" mm")
 
         self.chk_rib = QtWidgets.QCheckBox(
-            "Add side load-bearing reinforcement ribs"
-            if is_en
-            else "左右エッジに耐荷重アップ用の補強リブを付ける"
+            _t("左右エッジに耐荷重アップ用の補強リブを付ける", "Add side load-bearing reinforcement ribs")
         )
         self.chk_rib.setChecked(True)
 
@@ -211,7 +207,7 @@ class Tool_MakeDeskHook:
 
         parts = [spine, lower_jaw, hook_j, tip_cyl, pad_grip]
 
-        # オプション: 左右の耐荷重補強サイドリブ（背骨?下顎?フック付け根を補強）
+        # オプション: 左右の耐荷重補強サイドリブ（背骨〜下顎〜フック付け根を補強）
         if vals["with_rib"]:
             rib_t = max(2.2, W * 0.10)
             gus_pts = [
@@ -270,7 +266,7 @@ class Tool_MakeDeskHook:
         thread_raw = self._make_trapezoid_thread_solid(
             r_core, thread_d, pitch, screw_len + pitch * 1.5, z_start=knob_h - pitch * 0.5
         )
-        # ネジ山を軸の有効範囲 (knob_h + 1.0 ? knob_h + screw_len - 1.5) で綺麗にクリップ
+        # ネジ山を軸の有効範囲 (knob_h + 1.0 〜 knob_h + screw_len - 1.5) で綺麗にクリップ
         clip_cyl = Part.makeCylinder(
             r_core + thread_d + 2.0, max(4.0, screw_len - 2.5),
             FreeCAD.Vector(0.0, 0.0, knob_h + 1.0)
@@ -379,11 +375,9 @@ class Tool_MakeDeskHook:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeDeskHook error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create desk hook:\n{str(e)}"
-                if lang == "English"
-                else f"机掛けハンガーの生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"机掛けハンガーの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create desk hook:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

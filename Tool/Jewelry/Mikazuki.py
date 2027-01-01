@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 class Tool_Mikazuki:
@@ -156,20 +156,14 @@ class Tool_Mikazuki:
             max_hole_r = self._calc_max_hole_radius(r_out, r_in, offset, t, style_idx)
             if max_hole_r < 0.20:
                 max_width = self._calc_max_inscribed_radius(r_out, r_in, offset) * 2.0
-                if lang == "English":
-                    w_title = "Thin Crescent Warning"
-                    w_msg = (
-                        f"The maximum body width ({max_width:.2f} mm) is too thin to drill a hole "
-                        f"without breaking the rim.\n\n"
-                        f"Would you like to create the crescent without a hole?"
-                    )
-                else:
-                    w_title = "肉厚不足の警告"
-                    w_msg = (
-                        f"三日月の最大幅 ({max_width:.2f} mm) が細すぎるため、"
-                        f"縁を破らずに紐通し穴をあけるスペースがありません。\n\n"
-                        f"「穴なし」で三日月を生成しますか？"
-                    )
+                w_title = _t("肉厚不足の警告", "Thin Crescent Warning")
+                w_msg = _t(
+                    f"三日月の最大幅 ({max_width:.2f} mm) が細すぎるため、"
+                    f"縁を破らずに紐通し穴をあけるスペースがありません。\n\n"
+                    f"「穴なし」で三日月を生成しますか？",
+                    f"The maximum body width ({max_width:.2f} mm) is too thin to drill a hole "
+                    f"without breaking the rim.\n\n"
+                    f"Would you like to create the crescent without a hole?")
                 ans = QtWidgets.QMessageBox.question(
                     None, w_title, w_msg,
                     QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
@@ -276,11 +270,9 @@ class Tool_Mikazuki:
         except Exception as e:
             doc.abortTransaction()
             FreeCAD.Console.PrintError(f"Mikazuki creation error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"An error occurred during creation:\n{str(e)}"
-                if lang == "English"
-                else f"生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during creation:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 

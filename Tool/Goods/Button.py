@@ -12,8 +12,75 @@ import math
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.Undo import undo_step
+import Core.MakeKit as Kit
+
+FLOWER, SHANK, TOGGLE = 7, 8, 9                      # あとから足した種類の番号
+
+
+def flower_body(r, t):
+    """6枚の花びらのボタン。まん中を丸くくぼませ、花びらにも浅いくぼみを付ける"""
+    petal = r * 0.36
+    out = r - petal                                  # 花びらの円の中心まで
+    notch = out * math.cos(math.pi / 6) + math.sqrt(petal ** 2 - (out / 2) ** 2)      # となりの花びらと交わる点まで
+
+    def _at(size, turn):
+        return size * math.cos(math.radians(turn)), size * math.sin(math.radians(turn))
+    path = [("line", _at(notch, -30))] + [("arc", _at(r, 60 * i), _at(notch, 60 * i + 30)) for i in range(6)]
+    body = Kit.make_face(path).extrude(FreeCAD.Vector(0, 0, t))
+    try:                                             # 上の縁を丸める。形によって作れないときは、角のまま使う
+        rim = [e for e in body.Edges if min(v.Z for v in e.Vertexes) > t - 1e-4]
+        soft = body.makeFillet(min(t * 0.2, r * 0.06), rim)
+        if soft.isValid() and 0.8 * body.Volume < soft.Volume < body.Volume:
+            body = soft
+    except Exception:
+        pass
+    cuts = [Part.makeCylinder(r * 0.5, t, FreeCAD.Vector(0, 0, t * 0.7))]
+    for i in range(6):
+        x, y = _at(r * 0.76, 60 * i)
+        cuts.append(Part.makeCylinder(r * 0.14, t, FreeCAD.Vector(x, y, t * 0.85)))
+    return body.cut(Part.makeCompound(cuts))
+
+
+def shank_size(d):
+    """足の寸法: 糸を通す穴の直径・足の幅・足の厚さ・裏から穴の中心まで"""
+    hole = max(1.5, d * 0.13)
+    return hole, hole + 2 * max(1.2, d * 0.12), max(1.6, d * 0.16), hole / 2 + max(0.8, d * 0.06)
+
+
+def shank_body(r, t):
+    """表に穴のない、裏の足（輪）に糸を通すボタン。表が平らなので、伏せて印刷できる"""
+    slope = min(t * 0.5, r * 0.2)
+    ring_r = (r - slope) * 0.8
+    body = Kit.join(Part.makeCylinder(r, t - slope), [Part.makeCone(r, r - slope, slope, FreeCAD.Vector(0, 0, t - slope))])
+    ring = Part.makeCylinder(ring_r, t, FreeCAD.Vector(0, 0, t * 0.85)).cut(Part.makeCylinder(ring_r * 0.88, 2 * t, FreeCAD.Vector(0, 0, 0)))
+    hole, wide, thick, low = shank_size(2 * r)
+    sink = t * 0.3                                   # 足は、ボタンの中まで入れてつなぐ
+    leg = Kit.make_face([("line", (-wide / 2, sink)), ("line", (-wide / 2, -low)), ("arc", (0, -low - wide / 2), (wide / 2, -low)), ("line", (wide / 2, sink))])
+    leg = leg.extrude(FreeCAD.Vector(0, 0, thick))
+    leg = leg.cut(Part.makeCylinder(hole / 2, thick + 2, FreeCAD.Vector(0, -low, -1)))
+    leg.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(1, 0, 0), 90)
+    leg.translate(FreeCAD.Vector(0, thick / 2, 0))
+    return Kit.join(body.cut(ring), [leg])
+
+
+def toggle_body(r, t):
+    """ダッフルコートの、細長い留め具。長さが 2r で、まん中が太い"""
+    half, tip = r * 0.36, r * 0.24                   # まん中と端の、幅の半分
+    path = [("line", (-r + tip, -tip)), ("arc", (0, -half), (r - tip, -tip)), ("arc", (r, 0), (r - tip, tip)), ("arc", (0, half), (-r + tip, tip)), ("arc", (-r, 0), (-r + tip, -tip))]
+    body = Kit.make_face(path).extrude(FreeCAD.Vector(0, 0, t))
+    try:
+        rim = [e for e in body.Edges if min(v.Z for v in e.Vertexes) > t - 1e-4]
+        soft = body.makeFillet(min(t * 0.3, r * 0.1), rim)
+        if soft.isValid() and 0.7 * body.Volume < soft.Volume < body.Volume:
+            body = soft
+    except Exception:
+        pass
+    wide, deep = r * 0.06, min(t * 0.12, r * 0.05)
+    lines = [Part.makeBox(wide, 2 * r, t, FreeCAD.Vector(x - wide / 2, -r, t - deep)) for x in (-r * 0.72, -r * 0.6, r * 0.6, r * 0.72)]
+    return body.cut(Part.makeCompound(lines))
+
 
 class Tool_MakeButton:
     def GetResources(self):
@@ -24,11 +91,11 @@ class Tool_MakeButton:
         return {
             'Pixmap'  : icon_path, 
             'MenuText': "服のボタン作成",
-            'ToolTip' : "直径や厚み、お好みのデザインと穴数を選んでボタンを生成します（進捗窓付き）"
+            'ToolTip' : "10種類のデザインから選び、直径・厚み・穴の数を決めてボタンを作ります。花の形、裏に足の付いた形、ダッフルコートのトグルもあります"
         }
 
     def Activated(self):
-        # ボタンの種類（デザイン）を7種類
+        # ボタンの種類（デザイン）を10種類
         design_items = [
             "単純なボタン (標準)", 
             "おしゃれなボタン (高級テーパー)", 
@@ -36,7 +103,10 @@ class Tool_MakeButton:
             "クラシックボタン (段付きダブルリム)",
             "ヴィンテージボタン (ドーム盛り上がり)",
             "モダンボタン (幅広リング溝)",
-            "スポーツボタン (すり鉢状ディープ)"
+            "スポーツボタン (すり鉢状ディープ)",
+            "花形ボタン (6枚の花びら)",
+            "足つきボタン (裏の輪で留める)",
+            "トグルボタン (ダッフルコートの留め具)"
         ]
         
         design_type, ok0 = TranslatedInputDialog.getItem(None, "デザイン選択", "ボタンのスタイル:", design_items, 0, False)
@@ -52,13 +122,23 @@ class Tool_MakeButton:
         else:
             design_idx = 0
 
-        d, ok1 = TranslatedInputDialog.getDouble(None, "ボタン設計", "ボタンの直径 (mm):", 15.0, 5.0, 100.0, 1)
+        if design_idx == TOGGLE:
+            d, ok1 = TranslatedInputDialog.getDouble(None, "ボタン設計", "ボタンの長さ (mm):", 45.0, 15.0, 100.0, 1)
+        else:
+            d, ok1 = TranslatedInputDialog.getDouble(None, "ボタン設計", "ボタンの直径 (mm):", 15.0, 5.0, 100.0, 1)
         if not ok1: return
         
-        t, ok2 = TranslatedInputDialog.getDouble(None, "ボタン設計", "全体の厚み (mm):", 3.0, 1.0, 20.0, 1)
+        t, ok2 = TranslatedInputDialog.getDouble(None, "ボタン設計", "全体の厚み (mm):" if design_idx != SHANK else "表の部分の厚み（足を除く） (mm):", 9.0 if design_idx == TOGGLE else 3.0, 1.0, 20.0, 1)
         if not ok2: return
 
+        if design_idx == SHANK:                      # 表に穴がないので、穴は聞かない
+            self.create_clothing_button(d, t, 0, design_idx)
+            return
+
         items = ["2つ穴 (標準)", "3つ穴 (トライアングル)", "4つ穴 (クロス)", "穴なし (パーツ用)"]
+        hole_count_map = [2, 3, 4, 0]
+        if design_idx == TOGGLE:                     # 細長いので、穴は長さの向きに2つまで
+            items, hole_count_map = [items[0], items[3]], [2, 0]
         
         item, ok3 = TranslatedInputDialog.getItem(None, "穴の設定", "糸通し穴のタイプ:", items, 0, False)
         if not ok3: return
@@ -71,7 +151,6 @@ class Tool_MakeButton:
         else:
             item_idx = 0
 
-        hole_count_map = [2, 3, 4, 0]
         hole_count = hole_count_map[item_idx]
 
         self.create_clothing_button(d, t, hole_count, design_idx)
@@ -159,12 +238,22 @@ class Tool_MakeButton:
                 cone_cutter = Part.makeCone(inner_r * 0.2, inner_r, recess_d, FreeCAD.Vector(0, 0, t - recess_d))
                 button_shape = button_shape.cut(cone_cutter)
 
+            elif design_idx == FLOWER:
+                bar.update(25, translate_text("花形ボタン：花びらの輪郭を演算中...", lang))
+                button_shape = flower_body(r, t)
+
+            elif design_idx == SHANK:
+                bar.update(25, translate_text("足つきボタン：裏の足を付けています...", lang))
+                button_shape = shank_body(r, t)
+
+            elif design_idx == TOGGLE:
+                bar.update(25, translate_text("トグルボタン：細長い形を演算中...", lang))
+                button_shape = toggle_body(r, t)
+
             # --- 糸通し穴の配置と削り出し ---
             if hole_count > 0:
                 hole_msg = (
-                    f"Cutting the thread holes ({hole_count})..."
-                    if lang == "English"
-                    else f"糸通し穴（{hole_count}個）の配置パターンを計算・くり抜き中..."
+                    _t(f"糸通し穴（{hole_count}個）の配置パターンを計算・くり抜き中...", f"Cutting the thread holes ({hole_count})...")
                 )
                 bar.update(50, hole_msg)
                 hole_r = d * 0.055      
@@ -199,7 +288,7 @@ class Tool_MakeButton:
             # --- エッジ加工 (フィレット) ---
             bar.update(75, translate_text("仕上げ加工：エッジの丸み（フィレット）を適用中...", lang))
             edges_to_fillet = []
-            for edge in button_shape.Edges:
+            for edge in button_shape.Edges if design_idx < FLOWER else []:       # あとから足した種類は、丸めてある
                 try:
                     curve = edge.Curve
                     if isinstance(curve, Part.Circle):
@@ -225,7 +314,7 @@ class Tool_MakeButton:
             bar.update(90, translate_text("不要な結合線をクリーニング中...", lang))
             button_shape = button_shape.removeSplitter()
 
-            style_labels = ["Simple", "Stylish", "Cute", "Classic", "Vintage", "Modern", "Sports"]
+            style_labels = ["Simple", "Stylish", "Cute", "Classic", "Vintage", "Modern", "Sports", "Flower", "Shank", "Toggle"]
             style_label = style_labels[design_idx] if design_idx < len(style_labels) else "Custom"
             label = f"{style_label}_Button_{hole_count}Holes" if hole_count > 0 else f"{style_label}_Button_NoHole"
             with undo_step(doc, "CreateButton"):
@@ -247,6 +336,12 @@ class Tool_MakeButton:
                     obj.ViewObject.ShapeColor = (0.20, 0.60, 0.85)  # オーシャンブルー
                 elif design_idx == 6:
                     obj.ViewObject.ShapeColor = (0.15, 0.15, 0.15)  # マットブラック
+                elif design_idx == FLOWER:
+                    obj.ViewObject.ShapeColor = (1.00, 0.86, 0.42)  # たんぽぽ色
+                elif design_idx == SHANK:
+                    obj.ViewObject.ShapeColor = (0.78, 0.66, 0.38)  # 真ちゅう色
+                elif design_idx == TOGGLE:
+                    obj.ViewObject.ShapeColor = (0.62, 0.42, 0.24)  # 木の色
 
                 obj.ViewObject.DisplayMode = "Flat Lines"
 

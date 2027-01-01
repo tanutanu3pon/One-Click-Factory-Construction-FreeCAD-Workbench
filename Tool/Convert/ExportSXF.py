@@ -12,16 +12,12 @@ import FreeCADGui
 import Core.JwwFile as JwwFile
 import Core.Progress as Progress
 import Core.SxfFile as SxfFile
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtWidgets
 from Tool.Convert.ExportJWW import ExportJWWDialog, Source, bounds, collect_shapes, find_texts, moved, ratio
 from Tool.Convert.ExportVR import file_name
 
 LINES = {1: 1, 2: 2, 3: 2, 5: 8}        # Jw_cad の線種 → SXF の線種（実線、破線、一点鎖線）
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 def write_file(path, figures, paper, scale, unit=1.0, keep=False, title="", stage=""):

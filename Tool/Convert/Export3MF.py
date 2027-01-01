@@ -12,17 +12,13 @@ import FreeCADGui
 import Core.Progress as Progress
 import Core.ThreeMF as ThreeMF
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtCore, QtWidgets
 from Tool.Convert.ExportVR import _colors, _mesh_of, _shape_of, collect, file_name
 
 SMOOTH = (0.2, 0.05, 0.01)      # 曲面のずれの上限（印刷する大きさでの mm）
 SCALES = (1.0, 0.5, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001, 10.0)
 HEAVY = 1000000
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 # ---------------------------------------------------------------- FreeCAD から形を取り出す

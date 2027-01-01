@@ -150,9 +150,9 @@ class KalimbaDialog(Kit.KitDialog):
         super(KalimbaDialog, self).__init__(t("カリンバ作成", "Kalimba Maker"), parent)
         en = 1 if t("", "en") else 0
         self.lowest = 55
-        self.combo_scale = self.combo(t("音階:", "Scale:"), [s[en] for s in Sound.SCALES])
+        self.combo_scale = self.combo(t("音階:", "Musical scale:"), [s[en] for s in Sound.SCALES])
         self.combo_first = self.combo(t("いちばん低い音:", "Lowest note:"), [
-            f"{Sound.note_name(n)}（{Sound.note_name(n, True)}）" for n in range(self.lowest, 80)], 5)
+            t(f"{Sound.note_name(n)}（{Sound.note_name(n, True)}）", f"{Sound.note_name(n)} ({Sound.note_name(n, True)})") for n in range(self.lowest, 80)], 5)
         self.spin_count = self.whole(t("棒の本数:", "Number of tines:"), 9, 3, 21, t(" 本", ""))
         self.heading(t("使う金属の棒", "Metal tines"))
         self.combo_metal = self.combo(t("材料:", "Material:"), [m[en] for m in Sound.METALS], 0)
@@ -162,7 +162,7 @@ class KalimbaDialog(Kit.KitDialog):
         self.spin_gap = self.spin(t("棒と棒の間:", "Gap between tines:"), 4.5, 1.5, 12.0, 0.5)
         self.heading(t("箱", "Box"))
         self.spin_deep = self.spin(t("箱の深さ:", "Box depth:"), 25.0, 12.0, 60.0, 1.0)
-        self.combo_label = self.combo(t("音の名前:", "Note names:"), [t("付けない", "None"), t("ドレミ", "Do re mi (Japanese)"), "C D E"], 2 if en else 1)
+        self.combo_label = self.combo(t("音の名前:", "Note names:"), [t("付けない", "None"), t("ドレミ", "Do re mi"), "C D E"], 2 if en else 1)
         self.combo_show = self.combo(t("並べ方:", "Layout:"), [t("印刷用に並べる", "Laid out for printing"), t("組み立てた形を見る", "Assembled view")])
         self.spin_a4 = self.spin(t("ラ（A4）の高さ:", "A4:"), 440.0, 415.0, 466.0, 1.0, " Hz")
         self.start()

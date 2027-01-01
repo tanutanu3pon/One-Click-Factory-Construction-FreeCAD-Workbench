@@ -11,6 +11,7 @@ import Part
 
 import Core.MakeKit as Kit
 import Core.Sound as Sound
+from Core.Language import localize
 from Core.MakeKit import t, vec
 
 HANDS = (("大人", "Adult", 22.0, 9.0), ("子ども（小学生くらい）", "Child", 18.0, 7.5), ("小さい子ども", "Small child", 15.5, 6.5))
@@ -133,10 +134,10 @@ class RecorderDialog(Kit.KitDialog):
         en = 1 if t("", "en") else 0
         self.lowest = 67
         self.scales = [i for i, s in enumerate(Sound.SCALES) if len(s[2]) <= 7]
-        self.combo_scale = self.combo(t("音階:", "Scale:"), [f"{Sound.SCALES[i][en]} / " + t(f"穴 {len(Sound.SCALES[i][2]) - 1} つ", f"{len(Sound.SCALES[i][2]) - 1} holes")
+        self.combo_scale = self.combo(t("音階:", "Musical scale:"), [f"{localize(Sound.SCALES[i][en])} / " + t(f"穴 {len(Sound.SCALES[i][2]) - 1} つ", f"{len(Sound.SCALES[i][2]) - 1} holes")
                                                            for i in self.scales])
         self.combo_first = self.combo(t("いちばん低い音:", "Lowest note:"), [
-            f"{Sound.note_name(n)}（{Sound.note_name(n, True)}）" for n in range(self.lowest, 87)], 5)
+            t(f"{Sound.note_name(n)}（{Sound.note_name(n, True)}）", f"{Sound.note_name(n)} ({Sound.note_name(n, True)})") for n in range(self.lowest, 87)], 5)
         self.combo_first.currentIndexChanged.connect(self._first)
         self.combo_hand = self.combo(t("手の大きさ:", "Hand size:"), [h[en] for h in HANDS])
         self.spin_bore = self.spin(t("管の内径:", "Bore:"), usual_bore(72), 6.0, 24.0, 0.5)

@@ -15,15 +15,11 @@ import Core.GameEngine as GameEngine
 import Core.Progress as Progress
 import Core.VRExport as VRExport
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtCore, QtGui, QtWidgets
 from Tool.Convert.ExportVR import FINENESS, SCALES, _write, collect, file_name, make_pieces, total_size
 
 HEAVY = 200000          # これを超えたら、重いことを知らせる
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 def is_closed(obj):

@@ -15,15 +15,11 @@ import Core.Progress as Progress
 import Core.RobloxFile as RobloxFile
 import Core.VRExport as VRExport
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtCore, QtGui, QtWidgets
 from Tool.Convert.ExportVR import FINENESS, _colors, _mesh_of, _shape_of, collect, file_name, total_size
 
 HEAVY = 100000              # これを超えたら、重いことを知らせる
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 # ---------------------------------------------------------------- FreeCAD から形を取り出す

@@ -9,6 +9,7 @@ import importlib
 import FreeCAD
 import FreeCADGui
 
+from Core.Language import localize, tr as _t
 from Core.QtCompat import QtWidgets, QtCore, QtGui
 
 _QAction = getattr(QtGui, "QAction", None) or getattr(QtWidgets, "QAction", None)
@@ -62,6 +63,8 @@ RING_CATEGORIES = [
             {"module": "MakeDripper", "id": "Ring_MakeDripper"},
             {"module": "MakeMeasureSpoon", "id": "Ring_MakeMeasureSpoon"},
             {"module": "MakeFunnel", "id": "Ring_MakeFunnel"},
+            {"module": "MakeMayoStand", "id": "Ring_MakeMayoStand"},
+            {"module": "MakeEggHolder", "id": "Ring_MakeEggHolder"},
         ],
     },
     {
@@ -85,8 +88,21 @@ RING_CATEGORIES = [
             {"module": "MakePhoneStand", "id": "Ring_MakePhoneStand"},
             {"module": "MakePenStand", "id": "Ring_MakePenStand"},
             {"module": "MakeDeskHook", "id": "Ring_MakeDeskHook"},
-            {"module": "MakePlanter", "id": "Ring_MakePlanter"},
             {"module": "MakeScrewCase", "id": "Ring_MakeScrewCase"},
+            {"module": "MakeMazeBox", "id": "Ring_MakeMazeBox"},
+        ],
+    },
+    {
+        "folder": "Stationery",
+        "id": "Ring_Cat_Stationery",
+        "label_ja": "文房具",
+        "label_en": "Stationery",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_MakePencilHolder",
+        "tools": [
+            {"module": "MakePencilHolder", "id": "Ring_MakePencilHolder"},
+            {"module": "MakeClip", "id": "Ring_MakeClip"},
+            {"module": "MakePenCap", "id": "Ring_MakePenCap"},
         ],
     },
     {
@@ -104,6 +120,14 @@ RING_CATEGORIES = [
             {"module": "MakeRackPinion", "id": "Ring_MakeRackPinion"},
             {"module": "MakeImpeller", "id": "Ring_MakeImpeller"},
             {"module": "MakeMotorMount", "id": "Ring_MakeMotorMount"},
+            {"module": "MakeSpurGears", "id": "Ring_MakeSpurGears"},
+            {"module": "MakeTimingPulley", "id": "Ring_MakeTimingPulley"},
+            {"module": "MakeShaftCoupling", "id": "Ring_MakeShaftCoupling"},
+            {"module": "MakeCam", "id": "Ring_MakeCam"},
+            {"module": "MakeRatchet", "id": "Ring_MakeRatchet"},
+            {"module": "MakeGeneva", "id": "Ring_MakeGeneva"},
+            {"module": "MakePillowBlock", "id": "Ring_MakePillowBlock"},
+            {"module": "MakeBoltNut", "id": "Ring_MakeBoltNut"},
         ],
     },
     {
@@ -115,10 +139,14 @@ RING_CATEGORIES = [
         "icon_from_cmd": "Ring_Make3DText",
         "tools": [
             {"module": "Make3DText", "id": "Ring_Make3DText"},
+            {"module": "MakeGreekLetters", "id": "Ring_MakeGreekLetters"},
             {"module": "Inkan", "id": "Ring_Inkan"},
             {"module": "MakeImage3D", "id": "Ring_MakeImage3D"},
             {"module": "MakeBraille", "id": "Ring_MakeBraille"},
             {"module": "MakeQRCode", "id": "Ring_MakeQRCode"},
+            {"module": "MakePriceTag", "id": "Ring_MakePriceTag"},
+            {"module": "MakeBusinessCard", "id": "Ring_MakeBusinessCard"},
+            {"module": "MakeLeafletStand", "id": "Ring_MakeLeafletStand"},
         ],
     },
     {
@@ -147,6 +175,31 @@ RING_CATEGORIES = [
         ],
     },
     {
+        "folder": "Garden",
+        "id": "Ring_Cat_Garden",
+        "label_ja": "ガーデニング",
+        "label_en": "Gardening",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_MakePlanter",
+        "tools": [
+            {"module": "MakePlanter", "id": "Ring_MakePlanter"},
+            {"module": "MakePlantLabel", "id": "Ring_MakePlantLabel"},
+            {"module": "MakeSeedTray", "id": "Ring_MakeSeedTray"},
+            {"module": "MakeSeedPlate", "id": "Ring_MakeSeedPlate"},
+            {"module": "MakeDibber", "id": "Ring_MakeDibber"},
+            {"module": "MakeHandTool", "id": "Ring_MakeHandTool"},
+            {"module": "MakeSoilSieve", "id": "Ring_MakeSoilSieve"},
+            {"module": "MakeWateringSpike", "id": "Ring_MakeWateringSpike"},
+            {"module": "MakeBottleShower", "id": "Ring_MakeBottleShower"},
+            {"module": "MakeTrellis", "id": "Ring_MakeTrellis"},
+            {"module": "MakeStemClip", "id": "Ring_MakeStemClip"},
+            {"module": "MakePoleJoint", "id": "Ring_MakePoleJoint"},
+            {"module": "MakePotFeet", "id": "Ring_MakePotFeet"},
+            {"module": "MakePotHanger", "id": "Ring_MakePotHanger"},
+            {"module": "MakeGardenEdge", "id": "Ring_MakeGardenEdge"},
+        ],
+    },
+    {
         "folder": "Fishing",
         "id": "Ring_Cat_Fishing",
         "label_ja": "釣り",
@@ -158,6 +211,8 @@ RING_CATEGORIES = [
             {"module": "MakeLureSpoon", "id": "Ring_MakeLureSpoon"},
             {"module": "MakeUki", "id": "Ring_MakeUki"},
             {"module": "MakeMinnow", "id": "Ring_MakeMinnow"},
+            {"module": "MakeTopwater", "id": "Ring_MakeTopwater"},
+            {"module": "MakeLiplessLure", "id": "Ring_MakeLiplessLure"},
             {"module": "MakeJointLure", "id": "Ring_MakeJointLure"},
             {"module": "MakeEgi", "id": "Ring_MakeEgi"},
             {"module": "MakeWormMold", "id": "Ring_MakeWormMold"},
@@ -172,6 +227,74 @@ RING_CATEGORIES = [
         ],
     },
     {
+        "folder": "Aquarium",
+        "id": "Ring_Cat_Aquarium",
+        "label_ja": "熱帯魚・アクアリウム",
+        "label_en": "Aquarium",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_MakeFishHouse",
+        "tools": [
+            {"module": "MakeAirPumpCase", "id": "Ring_MakeAirPumpCase"},
+            {"module": "MakeFishHouse", "id": "Ring_MakeFishHouse"},
+            {"module": "MakeHoseJoint", "id": "Ring_MakeHoseJoint"},
+            {"module": "MakeCheckValve", "id": "Ring_MakeCheckValve"},
+            {"module": "MakeFishFeeder", "id": "Ring_MakeFishFeeder"},
+            {"module": "MakeBubbleWheel", "id": "Ring_MakeBubbleWheel"},
+            {"module": "MakeFishTricks", "id": "Ring_MakeFishTricks"},
+            {"module": "MakeSkyTank", "id": "Ring_MakeSkyTank"},
+        ],
+    },
+    {
+        "folder": "Medical",
+        "id": "Ring_Cat_Medical",
+        "label_ja": "医療",
+        "label_en": "Medical",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_MakeEarGuard",
+        "tools": [
+            {"module": "MakeEarGuard", "id": "Ring_MakeEarGuard"},
+            {"module": "MakePillCase", "id": "Ring_MakePillCase"},
+            {"module": "MakePillPusher", "id": "Ring_MakePillPusher"},
+            {"module": "MakeEyeDropGuide", "id": "Ring_MakeEyeDropGuide"},
+            {"module": "MakeTubeSqueezer", "id": "Ring_MakeTubeSqueezer"},
+            {"module": "MakeEasyGrip", "id": "Ring_MakeEasyGrip"},
+            {"module": "MakeKeyTurner", "id": "Ring_MakeKeyTurner"},
+            {"module": "MakeDoorLever", "id": "Ring_MakeDoorLever"},
+            {"module": "MakeSockAid", "id": "Ring_MakeSockAid"},
+            {"module": "MakeButtonAid", "id": "Ring_MakeButtonAid"},
+            {"module": "MakeCaneHolder", "id": "Ring_MakeCaneHolder"},
+            {"module": "MakePegBoard", "id": "Ring_MakePegBoard"},
+            {"module": "MakeFaceShield", "id": "Ring_MakeFaceShield"},
+            {"module": "MakeTubeRack", "id": "Ring_MakeTubeRack"},
+            {"module": "MakeMaskCase", "id": "Ring_MakeMaskCase"},
+        ],
+    },
+    {
+        "folder": "Beauty",
+        "id": "Ring_Cat_Beauty",
+        "label_ja": "美容",
+        "label_en": "Beauty",
+        "icon_file": "",
+        "icon_from_cmd": "Ring_MakeLipstickStand",
+        "tools": [
+            {"module": "MakeLipstickStand", "id": "Ring_MakeLipstickStand"},
+            {"module": "MakeBrushStand", "id": "Ring_MakeBrushStand"},
+            {"module": "MakeBrushDryer", "id": "Ring_MakeBrushDryer"},
+            {"module": "MakePolishRack", "id": "Ring_MakePolishRack"},
+            {"module": "MakePuffStand", "id": "Ring_MakePuffStand"},
+            {"module": "MakeMakeupPalette", "id": "Ring_MakeMakeupPalette"},
+            {"module": "MakeCottonCase", "id": "Ring_MakeCottonCase"},
+            {"module": "MakeBrowStencil", "id": "Ring_MakeBrowStencil"},
+            {"module": "MakeHairTieStand", "id": "Ring_MakeHairTieStand"},
+            {"module": "MakeHairRoller", "id": "Ring_MakeHairRoller"},
+            {"module": "MakePonyCuff", "id": "Ring_MakePonyCuff"},
+            {"module": "MakeDryerHolder", "id": "Ring_MakeDryerHolder"},
+            {"module": "MakeMirrorStand", "id": "Ring_MakeMirrorStand"},
+            {"module": "MakeSoapDish", "id": "Ring_MakeSoapDish"},
+            {"module": "MakeBathBombMold", "id": "Ring_MakeBathBombMold"},
+        ],
+    },
+    {
         "folder": "Utility",
         "id": "Ring_Cat_Utility",
         "label_ja": "計測・演出",
@@ -182,6 +305,9 @@ RING_CATEGORIES = [
             {"module": "Weight", "id": "Ring_Weight"},
             {"module": "ModelPresenter", "id": "Ring_ModelPresenter"},
             {"module": "MakeRuler", "id": "Ring_MakeRuler"},
+            {"module": "MakeSlopeRuler", "id": "Ring_MakeSlopeRuler"},
+            {"module": "MakeProtractor", "id": "Ring_MakeProtractor"},
+            {"module": "MeasureArea", "id": "Ring_MeasureArea"},
             {"module": "PhotoScan", "id": "Ring_PhotoScan"},
         ],
     },
@@ -206,6 +332,8 @@ RING_CATEGORIES = [
             {"module": "MakeDrillGuide", "id": "Ring_MakeDrillGuide"},
             {"module": "MakeMiterBox", "id": "Ring_MakeMiterBox"},
             {"module": "MakeScraper", "id": "Ring_MakeScraper"},
+            {"module": "MakeSealantSpatula", "id": "Ring_MakeSealantSpatula"},
+            {"module": "MakePlasterTrowel", "id": "Ring_MakePlasterTrowel"},
             {"module": "MakeSandingBlock", "id": "Ring_MakeSandingBlock"},
             {"module": "MakeToolHolder", "id": "Ring_MakeToolHolder"},
         ],
@@ -324,6 +452,12 @@ RING_CATEGORIES = [
             {"module": "MakeGuitarPick", "id": "Ring_MakeGuitarPick"},
             {"module": "MakeKeyGuide", "id": "Ring_MakeKeyGuide"},
             {"module": "MakeSoundWave", "id": "Ring_MakeSoundWave"},
+            {"module": "MakeKazoo", "id": "Ring_MakeKazoo"},
+            {"module": "MakeSlideWhistle", "id": "Ring_MakeSlideWhistle"},
+            {"module": "MakeBirdWhistle", "id": "Ring_MakeBirdWhistle"},
+            {"module": "MakeRattle", "id": "Ring_MakeRattle"},
+            {"module": "MakeRainStick", "id": "Ring_MakeRainStick"},
+            {"module": "MakeMusicBox", "id": "Ring_MakeMusicBox"},
         ],
     },
     {
@@ -337,6 +471,9 @@ RING_CATEGORIES = [
             {"module": "MakeSpiroRuler", "id": "Ring_MakeSpiroRuler"},
             {"module": "MakeStencil", "id": "Ring_MakeStencil"},
             {"module": "MakeDrawingSolids", "id": "Ring_MakeDrawingSolids"},
+            {"module": "MakeDrawMachine", "id": "Ring_MakeDrawMachine"},
+            {"module": "MakeZoetrope", "id": "Ring_MakeZoetrope"},
+            {"module": "MakeDualText", "id": "Ring_MakeDualText"},
         ],
     },
     {
@@ -351,6 +488,10 @@ RING_CATEGORIES = [
             {"module": "ExportSection", "id": "Ring_ExportSection"},
             {"module": "ImportJWW", "id": "Ring_ImportJWW"},
             {"module": "ImportSXF", "id": "Ring_ImportSXF"},
+            {"module": "ImportSIMA", "id": "Ring_ImportSIMA"},
+            {"module": "ImportLandXML", "id": "Ring_ImportLandXML"},
+            {"module": "ImportPointCloud", "id": "Ring_ImportPointCloud"},
+            {"module": "ImportPLATEAU", "id": "Ring_ImportPLATEAU"},
             {"module": "ImportVRM", "id": "Ring_ImportVRM"},
             {"module": "ExportVR", "id": "Ring_ExportVR"},
             {"module": "ExportJWW", "id": "Ring_ExportJWW"},
@@ -381,36 +522,121 @@ CONSTRUCTION_CATEGORIES = [
             {"module": "ExtendLine", "id": "Construction_ExtendLine"},
             {"module": "JoinLine", "id": "Construction_JoinLine"},
             {"module": "OffsetLine", "id": "Construction_OffsetLine"},
+            {"module": "MoveItem", "id": "Construction_MoveItem"},
+            {"module": "MirrorItem", "id": "Construction_MirrorItem"},
+            {"module": "ArrayCopy", "id": "Construction_ArrayCopy"},
+            {"module": "DrawCloud", "id": "Construction_DrawCloud"},
+            {"module": "DrawCallout", "id": "Construction_DrawCallout"},
             {"module": "OrthoMode", "id": "Construction_OrthoMode"},
         ],
     },
     {
         "folder": "Construction",
         "id": "Const_Cat_Structure",
-        "label_ja": "構造物・計算",
+        "label_ja": "構造物",
         "label_en": "Structures",
         "icon_file": "",
         "icon_from_cmd": "Construction_MakeWall",
         "tools": [
             {"module": "MakeWall", "id": "Construction_MakeWall"},
-            {"module": "CalcWall", "id": "Construction_CalcWall"},
+            {"module": "MakeLWall", "id": "Construction_MakeLWall"},
+            {"module": "MakeBlockWall", "id": "Construction_MakeBlockWall"},
+            {"module": "MakeStoneWall", "id": "Construction_MakeStoneWall"},
+            {"module": "MakeBlockFence", "id": "Construction_MakeBlockFence"},
+            {"module": "MakeBlockRetaining", "id": "Construction_MakeBlockRetaining"},
             {"module": "MakeBoxCulvert", "id": "Construction_MakeBoxCulvert"},
-            {"module": "MakeTetrapod", "id": "Construction_MakeTetrapod"},
+            {"module": "MakeTunnel", "id": "Construction_MakeTunnel"},
+            {"module": "MakeManhole", "id": "Construction_MakeManhole"},
+            {"module": "MakeWaveBlock", "id": "Construction_MakeWaveBlock"},
         ],
     },
     {
         "folder": "Construction",
-        "id": "Const_Cat_RoadSafety",
-        "label_ja": "道路・保安",
-        "label_en": "Roads & Safety",
+        "id": "Const_Cat_Temporary",
+        "label_ja": "仮設工事",
+        "label_en": "Temporary Works",
+        "icon_file": "",
+        "icon_from_cmd": "Construction_MakeScaffold",
+        "tools": [
+            {"module": "MakeScaffold", "id": "Construction_MakeScaffold"},
+            {"module": "MakeSandbagWall", "id": "Construction_MakeSandbagWall"},
+            {"module": "MakeTrenchShoring", "id": "Construction_MakeTrenchShoring"},
+        ],
+    },
+    {
+        "folder": "Construction",
+        "id": "Const_Cat_Calculation",
+        "label_ja": "計算",
+        "label_en": "Calculations",
+        "icon_file": "",
+        "icon_from_cmd": "Construction_CalcWall",
+        "tools": [
+            {"module": "CalcWall", "id": "Construction_CalcWall"},
+            {"module": "CalcRoadProfile", "id": "Construction_CalcRoadProfile"},
+            {"module": "CalcThrustBlock", "id": "Construction_CalcThrustBlock"},
+            {"module": "CalcThrustVertical", "id": "Construction_CalcThrustVertical"},
+            {"module": "SurveySetout", "id": "Construction_SurveySetout"},
+            {"module": "CalcBatterBoard", "id": "Construction_CalcBatterBoard"},
+            {"module": "CalcSandCone", "id": "Construction_CalcSandCone"},
+            {"module": "CalcAggregateWater", "id": "Construction_CalcAggregateWater"},
+        ],
+    },
+    {
+        "folder": "Construction",
+        "id": "Const_Cat_Road",
+        "label_ja": "道路",
+        "label_en": "Roads",
         "icon_file": "",
         "icon_from_cmd": "Construction_MakeRoad",
         "tools": [
             {"module": "MakeRoad", "id": "Construction_MakeRoad"},
             {"module": "MakePathRoad", "id": "Construction_MakePathRoad"},
+            {"module": "MakeJunction", "id": "Construction_MakeJunction"},
+            {"module": "MakeSweptPath", "id": "Construction_MakeSweptPath"},
+            {"module": "MakeSurveyMarker", "id": "Construction_MakeSurveyMarker"},
+        ],
+    },
+    {
+        "folder": "Construction",
+        "id": "Const_Cat_Track",
+        "label_ja": "軌道",
+        "label_en": "Railway",
+        "icon_file": "",
+        "icon_from_cmd": "Construction_MakeTrackJR",
+        "tools": [
+            {"module": "MakeTrackJR", "id": "Construction_MakeTrackJR"},
+            {"module": "MakeTrackPrivate", "id": "Construction_MakeTrackPrivate"},
+            {"module": "MakeTrackBullet", "id": "Construction_MakeTrackBullet"},
+            {"module": "MakeTrackTram", "id": "Construction_MakeTrackTram"},
+        ],
+    },
+    {
+        "folder": "Construction",
+        "id": "Const_Cat_Safety",
+        "label_ja": "保安",
+        "label_en": "Site Safety",
+        "icon_file": "",
+        "icon_from_cmd": "Construction_MakeColorCone",
+        "tools": [
             {"module": "MakeColorCone", "id": "Construction_MakeColorCone"},
             {"module": "AlignColorCone", "id": "Construction_AlignColorCone"},
-            {"module": "MakeSurveyMarker", "id": "Construction_MakeSurveyMarker"},
+            {"module": "MakeSignBoard", "id": "Construction_MakeSignBoard"},
+            {"module": "MakeSiteGear", "id": "Construction_MakeSiteGear"},
+            {"module": "MakeSiteOffice", "id": "Construction_MakeSiteOffice"},
+            {"module": "MakeSiteToilet", "id": "Construction_MakeSiteToilet"},
+        ],
+    },
+    {
+        "folder": "Construction",
+        "id": "Const_Cat_Barrier",
+        "label_ja": "防護柵",
+        "label_en": "Barriers",
+        "icon_file": "",
+        "icon_from_cmd": "Construction_MakeGuardrail",
+        "tools": [
+            {"module": "MakeGuardrail", "id": "Construction_MakeGuardrail"},
+            {"module": "MakePipeGuard", "id": "Construction_MakePipeGuard"},
+            {"module": "MakeMeshFence", "id": "Construction_MakeMeshFence"},
         ],
     },
     {
@@ -525,6 +751,12 @@ def _repair_pixmap_path(pix, icons_dir):
 
 
 def translate_text(text, lang):
+    """日本語の文を辞書で英語にする。3つ目からの言語のときは、その英語をさらに訳す"""
+    out = _from_dictionary(text, lang)
+    return out if lang != "English" else localize(out) if out == text else _t(text, out)
+
+
+def _from_dictionary(text, lang):
     import Core.Dictionary as Dictionary
     if not text:
         return text
@@ -735,7 +967,7 @@ class CategoryDropdownCommand:
         import Core.Language as Language
         lang = Language.get_language()
         if lang == "English":
-            return self.cat_def.get("label_en") or self.cat_def.get("label_ja", "Tools")
+            return _t(self.cat_def.get("label_ja", "Tools"), self.cat_def.get("label_en") or self.cat_def.get("label_ja", "Tools"))
         return self.cat_def.get("label_ja") or self.cat_def.get("label_en", "Tools")
 
     def GetResources(self):
@@ -969,12 +1201,8 @@ def register_workbench(base_path):
                             widget.close()
 
                     lang = Language.get_language()
-                    if lang == "English":
-                        err_title = "Tool Execution Error"
-                        err_msg = f"An unexpected error occurred during processing.\n\nDetails:\n{str(e)}"
-                    else:
-                        err_title = "ツール実行エラー"
-                        err_msg = f"処理中に予期せぬエラーが発生しました。\n\n詳細:\n{str(e)}"
+                    err_title = _t("ツール実行エラー", "Tool Execution Error")
+                    err_msg = _t(f"処理中に予期せぬエラーが発生しました。\n\n詳細:\n{str(e)}", f"An unexpected error occurred during processing.\n\nDetails:\n{str(e)}")
                     QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 
             command_obj.Activated = wrapped_activated

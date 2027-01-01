@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 # モードレスダイアログがGCで破棄されないようモジュールスコープで保持
 _slice_dialog_window = None
@@ -167,7 +167,7 @@ def build_rise_annotation(rise, model_size, is_en=False):
     def _with_setting(actual, setting):
         text = f"{_fmt_mm(actual)} mm"
         if abs(actual - setting) > 0.05:
-            text += f" (set {_fmt_mm(setting)})" if is_en else f"（設定 {_fmt_mm(setting)}）"
+            text += _t(f"（設定 {_fmt_mm(setting)}）", f" (set {_fmt_mm(setting)})")
         return text
 
     if is_en:
@@ -304,8 +304,6 @@ class SliceGCodeDialog(TranslatedDialog):
             self.move(max(20, x), max(40, y))
 
     def _init_ui(self, default_is_mesh):
-        lang = get_language()
-        is_en = (lang == "English")
 
         main_layout = QtWidgets.QVBoxLayout(self)
         form = QtWidgets.QFormLayout()
@@ -316,7 +314,7 @@ class SliceGCodeDialog(TranslatedDialog):
 
         target_row = QtWidgets.QHBoxLayout()
         self.lbl_target = QtWidgets.QLabel(f"<b>{target_label_str}</b>")
-        btn_reselect = QtWidgets.QPushButton("Reselect" if is_en else "選択切替")
+        btn_reselect = QtWidgets.QPushButton(_t("選択切替", "Reselect"))
         btn_reselect.clicked.connect(self.on_reselect_target)
         target_row.addWidget(self.lbl_target, 1)
         target_row.addWidget(btn_reselect)
@@ -383,18 +381,16 @@ class SliceGCodeDialog(TranslatedDialog):
         # 段が上がる箇所の寸法線と吹き出し（画面表示だけ。ファイルやGコードには入らない）
         dim_row = QtWidgets.QHBoxLayout()
         self.chk_dims = QtWidgets.QCheckBox(
-            "Show dimensions where the path rises" if is_en
-            else "段が上がる箇所に寸法線を表示する"
+            _t("段が上がる箇所に寸法線を表示する", "Show dimensions where the path rises")
         )
         self.chk_dims.setChecked(True)
         self.spin_dim_layer = QtWidgets.QSpinBox()
         self.spin_dim_layer.setRange(1, 1)
         self.spin_dim_layer.setValue(1)
-        self.spin_dim_layer.setPrefix("Layer " if is_en else "")
-        self.spin_dim_layer.setSuffix("" if is_en else " 段目")
+        self.spin_dim_layer.setPrefix(_t("", "Layer "))
+        self.spin_dim_layer.setSuffix(_t(" 段目", ""))
         self.spin_dim_layer.setToolTip(
-            "Layer whose rise to the next layer is dimensioned" if is_en
-            else "この段から次の段へ上がる箇所の寸法を表示します"
+            _t("この段から次の段へ上がる箇所の寸法を表示します", "Layer whose rise to the next layer is dimensioned")
         )
         self.chk_dims.toggled.connect(self.on_dimension_option_changed)
         self.spin_dim_layer.valueChanged.connect(self.on_dimension_option_changed)
@@ -488,9 +484,7 @@ class SliceGCodeDialog(TranslatedDialog):
         ]
         if not valid:
             msg = (
-                "Please select a target 3D model in the tree or 3D view."
-                if lang == "English"
-                else "ツリーまたは3D画面でスライス対象のモデルを選択してください。"
+                _t("ツリーまたは3D画面でスライス対象のモデルを選択してください。", "Please select a target 3D model in the tree or 3D view.")
             )
             QtWidgets.QMessageBox.information(self, translate_text("通知", lang), msg)
             return
@@ -549,13 +543,12 @@ class SliceGCodeDialog(TranslatedDialog):
                 )
 
     def on_clear_clicked(self):
-        lang = get_language()
         doc, _ = self._get_target_obj()
         if doc is not None:
             self.tool.remove_preview_object(doc)
         self._restore_target_transparency()
         self.lbl_status.setText(
-            "Cleared slice path." if lang == "English" else "スライス経路を消去しました。"
+            _t("スライス経路を消去しました。", "Cleared slice path.")
         )
 
     def on_save_clicked(self):
@@ -878,9 +871,7 @@ class Tool_MakeSliceGCode:
             if progress_cb and (layer_idx % max(1, layers_count // 15) == 0):
                 pct = 10 + int(60 * (layer_idx / float(layers_count)))
                 msg = (
-                    f"Slicing layer ({layer_idx + 1}/{layers_count})..."
-                    if lang == "English"
-                    else f"断面スライスを計算中 ({layer_idx + 1}/{layers_count} 層)..."
+                    _t(f"断面スライスを計算中 ({layer_idx + 1}/{layers_count} 層)...", f"Slicing layer ({layer_idx + 1}/{layers_count})...")
                 )
                 progress_cb(pct, msg)
 
@@ -1033,14 +1024,11 @@ class Tool_MakeSliceGCode:
         """経路について知らせる文の一覧"""
         en, out = lang == "English", []
         if self._missing:
-            out.append(f"{len(self._missing)} layer(s) could not be sliced and are missing from the path: {_layer_list(self._missing)}" if en
-                       else f"断面を作れず、経路が抜けている層が {len(self._missing)} 層あります: {_layer_list(self._missing)}")
+            out.append(_t(f"断面を作れず、経路が抜けている層が {len(self._missing)} 層あります: {_layer_list(self._missing)}", f"{len(self._missing)} layer(s) could not be sliced and are missing from the path: {_layer_list(self._missing)}"))
         if self._extra:
-            out.append(f"{len(self._extra)} layer(s) have more than one outline. Only the longest one is in the path: {_layer_list(self._extra)}" if en
-                       else f"輪郭が2つ以上ある層が {len(self._extra)} 層あります。経路にしたのは、一番長い輪郭だけです: {_layer_list(self._extra)}")
+            out.append(_t(f"輪郭が2つ以上ある層が {len(self._extra)} 層あります。経路にしたのは、一番長い輪郭だけです: {_layer_list(self._extra)}", f"{len(self._extra)} layer(s) have more than one outline. Only the longest one is in the path: {_layer_list(self._extra)}"))
         if self._not_offset:
-            out.append(f"{len(self._not_offset)} layer(s) could not be offset inward; the nozzle follows the outer surface: {_layer_list(self._not_offset)}" if en
-                       else f"内側へ寄せられず、外側の面を通る層が {len(self._not_offset)} 層あります: {_layer_list(self._not_offset)}")
+            out.append(_t(f"内側へ寄せられず、外側の面を通る層が {len(self._not_offset)} 層あります: {_layer_list(self._not_offset)}", f"{len(self._not_offset)} layer(s) could not be offset inward; the nozzle follows the outer surface: {_layer_list(self._not_offset)}"))
         return out
 
     @staticmethod
@@ -1157,11 +1145,9 @@ class Tool_MakeSliceGCode:
             except Exception:
                 pass
             FreeCAD.Console.PrintError(f"Slicing failed: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"An error occurred during slice generation:\n{str(e)}"
-                if lang == "English"
-                else f"スライス経路の生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"スライス経路の生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during slice generation:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(parent_widget, err_title, err_msg)
             return None
@@ -1175,7 +1161,7 @@ class Tool_MakeSliceGCode:
         interval_dist = vals["interval_dist"]
 
         file_filters = "Tam Printer Files (*.mod);;G-Code Files (*.gcode *.nc);;All Files (*)"
-        save_title = "Save G-Code" if lang == "English" else "Gコード保存"
+        save_title = _t("Gコード保存", "Save G-Code")
         default_name = f"{target_obj.Name}_Spiral.gcode"
         file_path, _ = QtWidgets.QFileDialog.getSaveFileName(
             parent_widget, save_title, default_name, file_filters
@@ -1218,7 +1204,7 @@ class Tool_MakeSliceGCode:
 
                 notes = self.slice_notes(lang)
                 if self._missing:                   # 抜けた層は、造形すると崩れるので、書き出す前に確かめる
-                    ask = "Export the G-code anyway?" if lang == "English" else "このままGコードを書き出しますか？"
+                    ask = _t("このままGコードを書き出しますか？", "Export the G-code anyway?")
                     if QtWidgets.QMessageBox.question(
                             parent_widget, translate_text("警告", lang), "\n\n".join(notes + [ask]),
                             QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
@@ -1264,11 +1250,9 @@ class Tool_MakeSliceGCode:
                 doc.recompute()
                 bar.update(100, translate_text("完了！", lang))
 
-            done_title = "Completed" if lang == "English" else "完了"
+            done_title = _t("完了", "Completed")
             done_msg = (
-                f"G-code file saved successfully:\n{file_path}"
-                if lang == "English"
-                else f"Gコードデータを保存しました:\n{file_path}"
+                _t(f"Gコードデータを保存しました:\n{file_path}", f"G-code file saved successfully:\n{file_path}")
             )
             if notes:
                 done_msg += "\n\n" + "\n\n".join(notes)
@@ -1280,11 +1264,9 @@ class Tool_MakeSliceGCode:
                 doc.abortTransaction()
             except Exception:
                 pass
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to generate G-code:\n{str(e)}"
-                if lang == "English"
-                else f"データ生成に失敗:\n{str(e)}"
+                _t(f"データ生成に失敗:\n{str(e)}", f"Failed to generate G-code:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(parent_widget, err_title, err_msg)
             return False, 0, 0

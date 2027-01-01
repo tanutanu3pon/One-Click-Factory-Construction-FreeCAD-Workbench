@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -45,12 +45,9 @@ def _jis_keyway_dims(d):
 class ImpellerDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(ImpellerDialog, self).__init__(parent)
-        is_en = (get_language() == "English")
 
         self.setWindowTitle(
-            "3D Turbo & Centrifugal Impeller Generator"
-            if is_en
-            else "3Dターボ・遠心インペラ（羽根車）作成"
+            _t("3Dターボ・遠心インペラ（羽根車）作成", "3D Turbo & Centrifugal Impeller Generator")
         )
         self.resize(460, 470)
 
@@ -90,12 +87,10 @@ class ImpellerDialog(TranslatedDialog):
         self.spin_blades = QtWidgets.QSpinBox()
         self.spin_blades.setRange(3, 14)
         self.spin_blades.setValue(6)
-        self.spin_blades.setSuffix(" 枚" if not is_en else " blades")
+        self.spin_blades.setSuffix(_t(" 枚", " blades"))
 
         self.chk_splitter = QtWidgets.QCheckBox(
-            "Add intermediate splitter blades (Compressor spec)"
-            if is_en
-            else "スプリッターブレード（中間短翼）を追加して整流効率を高める"
+            _t("スプリッターブレード（中間短翼）を追加して整流効率を高める", "Add intermediate splitter blades (Compressor spec)")
         )
         self.chk_splitter.setChecked(True)
 
@@ -1086,7 +1081,6 @@ class Tool_MakeImpeller:
 
     def Activated(self):
         lang = get_language()
-        is_en = (lang == "English")
         dlg = ImpellerDialog(FreeCADGui.getMainWindow())
         if _exec_dialog(dlg) != QtWidgets.QDialog.Accepted:
             return
@@ -1334,10 +1328,8 @@ class Tool_MakeImpeller:
             FreeCAD.Console.PrintError(f"MakeImpeller error: {str(e)}\n")
             QtWidgets.QMessageBox.critical(
                 None,
-                "Error" if is_en else "エラー",
-                f"Failed to create impeller:\n{str(e)}"
-                if is_en
-                else f"インペラの生成中にエラーが発生しました:\n{str(e)}",
+                _t("エラー", "Error"),
+                _t(f"インペラの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create impeller:\n{str(e)}"),
             )
         finally:
             if not committed:

@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 def _fit_width(poles, half_width, movable):
     """制御点で作る曲線は、制御点まで届かず細くなる。いちばん太い所が half_width になるまで、
@@ -294,8 +294,8 @@ class Tool_MakeLureSpoon:
             except Exception as e:
                 doc.abortTransaction()
                 FreeCAD.Console.PrintError(f"Lure Spoon creation error: {str(e)}\n")
-                err_title = "Error" if lang == "English" else "エラー"
-                err_msg = f"An error occurred during creation:\n{str(e)}" if lang == "English" else f"生成中にエラーが発生しました:\n{str(e)}"
+                err_title = _t("エラー", "Error")
+                err_msg = _t(f"生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during creation:\n{str(e)}")
                 QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 
 FreeCADGui.addCommand('Ring_MakeLureSpoon', Tool_MakeLureSpoon())

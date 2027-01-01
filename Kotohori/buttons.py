@@ -10,7 +10,7 @@ import FreeCAD
 import FreeCADGui
 
 from . import recipe, state, tools
-from .lang import tr
+from .lang import show, tr
 from .qt import QtCore, QtGui, QtWidgets
 from .toolspec import ToolError
 
@@ -29,7 +29,7 @@ def _guard(func):
         try:
             return func(*args)
         except ToolError as e:
-            state.say(str(e), True)
+            state.say(show(str(e)), True)
         except Exception as e:
             FreeCAD.Console.PrintError(f"[KOTOHORI] {type(e).__name__}: {e}\n")
             state.say(tr(f"うまくいきませんでした（{type(e).__name__}: {e}）", f"It did not work ({type(e).__name__}: {e})"), True)
@@ -87,7 +87,7 @@ class SizeDialog(QtWidgets.QDialog):
                 box.setRange(-100000, 100000)
                 box.setValue(float(i["default"]))
             self.boxes[i["name"]] = (box, box.value(), i["default"])
-            form.addRow(i["name"].replace("_", " "), box)
+            form.addRow(show(i["name"]).replace("_", " "), box)
         form.addRow(_ok_cancel(self, tr("作る", "Build")))
 
     def values(self):
@@ -184,7 +184,7 @@ class Shelf(QtWidgets.QWidget):
             b.setIcon(_picture(data))
             b.setIconSize(QtCore.QSize(112, 84))
             b.setText(data["name"])
-            b.setToolTip(tr("寸法：", "Sizes: ") + (tr("、", ", ").join(i["name"] for i in data["inputs"]) or tr("変更なし", "none")) + tr("\n右の▼から、配る・消すができます", "\nUse the arrow on the right to share or delete"))
+            b.setToolTip(tr("寸法：", "Sizes: ") + (tr("、", ", ").join(show(i["name"]) for i in data["inputs"]) or tr("変更なし", "none")) + tr("\n右の▼から、配る・消すができます", "\nUse the arrow on the right to share or delete"))
             b.setToolButtonStyle(QtCore.Qt.ToolButtonTextUnderIcon)
             b.setPopupMode(QtWidgets.QToolButton.MenuButtonPopup)
             b.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
@@ -222,7 +222,7 @@ class Shelf(QtWidgets.QWidget):
         self.refresh()
         state.say(tr(f"「{data['name']}」のボタンができました。同じ形に作り直せることも確かめました。",
             f"The button \"{data['name']}\" is ready. It was checked that it rebuilds the same shape.")
-                  + ("\n\n" + "\n".join(notes) if notes else ""))
+                  + ("\n\n" + "\n".join(map(show, notes)) if notes else ""))
 
     def press(self, name):
         data = recipe.load(name)

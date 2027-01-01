@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -24,10 +24,8 @@ def _exec_dialog(dlg):
 class CrossDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(CrossDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("3D Cross Pendant Generator" if is_en else "立体クロス（十字架）作成")
+        self.setWindowTitle(_t("立体クロス（十字架）作成", "3D Cross Pendant Generator"))
         self.resize(400, 340)
 
         layout = QtWidgets.QFormLayout(self)
@@ -66,7 +64,7 @@ class CrossDialog(TranslatedDialog):
         self.spin_ratio.setValue(0.34)
 
         self.chk_loop = QtWidgets.QCheckBox(
-            "Add top pendant hanging ring" if is_en else "上端にペンダント通しカンを付ける"
+            _t("上端にペンダント通しカンを付ける", "Add top pendant hanging ring")
         )
         self.chk_loop.setChecked(True)
 
@@ -252,11 +250,9 @@ class Tool_MakeCross:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeCross error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create 3D cross:\n{str(e)}"
-                if lang == "English"
-                else f"立体クロスの生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"立体クロスの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create 3D cross:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

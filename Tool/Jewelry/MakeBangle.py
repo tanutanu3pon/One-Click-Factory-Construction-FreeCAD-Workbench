@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -24,10 +24,8 @@ def _exec_dialog(dlg):
 class BangleDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(BangleDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("Bangle & Bracelet Generator" if is_en else "バングル・ブレスレット作成")
+        self.setWindowTitle(_t("バングル・ブレスレット作成", "Bangle & Bracelet Generator"))
         self.resize(400, 340)
 
         layout = QtWidgets.QFormLayout(self)
@@ -69,7 +67,7 @@ class BangleDialog(TranslatedDialog):
         self.spin_twist.setRange(0.5, 6.0)
         self.spin_twist.setSingleStep(0.5)
         self.spin_twist.setValue(1.5)
-        self.spin_twist.setSuffix(" 回転" if not is_en else " turns")
+        self.spin_twist.setSuffix(_t(" 回転", " turns"))
 
         layout.addRow("<b>内径・横幅 (手首幅):</b>", self.spin_w)
         layout.addRow("<b>内径・縦幅 (手首厚):</b>", self.spin_d)
@@ -303,11 +301,9 @@ class Tool_MakeBangle:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeBangle error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create bangle:\n{str(e)}"
-                if lang == "English"
-                else f"バングルの生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"バングルの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create bangle:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

@@ -19,15 +19,15 @@ import FreeCAD
 import Part
 
 from . import toolspec, tools
-from .lang import tr
+from .lang import base
 from .toolspec import ToolError
 
 FORMAT = 1
 OPS = ("create_primitive", "create_extrusion", "create_revolution", "combine", "repeat", "round_edges", "adjust_solid")
 MAX_STEPS, MAX_BYTES, MAX_IMAGE = 500, 20_000_000, 400_000
 WHOLE = ("count", "sides")
-JA = {"length": tr("横幅", "Length"), "width": tr("奥行", "Width"), "height": tr("高さ", "Height"), "radius": tr("半径", "Radius"), "radius2": tr("上の半径", "Top_radius"),
-      "diameter": tr("直径", "Diameter"), "sides": tr("角の数", "Sides"), "count": tr("個数", "Count"), "size": tr("丸めの大きさ", "Edge_size")}
+JA = {"length": base("横幅", "Length"), "width": base("奥行", "Width"), "height": base("高さ", "Height"), "radius": base("半径", "Radius"), "radius2": base("上の半径", "Top_radius"),
+      "diameter": base("直径", "Diameter"), "sides": base("角の数", "Sides"), "count": base("個数", "Count"), "size": base("丸めの大きさ", "Edge_size")}
 
 
 # ---------------------------------------------------------------- 式
@@ -37,14 +37,14 @@ def clean_name(text):
     if s and s[0].isdigit():
         s = "_" + s
     if not s.isidentifier() or keyword.iskeyword(s) or s in ("min", "max"):
-        raise ToolError(tr(f"「{text}」は寸法の名前に使えません。文字で始まる短い名前にしてください。",
+        raise ToolError(base(f"「{text}」は寸法の名前に使えません。文字で始まる短い名前にしてください。",
             f"\"{text}\" cannot be used as a size name. Use a short name that starts with a letter."))
     return s
 
 
 def calc(formula, values):
     """足し算・引き算・掛け算・割り算と min・max だけの計算。ほかの命令はすべて断る"""
-    bad = ToolError(tr(f"式「{str(formula)[:60]}」を計算できません。使えるのは + - * / ( ) min max と、寸法の名前だけです。",
+    bad = ToolError(base(f"式「{str(formula)[:60]}」を計算できません。使えるのは + - * / ( ) min max と、寸法の名前だけです。",
         f"The formula \"{str(formula)[:60]}\" cannot be calculated. Use only + - * / ( ) min max and size names."))
     if not isinstance(formula, str) or len(formula) > 200:
         raise bad
@@ -117,7 +117,7 @@ def extract(doc, obj):
 
     def add(op, args):
         if len(steps) >= MAX_STEPS:
-            raise ToolError(tr(f"手順が多すぎます（{MAX_STEPS}まで）。", f"Too many steps (up to {MAX_STEPS})."))
+            raise ToolError(base(f"手順が多すぎます（{MAX_STEPS}まで）。", f"Too many steps (up to {MAX_STEPS})."))
         steps.append({"id": f"s{len(steps) + 1}", "op": op, "args": args})
         return steps[-1]["id"]
 
@@ -137,7 +137,7 @@ def extract(doc, obj):
         if o.Name in ids:
             return ids[o.Name]
         if o.Name in open_now or getattr(o, "Shape", None) is None or o.Shape.isNull() or not o.Shape.Solids:
-            raise ToolError(tr(f"「{o.Label}」は立体ではないため、ボタンにできません。",
+            raise ToolError(base(f"「{o.Label}」は立体ではないため、ボタンにできません。",
                 f"\"{o.Label}\" is not a solid, so it cannot become a button."))
         open_now.add(o.Name)
         mem, kind = tools.memory(o), next((k for k, v in tools.KINDS.items() if v[0] == o.TypeId), None)
@@ -235,19 +235,19 @@ def suggest(steps, result):
             elif same and f in ("diameter", "length", "width") and number(main, f) is not None \
                     and 0.7 * m[f] <= a[f]:
                 mode, source, template = "link", number(main, f), _tail(a[f] - m[f])
-            row(s, f, tr(f"{label}の{JA[f]}", f"{label} {JA[f]}"), mode, source, template)
+            row(s, f, base(f"{label}の{JA[f]}", f"{label} {JA[f]}"), mode, source, template)
         if upright and a["position"][2] >= m["position"][2] + m["height"] - 1e-6:
-            row(s, "position_z", tr(f"{label}の位置", f"{label} position"), "link", top, _tail(a["position"][2] - m["height"]))
+            row(s, "position_z", base(f"{label}の位置", f"{label} position"), "link", top, _tail(a["position"][2] - m["height"]))
         ring, wide = circled.get(s["id"]), number(main, "diameter")
         if upright and ring and wide is not None and [_n(v) for v in ring.get("center", [0, 0])] == m["position"][:2] == [0, 0]:
             for f in ("position_x", "position_y"):
                 if abs(get_field(s, f)) > 1e-6:
-                    row(s, f, tr(f"{label}の{'横' if f[-1] == 'x' else '奥'}位置",
+                    row(s, f, base(f"{label}の{'横' if f[-1] == 'x' else '奥'}位置",
                         f"{label} {'X' if f[-1] == 'x' else 'Y'} position"), "link", wide,
                         f"{{0}} * {get_field(s, f)} / {m['diameter']}")
         for f in ("count", "size"):
             if f in a:
-                row(s, f, tr(f"{label}の{JA[f]}", f"{label} {JA[f]}"))
+                row(s, f, base(f"{label}の{JA[f]}", f"{label} {JA[f]}"))
     seen = 0
     for r in rows:                                   # 入力欄が多すぎると使いにくいので、9個目からは固定
         if r["mode"] == "input":
@@ -262,7 +262,7 @@ def rows_to_rules(rows):
     names = [clean_name(r["name"]) for r in rows]
     inputs = {names[i]: r["value"] for i, r in enumerate(rows) if r["mode"] == "input"}
     if len(inputs) != sum(r["mode"] == "input" for r in rows):
-        raise ToolError(tr("同じ名前の寸法が2つあります。別の名前にしてください。",
+        raise ToolError(base("同じ名前の寸法が2つあります。別の名前にしてください。",
             "Two sizes have the same name. Give one of them another name."))
     rules = []
     for i, r in enumerate(rows):
@@ -276,7 +276,7 @@ def rows_to_rules(rows):
 # ---------------------------------------------------------------- 検査・計算・作成
 def check(data):
     """ファイルの中身を検査する。少しでも決まりと違えば使わない"""
-    bad = ToolError(tr("このボタンのファイルは壊れているか、対応していない形式です。", "This button file is damaged or in an unsupported format."))
+    bad = ToolError(base("このボタンのファイルは壊れているか、対応していない形式です。", "This button file is damaged or in an unsupported format."))
     try:
         if data["format"] != FORMAT or not isinstance(data["name"], str) or not 1 <= len(data["name"]) <= 40:
             raise bad
@@ -309,7 +309,7 @@ def check(data):
 def _solve(value, values):
     if isinstance(value, dict):
         if set(value) != {"formula"}:
-            raise ToolError(tr("ボタンのファイルの式が正しくありません。", "A formula in the button file is not valid."))
+            raise ToolError(base("ボタンのファイルの式が正しくありません。", "A formula in the button file is not valid."))
         return _n(calc(value["formula"], values))
     return [_solve(v, values) for v in value] if isinstance(value, list) else value
 
@@ -320,12 +320,12 @@ def fill(data, given):
     for k, v in given.items():
         k = unicodedata.normalize("NFKC", str(k)).strip()
         if k not in values:
-            raise ToolError(tr(f"「{k}」という寸法はありません。使えるのは {'、'.join(values) or 'なし'} です。",
+            raise ToolError(base(f"「{k}」という寸法はありません。使えるのは {'、'.join(values) or 'なし'} です。",
                 f"There is no size named \"{k}\". Available: {', '.join(values) or 'none'}."))
         values[k] = v
     for i in data["inputs"]:
         if i.get("whole") and values[i["name"]] != int(values[i["name"]]):
-            raise ToolError(tr(f"「{i['name']}」は整数にしてください。", f"\"{i['name']}\" must be a whole number."))
+            raise ToolError(base(f"「{i['name']}」は整数にしてください。", f"\"{i['name']}\" must be a whole number."))
     return values
 
 
@@ -343,20 +343,20 @@ def build(doc, data, values):
         if "tools" in args:
             args["tools"] = [names[t] for t in args["tools"]]
         if "label" in args:
-            args["label"] = str(args["label"])[:80] or tr("部品", "Part")
+            args["label"] = str(args["label"])[:80] or base("部品", "Part")
         try:
             if s["op"] == "fixed":
                 shape = Part.Shape()
                 shape.importBrepFromString(s["args"]["brep"])
-                obj = tools._add(doc, "Part::Feature", "AI_fixed", args, tr("部品", "Part"))
+                obj = tools._add(doc, "Part::Feature", "AI_fixed", args, base("部品", "Part"))
                 obj.Shape = shape
             elif s["op"] == "combine" and not args["tools"]:
-                raise ToolError(tr("組み合わせる相手がありません。", "There is nothing to combine with."))
+                raise ToolError(base("組み合わせる相手がありません。", "There is nothing to combine with."))
             else:
                 obj = tools.MAKERS[s["op"]](doc, toolspec.validate(s["op"], args))
             tools._finish(doc, obj, before)
         except ToolError as e:
-            raise ToolError(tr(f"「{args.get('label', s['id'])}」を作る所で止まりました。{e}",
+            raise ToolError(base(f"「{args.get('label', s['id'])}」を作る所で止まりました。{e}",
                 f"Stopped while building \"{args.get('label', s['id'])}\". {e}"))
         names[s["id"]] = obj.Name
     return doc.getObject(names[data["result"]])
@@ -365,7 +365,7 @@ def build(doc, data, values):
 def press(doc, data, given):
     """ボタンを押したとき。1回の「元に戻す」で全部取り消せる"""
     values = fill(check(data), given)
-    doc.openTransaction("KOTOHORI: " + tr(f"ボタン「{data['name']}」", f"Button \"{data['name']}\""))
+    doc.openTransaction("KOTOHORI: " + base(f"ボタン「{data['name']}」", f"Button \"{data['name']}\""))
     try:
         obj = build(doc, data, values)
         obj.Label = data["name"]
@@ -400,17 +400,17 @@ def make(doc, obj, name, inputs, rules, steps, result, image=""):
         now = get_field(by_id[sid], field)
         label = by_id[sid]["args"].get("label", sid)
         if now is None or isinstance(now, dict) or (sid, field) in done:
-            raise ToolError(tr(f"「{label}」の {field} には式を付けられません。", f"{field} of \"{label}\" cannot have a formula."))
+            raise ToolError(base(f"「{label}」の {field} には式を付けられません。", f"{field} of \"{label}\" cannot have a formula."))
         formula = unicodedata.normalize("NFKC", formula).strip()
         got = calc(formula, inputs)
         if abs(got - now) > max(1e-4, abs(now) * 1e-6):
-            raise ToolError(tr(f"「{label}」の {field} は今 {now} ですが、式「{formula}」の答えは {_n(got)} です。",
+            raise ToolError(base(f"「{label}」の {field} は今 {now} ですが、式「{formula}」の答えは {_n(got)} です。",
                 f"{field} of \"{label}\" is now {now}, but the formula \"{formula}\" gives {_n(got)}."))
         used |= {n.id for n in ast.walk(ast.parse(formula, mode="eval")) if isinstance(n, ast.Name)}
         done.add((sid, field))
     idle = [k for k in inputs if k not in used]
     if idle:
-        raise ToolError(tr(f"「{'、'.join(idle)}」は、どの式にも使われていません。", f"Not used in any formula: {', '.join(idle)}."))
+        raise ToolError(base(f"「{'、'.join(idle)}」は、どの式にも使われていません。", f"Not used in any formula: {', '.join(idle)}."))
     whole = {f for _, field, f in rules if field in WHOLE}
     for sid, field, formula in rules:
         set_field(by_id[sid], field, {"formula": unicodedata.normalize("NFKC", formula).strip()})
@@ -420,7 +420,7 @@ def make(doc, obj, name, inputs, rules, steps, result, image=""):
     b = obj.Shape.BoundBox
     want, got = [obj.Shape.Volume, b.XLength, b.YLength, b.ZLength], _trial(data, base)
     if any(abs(x - y) > max(0.02, abs(x) * 1e-3) for x, y in zip(want, got)):
-        raise ToolError(tr("読み取った作り方で作り直すと、今の形と違う形になりました。間違ったボタンになるため、保存しませんでした。",
+        raise ToolError(base("読み取った作り方で作り直すと、今の形と違う形になりました。間違ったボタンになるため、保存しませんでした。",
             "Rebuilding from the steps that were read gave a different shape. It was not saved, because the button would be "
             "wrong."))
     notes = []
@@ -430,10 +430,10 @@ def make(doc, obj, name, inputs, rules, steps, result, image=""):
             try:
                 _trial(data, dict(base, **{i["name"]: v}))
             except Exception:
-                notes.append(tr(f"「{i['name']}」を少し大きくすると、作れないことがあります。", f"Making \"{i['name']}\" a little larger may fail."))
+                notes.append(base(f"「{i['name']}」を少し大きくすると、作れないことがあります。", f"Making \"{i['name']}\" a little larger may fail."))
     fixed = [s["args"]["label"] for s in steps if s["op"] == "fixed"]
     if fixed:
-        notes.append(tr(f"作り方が分からない {len(fixed)} 個の部品は、今の形のまま固定しました（{'、'.join(map(str, fixed[:5]))}）。",
+        notes.append(base(f"作り方が分からない {len(fixed)} 個の部品は、今の形のまま固定しました（{'、'.join(map(str, fixed[:5]))}）。",
             f"{len(fixed)} part(s) whose steps are unknown were kept in their current shape ({', '.join(map(str, fixed[:5]))})."))
     return data, notes
 
@@ -441,19 +441,19 @@ def make(doc, obj, name, inputs, rules, steps, result, image=""):
 def save_from_ai(doc, a):
     obj = tools._solid(doc, a["object"])
     if os.path.exists(path_of(a["name"])):
-        raise ToolError(tr(f"「{a['name']}」というボタンはもうあります。別の名前にしてください。",
+        raise ToolError(base(f"「{a['name']}」というボタンはもうあります。別の名前にしてください。",
             f"A button named \"{a['name']}\" already exists. Choose another name."))
     steps, ids = extract(doc, obj)
     result = ids[obj.Name]
     if ("inputs" in a) != ("formulas" in a):
-        raise ToolError(tr("inputs と formulas は、両方渡すか、両方省いてください。", "Give both inputs and formulas, or neither."))
+        raise ToolError(base("inputs と formulas は、両方渡すか、両方省いてください。", "Give both inputs and formulas, or neither."))
     if "inputs" in a:
         inputs, rules = a["inputs"], []
         for f in a["formulas"]:
             inside = [x for x in map(doc.getObject, ids) if x is not None and f["object"] in (x.Name, x.Label)]
             o = inside[0] if len(inside) == 1 else tools._find(doc, f["object"])
             if o.Name not in ids:
-                raise ToolError(tr(f"「{f['object']}」は、この立体の部品ではありません。", f"\"{f['object']}\" is not part of this solid."))
+                raise ToolError(base(f"「{f['object']}」は、この立体の部品ではありません。", f"\"{f['object']}\" is not part of this solid."))
             rules.append((ids[o.Name], f["field"], f["formula"]))
     else:
         inputs, rules = rows_to_rules(suggest(steps, result))
@@ -499,7 +499,7 @@ def picture(doc, obj):
             text = base64.b64encode(f.read()).decode("ascii")
         return text if len(text) <= MAX_IMAGE else ""
     except Exception as e:
-        FreeCAD.Console.PrintWarning(tr(f"[KOTOHORI] ボタンの画像を作れませんでした: {e}\n",
+        FreeCAD.Console.PrintWarning(base(f"[KOTOHORI] ボタンの画像を作れませんでした: {e}\n",
             f"[KOTOHORI] The button image could not be made: {e}\n"))
         return ""
     finally:
@@ -520,7 +520,7 @@ def folder():
 def path_of(name):
     safe = unicodedata.normalize("NFKC", str(name)).strip(" .")
     if not re.fullmatch(r"[\w\- ().]{1,40}", safe) or re.fullmatch(r"(?i)(con|prn|aux|nul|com\d|lpt\d)(\..*)?", safe):
-        raise ToolError(tr("ボタンの名前には、文字、数字、-、_ だけを使ってください（40文字まで）。",
+        raise ToolError(base("ボタンの名前には、文字、数字、-、_ だけを使ってください（40文字まで）。",
             "Use only letters, numbers, - and _ in the button name (up to 40 characters)."))
     return os.path.join(folder(), safe + ".json")
 
@@ -535,11 +535,11 @@ def write(data, path):
 def read(path):
     try:
         if os.path.getsize(path) > MAX_BYTES:
-            raise ToolError(tr("ファイルが大きすぎます。", "The file is too large."))
+            raise ToolError(base("ファイルが大きすぎます。", "The file is too large."))
         with open(path, encoding="utf-8-sig") as f:
             return check(json.load(f))
     except (OSError, ValueError, RecursionError):
-        raise ToolError(tr("ボタンのファイルを読めませんでした。", "The button file could not be read."))
+        raise ToolError(base("ボタンのファイルを読めませんでした。", "The button file could not be read."))
 
 
 def save(data):
@@ -552,7 +552,7 @@ def save(data):
 def load(name):
     path = path_of(name)
     if not os.path.isfile(path):
-        raise ToolError(tr(f"「{name}」というボタンはありません。", f"There is no button named \"{name}\"."))
+        raise ToolError(base(f"「{name}」というボタンはありません。", f"There is no button named \"{name}\"."))
     return read(path)
 
 

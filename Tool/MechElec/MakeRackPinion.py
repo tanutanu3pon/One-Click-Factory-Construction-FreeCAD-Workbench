@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.Parts import begin_parts, bundle_parts
 
 
@@ -24,9 +24,8 @@ def _exec_dialog(dlg):
 class RackPinionDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(RackPinionDialog, self).__init__(parent)
-        is_en = (get_language() == "English")
         self.setWindowTitle(
-            "Involute Rack & Pinion Generator" if is_en else "ラック＆ピニオン（インボリュート歯車）作成"
+            _t("ラック＆ピニオン（インボリュート歯車）作成", "Involute Rack & Pinion Generator")
         )
         self.resize(430, 380)
 
@@ -41,7 +40,7 @@ class RackPinionDialog(TranslatedDialog):
         self.spin_z_pin = QtWidgets.QSpinBox()
         self.spin_z_pin.setRange(10, 80)
         self.spin_z_pin.setValue(18)
-        self.spin_z_pin.setSuffix(" 枚" if not is_en else " teeth")
+        self.spin_z_pin.setSuffix(_t(" 枚", " teeth"))
 
         self.combo_pa = QtWidgets.QComboBox()
         self.combo_pa.addItems(["20.0 deg (JIS/ISO標準)", "14.5 deg", "25.0 deg (高負荷用)"])
@@ -55,7 +54,7 @@ class RackPinionDialog(TranslatedDialog):
         self.spin_z_rack = QtWidgets.QSpinBox()
         self.spin_z_rack.setRange(4, 40)
         self.spin_z_rack.setValue(12)
-        self.spin_z_rack.setSuffix(" 山" if not is_en else " teeth")
+        self.spin_z_rack.setSuffix(_t(" 山", " teeth"))
 
         self.spin_rack_h = QtWidgets.QDoubleSpinBox()
         self.spin_rack_h.setRange(4.0, 60.0)
@@ -375,7 +374,6 @@ class Tool_MakeRackPinion:
 
     def Activated(self):
         lang = get_language()
-        is_en = (lang == "English")
         dlg = RackPinionDialog(FreeCADGui.getMainWindow())
         if _exec_dialog(dlg) != QtWidgets.QDialog.Accepted:
             return
@@ -459,10 +457,8 @@ class Tool_MakeRackPinion:
             FreeCAD.Console.PrintError(f"MakeRackPinion error: {str(e)}\n")
             QtWidgets.QMessageBox.critical(
                 None,
-                "Error" if is_en else "エラー",
-                f"Failed to generate rack and pinion:\n{str(e)}"
-                if is_en
-                else f"ラック＆ピニオン生成中にエラーが発生しました:\n{str(e)}"
+                _t("エラー", "Error"),
+                _t(f"ラック＆ピニオン生成中にエラーが発生しました:\n{str(e)}", f"Failed to generate rack and pinion:\n{str(e)}")
             )
         finally:
             if not committed:

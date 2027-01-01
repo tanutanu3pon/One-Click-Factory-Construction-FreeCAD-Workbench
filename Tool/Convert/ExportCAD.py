@@ -16,13 +16,9 @@ import Part
 
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtCore, QtGui, QtWidgets
 from Tool.Convert.ExportVR import collect, file_name
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 def _is_mesh(obj):

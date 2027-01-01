@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text, resolve_icon_path
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 GOLDEN_ANGLE_RAD = math.radians(137.50776405003785)
@@ -113,10 +113,8 @@ class MushroomDialog(TranslatedDialog):
     """キノコ設計ダイアログ"""
     def __init__(self, parent=None):
         super(MushroomDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("3D Mushroom Generator" if is_en else "キノコの作成")
+        self.setWindowTitle(_t("キノコの作成", "3D Mushroom Generator"))
         self.resize(430, 360)
 
         layout = QtWidgets.QFormLayout(self)
@@ -145,16 +143,12 @@ class MushroomDialog(TranslatedDialog):
         self.spin_bend.setSuffix(" %")
 
         self.chk_gills = QtWidgets.QCheckBox(
-            "Add radial gills under the cap"
-            if is_en
-            else "傘の裏に放射状のヒダ（ギル）を付ける"
+            _t("傘の裏に放射状のヒダ（ギル）を付ける", "Add radial gills under the cap")
         )
         self.chk_gills.setChecked(True)
 
         self.chk_spots = QtWidgets.QCheckBox(
-            "Add raised spots (warts) on the cap"
-            if is_en
-            else "傘の表面に水玉模様（イボ）を付ける"
+            _t("傘の表面に水玉模様（イボ）を付ける", "Add raised spots (warts) on the cap")
         )
         self.chk_spots.setChecked(True)
 
@@ -172,21 +166,21 @@ class MushroomDialog(TranslatedDialog):
         self.combo_type.currentIndexChanged.connect(self._on_type_changed)
 
         layout.addRow(
-            "<b>Overall Height:</b>" if is_en else "<b>全体の大きさ (全高):</b>",
+            _t("<b>全体の大きさ (全高):</b>", "<b>Overall Height:</b>"),
             self.spin_height
         )
         layout.addRow(
-            "<b>Mushroom Species:</b>" if is_en else "<b>キノコの種類:</b>",
+            _t("<b>キノコの種類:</b>", "<b>Mushroom Species:</b>"),
             self.combo_type
         )
         layout.addRow(
-            "<b>Stem Curve:</b>" if is_en else "<b>柄の曲がり具合:</b>",
+            _t("<b>柄の曲がり具合:</b>", "<b>Stem Curve:</b>"),
             self.spin_bend
         )
         layout.addRow("", self.chk_gills)
         layout.addRow("", self.chk_spots)
         layout.addRow(
-            "<b>Color:</b>" if is_en else "<b>カラー:</b>",
+            _t("<b>カラー:</b>", "<b>Color:</b>"),
             self.combo_color
         )
         layout.addRow(QtWidgets.QLabel("<hr>"))
@@ -329,7 +323,7 @@ class Tool_MakeMushroom:
 
     def _cap_top_poles(self, cfg):
         """
-        傘上面（頂点 r=0 ? 外周縁 r=cap_r）のB-スプライン制御点列を返す。
+        傘上面（頂点 r=0 〜 外周縁 r=cap_r）のB-スプライン制御点列を返す。
         すべて x >= 0 のため凸包性により回転時の自己交差が絶対に起きない。
         """
         R = cfg["cap_r"]
@@ -773,11 +767,9 @@ class Tool_MakeMushroom:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeMushroom error: {e}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create mushroom:\n{e}"
-                if lang == "English"
-                else f"キノコの生成中にエラーが発生しました:\n{e}"
+                _t(f"キノコの生成中にエラーが発生しました:\n{e}", f"Failed to create mushroom:\n{e}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

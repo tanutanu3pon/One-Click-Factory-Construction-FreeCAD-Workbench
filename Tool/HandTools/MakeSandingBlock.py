@@ -11,12 +11,8 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text, resolve_icon_path
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.Parts import begin_parts, bundle_parts
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 def _exec_dialog(dlg):

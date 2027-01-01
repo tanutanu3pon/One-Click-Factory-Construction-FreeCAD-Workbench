@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -24,10 +24,8 @@ def _exec_dialog(dlg):
 class DripperDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(DripperDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("Coffee Dripper Generator" if is_en else "コーヒードリッパー作成")
+        self.setWindowTitle(_t("コーヒードリッパー作成", "Coffee Dripper Generator"))
         self.resize(410, 350)
 
         layout = QtWidgets.QFormLayout(self)
@@ -59,7 +57,7 @@ class DripperDialog(TranslatedDialog):
         self.spin_holes = QtWidgets.QSpinBox()
         self.spin_holes.setRange(1, 3)
         self.spin_holes.setValue(3)
-        self.spin_holes.setSuffix(" 穴" if not is_en else " holes")
+        self.spin_holes.setSuffix(_t(" 穴", " holes"))
 
         self.combo_rib = QtWidgets.QComboBox()
         self.combo_rib.addItems([
@@ -71,10 +69,10 @@ class DripperDialog(TranslatedDialog):
         self.spin_rib_count = QtWidgets.QSpinBox()
         self.spin_rib_count.setRange(6, 24)
         self.spin_rib_count.setValue(12)
-        self.spin_rib_count.setSuffix(" 本" if not is_en else " ribs")
+        self.spin_rib_count.setSuffix(_t(" 本", " ribs"))
 
         self.chk_handle = QtWidgets.QCheckBox(
-            "Add side finger handle" if is_en else "持ち手ハンドルを付ける"
+            _t("持ち手ハンドルを付ける", "Add side finger handle")
         )
         self.chk_handle.setChecked(True)
 
@@ -443,11 +441,9 @@ class Tool_MakeDripper:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeDripper error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create coffee dripper:\n{str(e)}"
-                if lang == "English"
-                else f"コーヒードリッパーの生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"コーヒードリッパーの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create coffee dripper:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

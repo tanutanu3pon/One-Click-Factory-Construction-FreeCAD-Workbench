@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text, resolve_icon_path
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -119,10 +119,8 @@ class SnowflakeDialog(TranslatedDialog):
     """雪の結晶設計ダイアログ"""
     def __init__(self, parent=None):
         super(SnowflakeDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("3D Snowflake Generator" if is_en else "雪の結晶の作成")
+        self.setWindowTitle(_t("雪の結晶の作成", "3D Snowflake Generator"))
         self.resize(430, 380)
 
         layout = QtWidgets.QFormLayout(self)
@@ -156,9 +154,7 @@ class SnowflakeDialog(TranslatedDialog):
         ])
 
         self.chk_loop = QtWidgets.QCheckBox(
-            "Add hanging loop at top tip (for ornament / keychain)"
-            if is_en
-            else "上端に吊り下げ用ループ（オーナメント穴）を付ける"
+            _t("上端に吊り下げ用ループ（オーナメント穴）を付ける", "Add hanging loop at top tip (for ornament / keychain)")
         )
         self.chk_loop.setChecked(True)
 
@@ -172,24 +168,24 @@ class SnowflakeDialog(TranslatedDialog):
         ])
 
         layout.addRow(
-            "<b>Crystal Diameter:</b>" if is_en else "<b>結晶の大きさ (外接直径):</b>",
+            _t("<b>結晶の大きさ (外接直径):</b>", "<b>Crystal Diameter:</b>"),
             self.spin_size
         )
         layout.addRow(
-            "<b>Thickness:</b>" if is_en else "<b>厚み:</b>",
+            _t("<b>厚み:</b>", "<b>Thickness:</b>"),
             self.spin_thick
         )
         layout.addRow(
-            "<b>Crystal Pattern:</b>" if is_en else "<b>結晶のパターン:</b>",
+            _t("<b>結晶のパターン:</b>", "<b>Crystal Pattern:</b>"),
             self.combo_pattern
         )
         layout.addRow(
-            "<b>Edge Finish:</b>" if is_en else "<b>表面仕上げ:</b>",
+            _t("<b>表面仕上げ:</b>", "<b>Edge Finish:</b>"),
             self.combo_profile
         )
         layout.addRow("", self.chk_loop)
         layout.addRow(
-            "<b>Color:</b>" if is_en else "<b>カラー:</b>",
+            _t("<b>カラー:</b>", "<b>Color:</b>"),
             self.combo_color
         )
         layout.addRow(QtWidgets.QLabel("<hr>"))
@@ -503,7 +499,7 @@ class Tool_MakeSnowflake:
         sub.rotate(FreeCAD.Vector(0.0, 0.0, 0.0), FreeCAD.Vector(0.0, 0.0, 1.0), 30.0)
         parts.append(sub)
 
-        # 主スパイク中腹?先端寄りの鋭角トゲ（±52度）
+        # 主スパイク中腹〜先端寄りの鋭角トゲ（±52度）
         c52 = math.cos(math.radians(52.0))
         s52 = math.sin(math.radians(52.0))
         for (rx, blen, bhw, h_m) in ((20.5, 11.2, 1.45, 0.95), (29.0, 7.0, 1.15, 0.92)):
@@ -706,11 +702,9 @@ class Tool_MakeSnowflake:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeSnowflake error: {e}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create snowflake:\n{e}"
-                if lang == "English"
-                else f"雪の結晶の生成中にエラーが発生しました:\n{e}"
+                _t(f"雪の結晶の生成中にエラーが発生しました:\n{e}", f"Failed to create snowflake:\n{e}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

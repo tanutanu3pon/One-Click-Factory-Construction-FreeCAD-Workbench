@@ -14,7 +14,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.PackageInstaller import ensure_packages
 
 try:
@@ -43,11 +43,6 @@ def _is_mesh_object(obj):
 def _is_point_cloud(obj):
     # Draftのワイヤーも Points プロパティを持つため、点群本体かどうかまで確認する
     return hasattr(getattr(obj, "Points", None), "Points")
-
-
-def _t(ja, en):
-    """表示言語に合わせて文章を選ぶ（途中に数値が入る文は辞書で訳せないため）"""
-    return en if get_language() == "English" else ja
 
 
 class Tool_CalcEarthworkParallelLOD:

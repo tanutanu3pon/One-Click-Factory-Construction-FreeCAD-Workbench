@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.Undo import undo_step
 
 class Tool_MakeRing:
@@ -110,7 +110,7 @@ class Tool_MakeRing:
             bar.update(55, translate_text("断面からソリッド（面）を構成中...", lang))
             face = Part.Face(profile)
             
-            msg_revolve = f"Revolving {angle} deg around Z axis..." if lang == "English" else f"Z軸を中心に {angle}度 回転（Revolve）させて立体化中..."
+            msg_revolve = _t(f"Z軸を中心に {angle}度 回転（Revolve）させて立体化中...", f"Revolving {angle} deg around Z axis...")
             bar.update(75, msg_revolve)
             ring_shape = face.revolve(FreeCAD.Vector(0,0,0), FreeCAD.Vector(0,0,1), angle)
 

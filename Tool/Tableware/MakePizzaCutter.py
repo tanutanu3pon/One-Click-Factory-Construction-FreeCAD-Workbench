@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.Parts import begin_parts, bundle_parts
 
 _pizza_anim_window = None
@@ -32,10 +32,8 @@ class PizzaAnimControlDialog(TranslatedDialog):
         self.obj_name = obj_name
         self.angle = 0.0
 
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("Rotation Preview" if is_en else "回転動作確認")
+        self.setWindowTitle(_t("回転動作確認", "Rotation Preview"))
         if hasattr(QtCore.Qt, "WindowType"):
             flags = QtCore.Qt.WindowType.Window | QtCore.Qt.WindowType.WindowStaysOnTopHint
         else:
@@ -51,7 +49,7 @@ class PizzaAnimControlDialog(TranslatedDialog):
 
         layout = QtWidgets.QVBoxLayout(self)
         lbl = QtWidgets.QLabel(
-            "Previewing blade wheel rotation..." if is_en else "回転刃の動作プレビュー中"
+            _t("回転刃の動作プレビュー中", "Previewing blade wheel rotation...")
         )
         align_center = (
             QtCore.Qt.AlignmentFlag.AlignCenter
@@ -62,12 +60,12 @@ class PizzaAnimControlDialog(TranslatedDialog):
         layout.addWidget(lbl)
 
         btn_layout = QtWidgets.QHBoxLayout()
-        self.btn_toggle = QtWidgets.QPushButton("Pause" if is_en else "一時停止")
+        self.btn_toggle = QtWidgets.QPushButton(_t("一時停止", "Pause"))
         self.btn_toggle.setCheckable(True)
         self.btn_toggle.setChecked(True)
         self.btn_toggle.toggled.connect(self.on_toggle)
 
-        btn_stop = QtWidgets.QPushButton("Stop & Close" if is_en else "停止して閉じる")
+        btn_stop = QtWidgets.QPushButton(_t("停止して閉じる", "Stop & Close"))
         btn_stop.clicked.connect(self.close)
 
         btn_layout.addWidget(self.btn_toggle)
@@ -86,13 +84,12 @@ class PizzaAnimControlDialog(TranslatedDialog):
             self.move(rect.x() + rect.width() - self.width() - 40, rect.y() + 120)
 
     def on_toggle(self, checked):
-        lang = get_language()
         if checked:
-            self.btn_toggle.setText("Pause" if lang == "English" else "一時停止")
+            self.btn_toggle.setText(_t("一時停止", "Pause"))
             if not self.timer.isActive():
                 self.timer.start()
         else:
-            self.btn_toggle.setText("Play" if lang == "English" else "再生")
+            self.btn_toggle.setText(_t("再生", "Play"))
             if self.timer.isActive():
                 self.timer.stop()
 
@@ -503,11 +500,9 @@ class Tool_MakePizzaCutter:
         except Exception as e:
             doc.abortTransaction()
             FreeCAD.Console.PrintError(f"Pizza Cutter creation error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"An error occurred during creation:\n{str(e)}"
-                if lang == "English"
-                else f"生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during creation:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 

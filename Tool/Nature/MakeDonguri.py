@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 class Tool_MakeDonguri:
     def GetResources(self):
@@ -170,8 +170,8 @@ class Tool_MakeDonguri:
 
         except Exception as e:
             doc.abortTransaction()
-            err_title = "Error" if lang == "English" else "エラー"
-            err_msg = f"An error occurred during processing:\n{str(e)}" if lang == "English" else f"処理中にエラーが発生しました:\n{str(e)}"
+            err_title = _t("エラー", "Error")
+            err_msg = _t(f"処理中にエラーが発生しました:\n{str(e)}", f"An error occurred during processing:\n{str(e)}")
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 
 FreeCADGui.addCommand('Ring_MakeDonguri', Tool_MakeDonguri())

@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.Parts import begin_parts, bundle_parts
 
 
@@ -107,10 +107,9 @@ class SinkerDialog(TranslatedDialog):
         grams = gou * 3.75
         rho = _MATERIALS[self.combo_mat.currentIndex()][1]
         vol_cm3 = grams / rho
-        if get_language() == "English":
-            text = f"Target weight: {grams:.1f} g  |  Required volume: {vol_cm3:.2f} cm3 ({vol_cm3 * 1000.0:.0f} mm3)"
-        else:
-            text = f"目標重量: {grams:.1f} g  |  必要体積: {vol_cm3:.2f} cm3 ({vol_cm3 * 1000.0:.0f} mm3)"
+        text = _t(
+            f"目標重量: {grams:.1f} g  |  必要体積: {vol_cm3:.2f} cm3 ({vol_cm3 * 1000.0:.0f} mm3)",
+            f"Target weight: {grams:.1f} g  |  Required volume: {vol_cm3:.2f} cm3 ({vol_cm3 * 1000.0:.0f} mm3)")
         self.lbl_info.setText(text)
 
     def get_values(self):
@@ -227,9 +226,7 @@ class Tool_MakeSinker:
         if vals["capsule"]:
             if rm < 6.5:
                 raise ValueError(
-                    "This weight is too small for a hollow capsule. Use a larger number or turn the capsule off."
-                    if get_language() == "English" else
-                    "この号数は小さすぎて、中空にできません。号数を大きくするか、カプセルをやめてください。")
+                    _t("この号数は小さすぎて、中空にできません。号数を大きくするか、カプセルをやめてください。", "This weight is too small for a hollow capsule. Use a larger number or turn the capsule off."))
             cav_r = max(2.6, rm * 0.40)
             cav_h = max(8.0, h * 0.66)
             sinker = sinker.cut(Part.makeCylinder(cav_r, cav_h, FreeCAD.Vector(0.0, 0.0, -1.0)))
@@ -275,9 +272,7 @@ class Tool_MakeSinker:
                     vol_mm3 *= min(3.0, max(0.2, grams / weight))
                 else:
                     raise ValueError(
-                        f"The target weight of {grams:.1f} g could not be reached. Use a smaller eye or a larger number."
-                        if lang == "English" else
-                        f"目標の {grams:.1f} g に合わせられませんでした。アイ穴を小さくするか、号数を大きくしてください。")
+                        _t(f"目標の {grams:.1f} g に合わせられませんでした。アイ穴を小さくするか、号数を大きくしてください。", f"The target weight of {grams:.1f} g could not be reached. Use a smaller eye or a larger number."))
 
                 o_s = doc.addObject("Part::Feature", f"Sinker_{int(vals['gou'])}Gou")
                 o_s.Shape = sinker

@@ -3,12 +3,15 @@
 # Copyright (C) 2026 Hori Lab (Representative: Kenji Horishima)
 # Additional terms under GPLv3 section 7 apply. See ADDITIONAL_TERMS.md.
 # Core/Sound.py
-"""音の高さの計算（FreeCAD がなくても動く）"""
+"""音の高さの計算"""
 import math
+
+from Core.Language import get_language
 
 SHARPS = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 KANA = ("ド", "ド#", "レ", "レ#", "ミ", "ファ", "ファ#", "ソ", "ソ#", "ラ", "ラ#", "シ")
 # 音階: (日本語, 英語, 始めの音からの半音の数)
+SOLFA = ("Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Ti")
 SCALES = (
     ("長音階（ドレミファソラシ）", "Major (do re mi fa so la ti)", (0, 2, 4, 5, 7, 9, 11)),
     ("ペンタトニック（ドレミソラ、どう吹いても合う）", "Major pentatonic (always sounds good)", (0, 2, 4, 7, 9)),
@@ -21,8 +24,8 @@ SCALES = (
 
 
 def note_name(midi, kana=False):
-    """60 = C4（まん中のド）"""
-    names = KANA if kana else SHARPS
+    """60 = C4（まん中のド）。kana = ドレミの名前（英語の画面では Do Re Mi）"""
+    names = (SOLFA if get_language() == "English" else KANA) if kana else SHARPS
     return names[midi % 12] if kana else f"{names[midi % 12]}{midi // 12 - 1}"
 
 

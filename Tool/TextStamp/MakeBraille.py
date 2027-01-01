@@ -22,14 +22,10 @@ import Part
 
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.QtCompat import QtWidgets
 
 MAX_CELLS = 1000
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 def _dots(numbers):

@@ -14,7 +14,7 @@ import Part
 import Core.LineWork as LineWork
 from Core.Controller import TranslatedDialog
 from Core.JwwFile import arc_points
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtCore, QtGui, QtWidgets
 from Core.Undo import undo_step
 from Tool.Convert.ExportJWW import collect_shapes, edge_figures
@@ -23,10 +23,6 @@ from Tool.Convert.ExportVR import _place_of
 SMALL, AUTO = 0.01, 1.0         # はじめのすき間と、聞かずに合わせる上限（mm）
 FLAT = 1e-3
 COLORS = ((30, 120, 220), (230, 120, 20), (30, 150, 80), (170, 60, 190), (200, 40, 50), (0, 150, 170))
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 # ---------------------------------------------------------------- 選んだ線を集める

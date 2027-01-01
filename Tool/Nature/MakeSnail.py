@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text, resolve_icon_path
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -41,10 +41,8 @@ class SnailShellDialog(TranslatedDialog):
     """カタツムリの貝殻（完全中実ソリッド・対数螺旋）設計ダイアログ"""
     def __init__(self, parent=None):
         super(SnailShellDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("Snail Shell Generator" if is_en else "カタツムリの貝殻作成")
+        self.setWindowTitle(_t("カタツムリの貝殻作成", "Snail Shell Generator"))
         self.resize(410, 320)
 
         layout = QtWidgets.QFormLayout(self)
@@ -67,7 +65,7 @@ class SnailShellDialog(TranslatedDialog):
         self.spin_turns.setRange(1.5, 4.0)
         self.spin_turns.setSingleStep(0.25)
         self.spin_turns.setValue(3.0)
-        self.spin_turns.setSuffix(" 回転" if not is_en else " turns")
+        self.spin_turns.setSuffix(_t(" 回転", " turns"))
 
         self.combo_hand = QtWidgets.QComboBox()
         self.combo_hand.addItems([
@@ -76,9 +74,7 @@ class SnailShellDialog(TranslatedDialog):
         ])
 
         self.chk_aperture = QtWidgets.QCheckBox(
-            "Add shallow recess at opening (unchecked = 100% solid)"
-            if is_en
-            else "殻の入り口を少し凹ませる (OFFで完全ソリッド)"
+            _t("殻の入り口を少し凹ませる (OFFで完全ソリッド)", "Add shallow recess at opening (unchecked = 100% solid)")
         )
         self.chk_aperture.setChecked(False)
 
@@ -91,24 +87,24 @@ class SnailShellDialog(TranslatedDialog):
         ])
 
         layout.addRow(
-            "<b>Shell Diameter:</b>" if is_en else "<b>貝の大きさ (最大外径):</b>",
+            _t("<b>貝の大きさ (最大外径):</b>", "<b>Shell Diameter:</b>"),
             self.spin_size
         )
         layout.addRow(
-            "<b>Shell Shape:</b>" if is_en else "<b>貝のフォルム:</b>",
+            _t("<b>貝のフォルム:</b>", "<b>Shell Shape:</b>"),
             self.combo_style
         )
         layout.addRow(
-            "<b>Turns:</b>" if is_en else "<b>巻き数:</b>",
+            _t("<b>巻き数:</b>", "<b>Turns:</b>"),
             self.spin_turns
         )
         layout.addRow(
-            "<b>Coiling Direction:</b>" if is_en else "<b>巻き方向:</b>",
+            _t("<b>巻き方向:</b>", "<b>Coiling Direction:</b>"),
             self.combo_hand
         )
         layout.addRow("", self.chk_aperture)
         layout.addRow(
-            "<b>Color:</b>" if is_en else "<b>カラー:</b>",
+            _t("<b>カラー:</b>", "<b>Color:</b>"),
             self.combo_color
         )
         layout.addRow(QtWidgets.QLabel("<hr>"))
@@ -434,11 +430,9 @@ class Tool_MakeSnail:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeSnail error: {e}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create snail shell:\n{e}"
-                if lang == "English"
-                else f"貝殻の生成中にエラーが発生しました:\n{e}"
+                _t(f"貝殻の生成中にエラーが発生しました:\n{e}", f"Failed to create snail shell:\n{e}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

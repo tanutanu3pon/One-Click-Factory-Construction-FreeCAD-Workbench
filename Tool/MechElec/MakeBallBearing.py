@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.Parts import begin_parts, bundle_parts
 
 
@@ -45,8 +45,7 @@ def _shield_offset(B, ch):
 class BallBearingDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(BallBearingDialog, self).__init__(parent)
-        is_en = (get_language() == "English")
-        self.setWindowTitle("Deep Groove Ball Bearing Generator" if is_en else "ボールベアリング（深溝玉軸受）作成")
+        self.setWindowTitle(_t("ボールベアリング（深溝玉軸受）作成", "Deep Groove Ball Bearing Generator"))
         self.resize(430, 360)
 
         layout = QtWidgets.QFormLayout(self)
@@ -88,9 +87,7 @@ class BallBearingDialog(TranslatedDialog):
         ])
 
         self.chk_split = QtWidgets.QCheckBox(
-            "Output rings, balls, and cage/shields as separate objects"
-            if is_en
-            else "内輪・外輪・鋼球・保持器/シールドを別オブジェクトで色分け出力"
+            _t("内輪・外輪・鋼球・保持器/シールドを別オブジェクトで色分け出力", "Output rings, balls, and cage/shields as separate objects")
         )
         self.chk_split.setChecked(True)
 

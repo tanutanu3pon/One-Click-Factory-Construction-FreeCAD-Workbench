@@ -16,7 +16,7 @@ import threading
 import unicodedata
 
 from . import toolspec
-from .lang import tr
+from .lang import ai, base
 
 HOST = "127.0.0.1"
 NUM_CTX = 16384
@@ -25,7 +25,7 @@ HISTORY_CHARS = 12000
 HIDDEN = {"look_at_model", "save_as_button", "list_buttons"}      # 画像を扱えないモデルが多いため、見た目は利用者が画面で確かめる
 
 SYSTEM = (
-    tr("あなたはFreeCADで3Dモデルを作る助手です。必ず日本語で、短く分かりやすく答えます。\n"
+    ai("あなたはFreeCADで3Dモデルを作る助手です。必ず日本語で、短く分かりやすく答えます。\n"
     "モデルを作る、変える、調べるときは、説明だけで済ませず必ず道具を使います。\n"
     "いちばん大切な決まり:\n"
     "・頼まれた形だけを作る。頼まれていない穴、模様、角の丸めを足さない。\n"
@@ -53,17 +53,31 @@ SYSTEM = (
         "- When done, say in 1 or 2 sentences what you made and its sizes, using only facts from the tool results.")
 )
 
-# 英語は単語の始まりだけを見る（boxes や drilled も拾う）
+# 日本語、英語、ドイツ語、フランス語、イタリア語、スペイン語、ロシア語の頼み方を見分ける。単語の始まりだけを見る（boxes や drilled も拾う）
 _ROUND = re.compile("直径|半径|円形|円柱|円板|円盤|丸い|まるい|φ|"
-                    r"\b(?:diameter|radius|circular|circle|round\b|cylind|dis[ck]\b)", re.I)
+                    r"\b(?:diameter|radius|circular|circle|round\b|cylind|dis[ck]\b|"
+                    r"durchmesser|rund(?:e[nrsm]?)?\b|kreis|zylind|diam[eèé]tr|rayon|rond(?:e|s|es)?\b|cercle|circ[ou]l|raggio|rotond|tond[oaie]\b|cilindr|diámetro|radio\b|"
+                    r"redond|círculo|диаметр|радиус|кругл|круг|цилиндр|диск)", re.I)
 _SQUARE = re.compile("四角|正方形|長方形|箱|ケース|板|幅|奥行|縦|横|"
-                     r"\b(?:square|rectang|box|cube|case|plate|board|panel|block|wide|width|deep|depth|long\b|length)", re.I)
+                     r"\b(?:square|rectang|box|cube|case|plate|board|panel|block|wide|width|deep|depth|long\b|length|"
+                     r"quadrat|rechteck|kasten|kiste|würfel|platte|breit|tief|läng|carr[ée]|boîte|plaque|larg|profond|longueur|quadrato|scatol|piastr|lunghezz|"
+                     r"cuadrad|rectáng|caj[ao]|placa|ancho|fondo\b|квадрат|прямоуг|коробк|ящик|куб|пластин|плит|ширин|глубин|длин)", re.I)
 _HOLE = re.compile("穴|孔|あけ|開け|空け|抜|切|削|彫|空洞|中空|へこ|凹|くぼ|溝|コップ|カップ|ケース|箱|入れ|皿|トレイ|筒|パイプ|"
                    "リング|輪|ナット|ワッシャ|座金|壁|差|挿|アダプ|器|鉢|花瓶|立て|スタンド|ホルダ|フック|キャップ|蓋|ふた|歯|"
                    r"\b(?:hole|cut|drill|bor(?:e|ing)|hollow|groove|slot|notch|pocket|recess|dent|open|carv|engrav|remov|subtract|"
                    r"cup|mug|case|box|bin\b|tray|dish|bowl|vase|pot\b|contain|tube|pipe|ring|nut\b|washer|bush|spacer|sleeve|wall|"
-                   r"insert|adapt|stand|hold|hook|mount|bracket|frame|cap\b|lid|gear|teeth|tooth|half|through|inside|inner)", re.I)
-_DIAMETER = re.compile(r"(?:直径|φ|\bdiameter(?: of| is| =)?)\s*(\d+(?:\.\d+)?)|(?<![\d.])(\d+(?:\.\d+)?)\s*(?:mm)?[ -]*(?:in )?diameter", re.I)
+                   r"insert|adapt|stand|hold|hook|mount|bracket|frame|cap\b|lid|gear|teeth|tooth|half|through|inside|inner|"
+                   r"loch|löcher|bohr|schneid|ausschn|aussparung|nut(?:en)?\b|offen|hohl|gravi|becher|tasse|kasten|kiste|gehäuse|schale|schüssel|topf\b|behälter|rohr|scheibe|"
+                   r"buchse|wand|wände|halter|ständer|haken|rahmen|kappe|deckel|zahn|zähne|innen|trou|perc|coup|découp|creus|rainure|encoche|ouvert|gobelet|tasse|boîte|boîtier|"
+                   r"bol\b|assiette|plateau|pot\b|tuyau|bague|anneau|écrou|rondelle|parois?\b|support|crochet|cadre|capuchon|couvercle|engrenage|intérieur|for[oia]\b|forat|buc[oah]|"
+                   r"tagli|scav|scanal|apert|cavo\b|cava\b|incid|bicchier|tazz|scatol|custodia|ciotol|vassoi|vaso\b|contenitor|anell|dado\b|rondell|paret|gancio|telaio|tappo|"
+                   r"coperchi|ingranagg|intern|agujer|perfor|taladr|cort[aeo]|ranura|muesca|abiert|huec|grab|vaso|taza|caja|cuenco|bandeja|maceta|tubo|anillo|tuerca|arandela|"
+                   r"soporte|gancho|marco\b|tapa|tapón|engranaj|interior|отверст|дыр|вырез|сверл|паз\b|пазы|канавк|открыт|полый|полая|полое|стакан|кружк|чашк|короб|ящик|корпус|миск|"
+                   r"тарелк|поднос|ваз[аыу]|горшок|контейнер|труб|кольц|гайк|шайб|втулк|стенк|держател|крючок|рамк|крышк|колпач|шестер|зуб|внутр)", re.I)
+_DIA = r"(?:diameter|durchmesser|diam[eè]tr[eo]|diámetro|диаметр(?:ом|а|е)?)"
+_NEAR = r"(?:\s*(?:of|is|=|:|von|de|di|в))?"
+_DIAMETER = re.compile(r"(?:直径|φ|\b" + _DIA + _NEAR + r")\s*(\d+(?:[.,]\d+)?)|(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(?:mm|мм)?[ -]*(?:in |de |di |в )?" + _DIA, re.I)
+_RAD = r"(?:半径|(?:radius|rayon|raggio|radio|радиус(?:ом|а|е)?)" + _NEAR + r")"
 
 
 def objection(text, name, args, told):
@@ -75,20 +89,20 @@ def objection(text, name, args, told):
     found = None
     if name == "create_primitive":
         if args.get("kind") == "box" and _ROUND.search(text) and not _SQUARE.search(text):
-            found = ("round", tr("利用者は丸い形を頼んでいます。kind=cylinder と diameter を使ってください。",
+            found = ("round", ai("利用者は丸い形を頼んでいます。kind=cylinder と diameter を使ってください。",
                 "The user asked for a round shape. Use kind=cylinder with diameter."))
         elif re.search(r"穴|くり抜|切り取|\bhole|\bcut-?out", label, re.I) and not _HOLE.search(text):
-            found = ("hole", tr("利用者は穴を頼んでいません。穴を作らず、本体だけで終えてください。",
+            found = ("hole", ai("利用者は穴を頼んでいません。穴を作らず、本体だけで終えてください。",
                 "The user did not ask for a hole. Do not make one; finish with the body only."))
         else:
             for d in (a or b for a, b in _DIAMETER.findall(text)):
-                if args.get("radius") == float(d) and not re.search(
-                        r"(?:半径|radius(?: of| is| =)?)\s*" + re.escape(d) + r"(?![\d.])|(?<![\d.])" + re.escape(d) + r"\s*(?:mm)?[ -]*(?:in )?radius",
+                if args.get("radius") == float(d.replace(",", ".")) and not re.search(
+                        _RAD + r"\s*" + re.escape(d) + r"(?![\d.])|(?<![\d.])" + re.escape(d) + r"\s*(?:mm|мм)?[ -]*(?:in |de |di |в )?(?:radius|rayon|raggio|radio|радиус)",
                         text, re.I):
-                    found = ("diameter", tr(f"{d}は直径です。radius ではなく diameter={d} にしてください。",
+                    found = ("diameter", ai(f"{d}は直径です。radius ではなく diameter={d} にしてください。",
                         f"{d} is the diameter. Use diameter={d}, not radius."))
     elif name == "combine" and args.get("operation") == "cut" and not _HOLE.search(text):
-        found = ("hole", tr("利用者は穴や切り取りを頼んでいません。本体だけで終えてください。",
+        found = ("hole", ai("利用者は穴や切り取りを頼んでいません。本体だけで終えてください。",
             "The user did not ask for a hole or a cut. Finish with the body only."))
     if found is None or found[0] in told:
         return None
@@ -144,7 +158,7 @@ class Client:
                     detail = json.loads(res.read(4000).decode("utf-8", "replace")).get("error", "")
                 except (ValueError, AttributeError):
                     detail = ""
-                raise OllamaError(tr(f"Ollamaがエラーを返しました（{res.status}）。{detail}",
+                raise OllamaError(base(f"Ollamaがエラーを返しました（{res.status}）。{detail}",
                     f"Ollama returned an error ({res.status}). {detail}"))
             for raw in iter(res.readline, b""):
                 if self.stopped:
@@ -155,9 +169,9 @@ class Client:
             if self.stopped:
                 raise Stopped()
             if isinstance(e, socket.timeout):
-                raise OllamaError(tr("Ollamaの返事に時間がかかりすぎています。小さいモデルを試してください。",
+                raise OllamaError(base("Ollamaの返事に時間がかかりすぎています。小さいモデルを試してください。",
                     "Ollama is taking too long to answer. Try a smaller model."))
-            raise OllamaError(tr("Ollamaにつながりません。Ollamaを起動してください。", "Cannot reach Ollama. Please start Ollama."))
+            raise OllamaError(base("Ollamaにつながりません。Ollamaを起動してください。", "Cannot reach Ollama. Please start Ollama."))
         finally:
             with self._lock:
                 self._conn = None
@@ -174,7 +188,7 @@ class Client:
         for info in self._one("GET", "/api/tags").get("models", []):
             name = info.get("name") or info.get("model")
             if is_cloud(info):
-                bad.append((name, tr("インターネットの向こうで動くため", "runs over the internet")))
+                bad.append((name, base("インターネットの向こうで動くため", "runs over the internet")))
                 continue
             caps = info.get("capabilities")
             if caps is None:
@@ -185,7 +199,7 @@ class Client:
             if caps is None or "tools" in caps:
                 good.append(name)
             else:
-                bad.append((name, tr("道具を使う機能がないため", "cannot use tools")))
+                bad.append((name, base("道具を使う機能がないため", "cannot use tools")))
         return good, bad
 
     def chat(self, model, messages, tools, on_text, fast=True):
@@ -206,7 +220,7 @@ class Client:
         text, thinking, calls, done = [], [], [], False
         for part in self._lines("POST", "/api/chat", body, timeout=1800):
             if part.get("error"):
-                raise OllamaError(tr(f"Ollamaのエラー: {part['error']}", f"Ollama error: {part['error']}"))
+                raise OllamaError(base(f"Ollamaのエラー: {part['error']}", f"Ollama error: {part['error']}"))
             msg = part.get("message") or {}
             if msg.get("thinking"):
                 thinking.append(msg["thinking"])
@@ -218,7 +232,7 @@ class Client:
         if self.stopped:
             raise Stopped()
         if not done:
-            raise OllamaError(tr("Ollamaの返事が途中で切れました。もう一度試してください。", "The answer from Ollama was cut off. Please try again."))
+            raise OllamaError(base("Ollamaの返事が途中で切れました。もう一度試してください。", "The answer from Ollama was cut off. Please try again."))
         out = {"role": "assistant", "content": "".join(text)}
         if thinking:
             out["thinking"] = "".join(thinking)
@@ -238,9 +252,9 @@ def button_words(buttons):
     """保存してあるボタンを、AIへの説明に足す"""
     if not buttons:
         return ""
-    lines = [tr(f"・{n}（{'、'.join(f'{k}={v}' for k, v in i.items())}）",
+    lines = [ai(f"・{n}（{'、'.join(f'{k}={v}' for k, v in i.items())}）",
         f"- {n} ({', '.join(f'{k}={v}' for k, v in i.items())})") for n, i in buttons[:20]]
-    return (tr("\n頼まれた物が次の「ボタン」と同じなら、自分で作らず press_button を使う。"
+    return (ai("\n頼まれた物が次の「ボタン」と同じなら、自分で作らず press_button を使う。"
             "values には変える寸法だけを入れる:\n",
         "\nIf the request matches one of these buttons, use press_button instead of building it yourself. Put only the "
         "sizes to change in values:\n") + "\n".join(lines))
@@ -342,11 +356,11 @@ class Conversation:
                 calls = msg.get("tool_calls")
                 if not calls:
                     if not msg["content"].strip():
-                        say(("error", tr("AIから返事がありませんでした。言い方を変えるか、別のモデルを試してください。",
+                        say(("error", base("AIから返事がありませんでした。言い方を変えるか、別のモデルを試してください。",
                             "The AI gave no answer. Rephrase the request or try another model.")))
                     elif made and made.get("bounds"):
                         size = " × ".join(f"{x:g}" for x in made["bounds"]["size"])
-                        say(("fact", tr(f"実際にできた形「{made['label']}」：大きさ {size} mm、体積 {made['volume_mm3']:,.0f} mm³",
+                        say(("fact", base(f"実際にできた形「{made['label']}」：大きさ {size} mm、体積 {made['volume_mm3']:,.0f} mm³",
                             f"Actual result \"{made['label']}\": size {size} mm, volume {made['volume_mm3']:,.0f} mm³")))
                     return
                 for call in calls:
@@ -359,10 +373,10 @@ class Conversation:
                     if doubt:
                         say(("doubt", doubt))
                         turn.append({"role": "tool", "tool_name": name,
-                                     "content": json.dumps({"error": tr("まだ実行していません。", "Not run yet. ") + doubt}, ensure_ascii=False)})
+                                     "content": json.dumps({"error": ai("まだ実行していません。", "Not run yet. ") + doubt}, ensure_ascii=False)})
                         continue
                     if name in HIDDEN:
-                        answer = {"ok": False, "error": tr("この道具は使えません。check_model を使ってください。", "This tool is not available. Use check_model.")}
+                        answer = {"ok": False, "error": base("この道具は使えません。check_model を使ってください。", "This tool is not available. Use check_model.")}
                     else:
                         answer = self.call_tool(name, args)
                     say(("tool", (title, answer.get("ok", False), "" if answer.get("ok") else answer.get("error", ""))))
@@ -377,10 +391,10 @@ class Conversation:
                         key = json.dumps([name, args], ensure_ascii=False, sort_keys=True)
                         failures[key] = failures.get(key, 0) + 1
                         if failures[key] >= 3:
-                            raise OllamaError(tr("AIが同じ失敗を繰り返したため止めました。"
+                            raise OllamaError(base("AIが同じ失敗を繰り返したため止めました。"
                                               "寸法を具体的に伝えるか、1つずつ頼んでみてください。",
                                 "Stopped because the AI kept making the same mistake. Give exact sizes, or ask for one step at a time."))
-            raise OllamaError(tr("手順が長くなりすぎたため止めました。小さく分けて頼んでみてください。",
+            raise OllamaError(base("手順が長くなりすぎたため止めました。小さく分けて頼んでみてください。",
                 "Stopped because there were too many steps. Ask for smaller pieces."))
         except Stopped:
             self._drop(turn)
@@ -390,7 +404,7 @@ class Conversation:
             say(("error", str(e)))
         except Exception as e:
             self._drop(turn)
-            say(("error", tr(f"思わぬエラーです（{type(e).__name__}: {e}）", f"Unexpected error ({type(e).__name__}: {e})")))
+            say(("error", base(f"思わぬエラーです（{type(e).__name__}: {e}）", f"Unexpected error ({type(e).__name__}: {e})")))
         finally:
             say(("done", ""))
 

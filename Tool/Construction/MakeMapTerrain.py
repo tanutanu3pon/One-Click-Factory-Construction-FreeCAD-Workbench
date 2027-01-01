@@ -17,7 +17,7 @@ import Core.MapPlace as MapPlace
 import Core.Progress as Progress
 import Core.TerrainModel as TerrainModel
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtCore, QtGui, QtWidgets
 
 CELLS = (150, 300, 500)                         # 細かさごとの、1辺のます目の数
@@ -25,10 +25,6 @@ SOLID_CELLS = (60, 120, 200)                    # ソリッドのとき
 SEA_STEP = 0.6                                  # 模型で、海を下げる深さ（mm）
 CREDIT = "国土地理院 標高タイル（基盤地図情報数値標高モデル）を加工して作成"
 CREDIT_EN = "Made by processing Elevation Tiles (Digital Elevation Model) by the Geospatial Information Authority of Japan"
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 def examples():

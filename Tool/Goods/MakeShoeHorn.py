@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -24,10 +24,8 @@ def _exec_dialog(dlg):
 class ShoeHornDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(ShoeHornDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("Shoehorn Generator" if is_en else "靴べら（シューホーン）作成")
+        self.setWindowTitle(_t("靴べら（シューホーン）作成", "Shoehorn Generator"))
         self.resize(400, 320)
 
         layout = QtWidgets.QFormLayout(self)
@@ -57,12 +55,12 @@ class ShoeHornDialog(TranslatedDialog):
         self.spin_cup.setSuffix(" mm")
 
         self.chk_rib = QtWidgets.QCheckBox(
-            "Add dorsal reinforcement spine rib" if is_en else "背面に強度アップ用の補強リブを付ける"
+            _t("背面に強度アップ用の補強リブを付ける", "Add dorsal reinforcement spine rib")
         )
         self.chk_rib.setChecked(True)
 
         self.chk_hole = QtWidgets.QCheckBox(
-            "Add hanging hole at handle top" if is_en else "持ち手先端に吊り下げ穴を開ける"
+            _t("持ち手先端に吊り下げ穴を開ける", "Add hanging hole at handle top")
         )
         self.chk_hole.setChecked(True)
 
@@ -272,7 +270,7 @@ class Tool_MakeShoeHorn:
         return plan_solid, y2, half_w_top
 
     def _create_spine_rib(self, length, width, thick, cup_d):
-        """中腹?持ち手裏面に滑らかに沿う背面補強リブ（XZ平面直接断面ロフト）"""
+        """中腹〜持ち手裏面に滑らかに沿う背面補強リブ（XZ平面直接断面ロフト）"""
         f0, f1 = 0.24, 0.80
         n_rib = 14
         wires = []
@@ -402,11 +400,9 @@ class Tool_MakeShoeHorn:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeShoeHorn error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create shoehorn:\n{str(e)}"
-                if lang == "English"
-                else f"靴べらの生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"靴べらの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create shoehorn:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

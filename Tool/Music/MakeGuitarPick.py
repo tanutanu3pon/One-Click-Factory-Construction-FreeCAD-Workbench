@@ -177,7 +177,7 @@ class GuitarPickDialog(Kit.KitDialog):
         self.spin_thick = self.spin(t("厚み:", "Thickness:"), 0.8, 0.4, 4.0, 0.1, " mm", 2)
         self.spin_tip = self.spin(t("先の厚み:", "Tip thickness:"), 0.8, 0.3, 4.0, 0.1, " mm", 2)
         self.spin_round = self.spin(t("縁の丸み:", "Edge rounding:"), 0.2, 0.0, 1.0, 0.05, " mm", 2)
-        self.combo_grip = self.combo(t("すべり止め:", "Grip:"), [g[en] for g in GRIPS], 1)
+        self.combo_grip = self.combo(t("すべり止め:", "Non-slip grip:"), [g[en] for g in GRIPS], 1)
         self.edit_text = self.line(t("入れる文字:", "Text:"), t("例: KENJI（空欄なら入れない）", "e.g. KENJI (optional)"), "", 14)
         self.spin_count = self.whole(t("一度に作る枚数:", "How many:"), 1, 1, 24, t(" 枚", ""))
         self.start()

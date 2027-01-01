@@ -13,7 +13,7 @@ import Part
 
 import Core.LineWork as LineWork
 from Core.JwwFile import arc_points
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtCore, QtGui, QtWidgets
 from Core.Undo import undo_step
 # 使うときではなく最初に読む。あとから読むと、名前とアイコンのないまま登録されてしまう
@@ -29,10 +29,6 @@ SNAP_NAMES = {"end": ("端点", "Endpoint"), "cross": ("交点", "Intersection")
 UNITS = (("mm", 1.0), ("cm", 10.0), ("m", 1000.0))
 
 _active = None          # 今動いている作図
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 # ---------------------------------------------------------------- 設定
@@ -70,15 +66,15 @@ def active():
 
 # ---------------------------------------------------------------- 図面にある線の一覧
 class Field:
-    """見えている線を集めて、近くの線・吸着する点を速く探す"""
+    """見えている線を集めて、近くの線・吸着する点を速く探す。solids なら、立体の角と稜線にも吸着する"""
 
-    def __init__(self, doc):
-        self.doc = doc
+    def __init__(self, doc, solids=False):
+        self.doc, self.solids, self.room = doc, solids, 0
         self.lines = {}                             # 物の名前 → [(種類, 中身, 高さ), ...]
         self.rebuild()
 
     def rebuild(self):
-        self.lines = {}
+        self.lines, self.room = {}, 6000            # 立体の稜線は、多すぎると重くなるので、合わせてこの数まで
         for obj in self.doc.Objects:
             self._try(obj)
         self._pack()
@@ -104,17 +100,25 @@ class Field:
             return
         shape = getattr(obj, "Shape", None)
         view = getattr(obj, "ViewObject", None)
-        if shape is None or shape.isNull() or view is None or not getattr(view, "Visibility", True) or shape.Faces:
+        if shape is None or shape.isNull() or view is None or not getattr(view, "Visibility", True):
+            return
+        solid = bool(shape.Faces)
+        if solid and not self.solids:
             return
         edges = shape.Edges
-        if not edges:
+        if not edges or solid and len(edges) > min(self.room, 1500):
             return
+        if solid:
+            self.room -= len(edges)
         shape = shape.copy()
         shape.Placement = _place_of(obj)
         gap = max(shape.BoundBox.DiagonalLength / 20000.0, 1e-6)
         out = []
         for edge in shape.Edges:
             try:
+                if solid and max(edge.BoundBox.XLength, edge.BoundBox.YLength) < 1e-6:
+                    out.append(None)                # 真上から見ると点になる、縦の稜線
+                    continue
                 kind, v = edge_figures(edge, gap)[0]
                 out.append((kind, v, edge.Vertexes[0].Point.z))
             except Exception:
@@ -486,6 +490,8 @@ class Panel:
 class Stage:
     """作図の道具の共通部分。hover / click / typed などを、それぞれの道具で書く"""
 
+    solids = False                                  # 立体の角にも吸着するか
+
     def __init__(self):
         self.doc = self.view = self.panel = self.preview = self.field = self.tip = None
         self.calls, self.name, self.point, self.pixel, self.shift = [], "", None, 1.0, False
@@ -544,7 +550,7 @@ class Stage:
             view.viewTop()
         QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.WaitCursor)
         try:
-            self.field = Field(self.doc)
+            self.field = Field(self.doc, self.solids)
         finally:
             QtWidgets.QApplication.restoreOverrideCursor()
         from pivy import coin

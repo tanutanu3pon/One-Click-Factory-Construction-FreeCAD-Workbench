@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -24,10 +24,8 @@ def _exec_dialog(dlg):
 class JuicerDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(JuicerDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("Citrus Juicer Generator" if is_en else "シトラスジューサー（レモン絞り器）作成")
+        self.setWindowTitle(_t("シトラスジューサー（レモン絞り器）作成", "Citrus Juicer Generator"))
         self.resize(410, 340)
 
         layout = QtWidgets.QFormLayout(self)
@@ -59,7 +57,7 @@ class JuicerDialog(TranslatedDialog):
         self.spin_ribs = QtWidgets.QSpinBox()
         self.spin_ribs.setRange(6, 16)
         self.spin_ribs.setValue(10)
-        self.spin_ribs.setSuffix(" 本" if not is_en else " ribs")
+        self.spin_ribs.setSuffix(_t(" 本", " ribs"))
 
         self.spin_wall = QtWidgets.QDoubleSpinBox()
         self.spin_wall.setRange(1.8, 6.0)
@@ -68,9 +66,7 @@ class JuicerDialog(TranslatedDialog):
         self.spin_wall.setSuffix(" mm")
 
         self.chk_strainer = QtWidgets.QCheckBox(
-            "Add seed-strainer shelf with radial slots"
-            if is_en
-            else "種止めスリット棚（果汁落とし穴付き）を設ける"
+            _t("種止めスリット棚（果汁落とし穴付き）を設ける", "Add seed-strainer shelf with radial slots")
         )
         self.chk_strainer.setChecked(True)
 
@@ -141,7 +137,7 @@ class Tool_MakeJuicer:
     def _cone_radius_at(self, t_norm, r_cone):
         """高さ正規化座標 t_norm (0.0=裾 -> 1.0=頂点) に対する絞りコーン半径"""
         t_c = max(0.0, min(1.0, t_norm))
-        # 滑らかな弾丸?レモン型カーブ
+        # 滑らかな弾丸〜レモン型カーブ
         return r_cone * math.sqrt(max(0.0, 1.0 - (t_c ** 1.65)))
 
     def _create_bowl_and_cone(self, r_bowl, h_bowl, r_cone, h_cone, wall):
@@ -405,11 +401,9 @@ class Tool_MakeJuicer:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeJuicer error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create citrus juicer:\n{str(e)}"
-                if lang == "English"
-                else f"シトラスジューサーの生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"シトラスジューサーの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create citrus juicer:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

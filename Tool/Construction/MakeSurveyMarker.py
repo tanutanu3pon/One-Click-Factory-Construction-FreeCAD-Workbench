@@ -16,13 +16,9 @@ import Part
 
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.Parts import begin_parts, bundle_parts
 from Core.QtCompat import QtWidgets
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 KINDS = ("nail", "umbrella", "nail_set", "plate", "plastic", "concrete")

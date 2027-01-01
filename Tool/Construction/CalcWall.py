@@ -11,7 +11,7 @@ import FreeCADGui
 
 from Core.QtCompat import QtWidgets
 from Core.Controller import translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 # (キー, 日本語名, 英語名)
 FACE_KINDS = [
@@ -120,8 +120,7 @@ class Tool_CalcWall:
             QtWidgets.QMessageBox.warning(
                 None,
                 translate_text("エラー", lang),
-                "Please select a solid retaining wall." if is_en
-                else "体積を持つ擁壁（ソリッド）を選択してください。"
+                _t("体積を持つ擁壁（ソリッド）を選択してください。", "Please select a solid retaining wall.")
             )
             return
 
@@ -139,8 +138,8 @@ class Tool_CalcWall:
             FreeCAD.Console.PrintError(f"CalcWall error: {e}\n")
             QtWidgets.QMessageBox.critical(
                 None,
-                "Error" if is_en else "エラー",
-                f"Calculation failed:\n{e}" if is_en else f"計算できませんでした:\n{e}"
+                _t("エラー", "Error"),
+                _t(f"計算できませんでした:\n{e}", f"Calculation failed:\n{e}")
             )
             return
 

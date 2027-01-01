@@ -14,13 +14,9 @@ import numpy as np
 import Core.Progress as Progress
 import Core.VRMImport as VRMImport
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtCore, QtGui, QtWidgets
 from Core.Undo import undo_step
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 def reason_text(reason):

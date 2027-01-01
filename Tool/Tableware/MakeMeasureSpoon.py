@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -36,10 +36,8 @@ _PRESETS = [
 class MeasureSpoonDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(MeasureSpoonDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("Measuring Spoon & Cup Generator" if is_en else "計量スプーン・カップ作成")
+        self.setWindowTitle(_t("計量スプーン・カップ作成", "Measuring Spoon & Cup Generator"))
         self.resize(410, 340)
 
         layout = QtWidgets.QFormLayout(self)
@@ -81,7 +79,7 @@ class MeasureSpoonDialog(TranslatedDialog):
         self.spin_hw.setSuffix(" mm")
 
         self.chk_hole = QtWidgets.QCheckBox(
-            "Add hanging hole at handle end" if is_en else "持ち手先端に吊り下げ穴を開ける"
+            _t("持ち手先端に吊り下げ穴を開ける", "Add hanging hole at handle end")
         )
         self.chk_hole.setChecked(True)
 
@@ -319,11 +317,9 @@ class Tool_MakeMeasureSpoon:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeMeasureSpoon error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create measuring spoon/cup:\n{str(e)}"
-                if lang == "English"
-                else f"計量スプーン・カップの生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"計量スプーン・カップの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create measuring spoon/cup:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

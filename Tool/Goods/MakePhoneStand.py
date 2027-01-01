@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -24,11 +24,9 @@ def _exec_dialog(dlg):
 class PhoneStandDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(PhoneStandDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
         self.setWindowTitle(
-            "Phone & Tablet Stand Generator" if is_en else "スマホ・タブレットスタンド作成"
+            _t("スマホ・タブレットスタンド作成", "Phone & Tablet Stand Generator")
         )
         self.resize(410, 350)
 
@@ -65,12 +63,12 @@ class PhoneStandDialog(TranslatedDialog):
         self.spin_thick.setSuffix(" mm")
 
         self.chk_cable = QtWidgets.QCheckBox(
-            "Add charging cable cutout slot" if is_en else "充電ケーブル逃がし溝（前面＋背面通し穴）を設ける"
+            _t("充電ケーブル逃がし溝（前面＋背面通し穴）を設ける", "Add charging cable cutout slot")
         )
         self.chk_cable.setChecked(True)
 
         self.chk_arch = QtWidgets.QCheckBox(
-            "Add lightweight back arch cutout" if is_en else "背もたれにデザイン肉抜きアーチを開ける"
+            _t("背もたれにデザイン肉抜きアーチを開ける", "Add lightweight back arch cutout")
         )
         self.chk_arch.setChecked(True)
 
@@ -339,11 +337,9 @@ class Tool_MakePhoneStand:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakePhoneStand error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create phone stand:\n{str(e)}"
-                if lang == "English"
-                else f"スマホスタンドの生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"スマホスタンドの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create phone stand:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

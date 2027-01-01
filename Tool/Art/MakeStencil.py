@@ -139,6 +139,8 @@ def loops(v):
         slide = dx / 2 if shift and row % 2 else 0.0
         for col in range(v["cols"]):
             out += [[(x + col * dx + slide, y - row * dy) for x, y in loop] for loop in unit]
+    if not out:                 # 残す幅が広すぎて、抜く所がなくなった
+        return []
     xs, ys = [p[0] for q in out for p in q], [p[1] for q in out for p in q]
     cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
     return [[(x - cx, y - cy) for x, y in loop] for loop in out]
@@ -300,11 +302,11 @@ class StencilDialog(Kit.KitDialog):
             if v["size"] < 20:
                 notes.append(t("小さい字は、線が細くて塗りにくいことがあります。", "Small letters may be hard to paint."))
         else:
-            if v["bridge"] > v["size"] * 0.12:
+            shapes = loops(v)
+            if v["bridge"] > v["size"] * 0.12 or not shapes:
                 good = False
                 notes.append(t("大きさに比べて、残す幅が広すぎます。", "The bridge is too wide for this size."))
             else:
-                shapes = loops(v)
                 xs, ys = [p[0] for q in shapes for p in q], [p[1] for q in shapes for p in q]
                 wide = max(xs) - min(xs) + 2 * v["edge"]
                 high = max(ys) - min(ys) + 2 * v["edge"] + (14 if v["hang"] else 0)
@@ -342,6 +344,8 @@ class StencilDialog(Kit.KitDialog):
         if v["bridge"] > v["size"] * 0.12:
             return
         shapes = loops(v)
+        if not shapes:
+            return
         xs, ys = [p[0] for q in shapes for p in q], [p[1] for q in shapes for p in q]
         a, b, c, d = min(xs) - v["edge"], min(ys) - v["edge"], max(xs) + v["edge"], max(ys) + v["edge"] + (14 if v["hang"] else 0)
         place, k = Kit.fit([(a, b), (c, d)], width, height, 12)

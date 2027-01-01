@@ -10,7 +10,7 @@ import subprocess
 import FreeCAD
 
 from . import recipe, tools
-from .lang import tr
+from .lang import show, tr
 
 
 def run_all(python_exe=None, server_py=None, session=None, connected=False):
@@ -30,7 +30,7 @@ def run_all(python_exe=None, server_py=None, session=None, connected=False):
             ok = abs(got - want) <= max(0.01, abs(want) * 1e-4)
             rows.append((ok, title, tr(f"結果 {got:.2f}／正解 {want:.2f}", f"result {got:.2f} / expected {want:.2f}")))
         except Exception as e:
-            rows.append((False, title, str(e)))
+            rows.append((False, title, show(str(e))))
 
     pi = math.pi
 

@@ -15,7 +15,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtCore, QtGui
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 # フォントDBへの重複登録（メモリリーク）を防ぐセッションキャッシュ
 # key: 正規化ファイルパス -> value: ファミリ名 (取得失敗時は None)
@@ -304,7 +304,7 @@ class Text3DDialog(TranslatedDialog):
         lang = get_language()
         is_en = (lang == "English")
 
-        self.setWindowTitle("3D Text & Nameplate Generator" if is_en else "3D文字・銘板作成")
+        self.setWindowTitle(_t("3D文字・銘板作成", "3D Text & Nameplate Generator"))
         self.resize(480, 620)
 
         main_layout = QtWidgets.QVBoxLayout(self)
@@ -314,7 +314,7 @@ class Text3DDialog(TranslatedDialog):
         self.text_edit = QtWidgets.QPlainTextEdit()
         self.text_edit.setPlainText("ClickFactory")
         self.text_edit.setMaximumHeight(76)
-        form.addRow("<b>Text (Multi-line):</b>" if is_en else "<b>テキスト (改行対応):</b>", self.text_edit)
+        form.addRow(_t("<b>テキスト (改行対応):</b>", "<b>Text (Multi-line):</b>"), self.text_edit)
 
         # 2. フォント選択 + 参照ボタン (.ttf / .otf / .ttc)
         font_row = QtWidgets.QHBoxLayout()
@@ -323,23 +323,23 @@ class Text3DDialog(TranslatedDialog):
         self.combo_font.setMaxVisibleItems(25)
         self.fonts_list = _scan_available_fonts(base_dir, is_en)
 
-        self.btn_browse_font = QtWidgets.QPushButton("..." if is_en else "参照...")
+        self.btn_browse_font = QtWidgets.QPushButton(_t("参照...", "..."))
         self.btn_browse_font.setMaximumWidth(64)
         self.btn_browse_font.clicked.connect(self.on_browse_font)
         font_row.addWidget(self.combo_font, 1)
         font_row.addWidget(self.btn_browse_font)
-        form.addRow("<b>Font (.ttf/.otf/.ttc):</b>" if is_en else "<b>フォント (.ttf/.otf/.ttc):</b>", font_row)
+        form.addRow(_t("<b>フォント (.ttf/.otf/.ttc):</b>", "<b>Font (.ttf/.otf/.ttc):</b>"), font_row)
 
         # フォントの絞り込み
         filter_row = QtWidgets.QHBoxLayout()
         self.edit_font_filter = QtWidgets.QLineEdit()
         self.edit_font_filter.setPlaceholderText(
-            "Part of the font name" if is_en else "フォント名の一部（例: 明朝、Yu、Bold）"
+            _t("フォント名の一部（例: 明朝、Yu、Bold）", "Part of the font name")
         )
-        self.chk_japanese = QtWidgets.QCheckBox("Japanese only" if is_en else "日本語対応のみ")
+        self.chk_japanese = QtWidgets.QCheckBox(_t("日本語対応のみ", "Japanese only"))
         filter_row.addWidget(self.edit_font_filter, 1)
         filter_row.addWidget(self.chk_japanese)
-        form.addRow("<b>Find Font:</b>" if is_en else "<b>フォントを探す:</b>", filter_row)
+        form.addRow(_t("<b>フォントを探す:</b>", "<b>Find Font:</b>"), filter_row)
         self.lbl_font_count = QtWidgets.QLabel("")
         form.addRow("", self.lbl_font_count)
         self._refresh_font_combo()
@@ -357,7 +357,7 @@ class Text3DDialog(TranslatedDialog):
         self.lbl_preview.setStyleSheet(
             "background-color: #ffffff; color: #222222; border: 1px solid #bbbbbb; padding: 6px;"
         )
-        form.addRow("<b>Preview:</b>" if is_en else "<b>フォントプレビュー:</b>", self.lbl_preview)
+        form.addRow(_t("<b>フォントプレビュー:</b>", "<b>Preview:</b>"), self.lbl_preview)
 
         # 4. 造形モード
         self.combo_mode = QtWidgets.QComboBox()
@@ -458,8 +458,8 @@ class Text3DDialog(TranslatedDialog):
 
     def on_browse_font(self):
         lang = get_language()
-        title = "Select Font File" if lang == "English" else "フォントファイルを選択"
-        filt = "Font Files (*.ttf *.otf *.ttc);;All Files (*)"
+        title = _t("フォントファイルを選択", "Select Font File")
+        filt = _t("フォントファイル", "Font files") + " (*.ttf *.otf *.ttc);;" + _t("すべてのファイル", "All files") + " (*)"
         path, _ = QtWidgets.QFileDialog.getOpenFileName(self, title, "", filt)
         if not path or not os.path.isfile(path):
             return
@@ -479,10 +479,8 @@ class Text3DDialog(TranslatedDialog):
             if not faces:
                 QtWidgets.QMessageBox.warning(
                     self,
-                    "Font Error" if lang == "English" else "フォントエラー",
-                    "This font file cannot be used."
-                    if lang == "English"
-                    else "このフォントファイルは使用できません。"
+                    _t("フォントエラー", "Font Error"),
+                    _t("このフォントファイルは使用できません。", "This font file cannot be used.")
                 )
                 return
             for face in faces:
@@ -530,7 +528,7 @@ class Text3DDialog(TranslatedDialog):
 
         total = len(self.fonts_list)
         self.lbl_font_count.setText(
-            f"{shown} of {total} fonts" if get_language() == "English" else f"{shown} / {total} 書体を表示中"
+            _t(f"{shown} / {total} 書体を表示中", f"{shown} of {total} fonts")
         )
 
     def _on_font_filter_changed(self, *args):
@@ -574,8 +572,6 @@ class Text3DDialog(TranslatedDialog):
         self.lbl_preview.setText(text)
 
     def _on_mode_changed(self, *args):
-        lang = get_language()
-        is_en = (lang == "English")
         mode = self.combo_mode.currentIndex()
         has_plate = (mode != 0)
 
@@ -588,12 +584,12 @@ class Text3DDialog(TranslatedDialog):
             if self._last_mode != 2:
                 self._saved_emboss_h = self.spin_text_h.value()
             self.lbl_text_h.setText(
-                "<b>Engraving Depth (Recessed):</b>" if is_en else "<b>彫り込み深さ (凹):</b>"
+                _t("<b>彫り込み深さ (凹):</b>", "<b>Engraving Depth (Recessed):</b>")
             )
             self._sync_engrave_limits(auto_default=True)
         else:
             self.lbl_text_h.setText(
-                "<b>Text Height:</b>" if is_en else "<b>文字の高さ (凸):</b>"
+                _t("<b>文字の高さ (凸):</b>", "<b>Text Height:</b>")
             )
             self.spin_text_h.setMaximum(100.0)
             if self._last_mode == 2:
@@ -637,7 +633,7 @@ class Text3DDialog(TranslatedDialog):
         if lang == "English":
             self.lbl_depth_guard.setText(
                 f"Bottom thickness guard: {rem_bottom:.2f} mm remaining "
-                f"(max safe depth: {max_depth:.2f} mm ? prevents piercing)."
+                f"(max safe depth: {max_depth:.2f} mm - prevents piercing)."
             )
         else:
             self.lbl_depth_guard.setText(
@@ -646,15 +642,13 @@ class Text3DDialog(TranslatedDialog):
             )
 
     def validate_and_accept(self):
-        lang = get_language()
-        is_en = (lang == "English")
 
         text = self.text_edit.toPlainText()
         if not text.strip():
             QtWidgets.QMessageBox.warning(
                 self,
-                "Input Error" if is_en else "入力エラー",
-                "Please enter at least one character." if is_en else "文字を1文字以上入力してください。"
+                _t("入力エラー", "Input Error"),
+                _t("文字を1文字以上入力してください。", "Please enter at least one character.")
             )
             return
 
@@ -662,10 +656,8 @@ class Text3DDialog(TranslatedDialog):
         if not font_path or not os.path.isfile(font_path):
             QtWidgets.QMessageBox.warning(
                 self,
-                "Font Error" if is_en else "フォントエラー",
-                "No valid font file is selected. Please select a .ttf/.otf/.ttc file."
-                if is_en
-                else "有効なフォントファイルが見つかりません。「参照...」から .ttf / .otf / .ttc ファイルを選択してください。"
+                _t("フォントエラー", "Font Error"),
+                _t("有効なフォントファイルが見つかりません。「参照...」から .ttf / .otf / .ttc ファイルを選択してください。", "No valid font file is selected. Please select a .ttf/.otf/.ttc file.")
             )
             return
 
@@ -674,12 +666,10 @@ class Text3DDialog(TranslatedDialog):
             shown = missing[:20] + ("..." if len(missing) > 20 else "")
             answer = QtWidgets.QMessageBox.question(
                 self,
-                "Missing Characters" if is_en else "文字の確認",
-                f"The selected font does not contain these characters:\n\n{shown}\n\n"
-                "They will be missing or replaced by a box. Create anyway?"
-                if is_en
-                else f"選んだフォントには、次の文字が入っていません。\n\n{shown}\n\n"
-                "この文字は出ないか、四角の記号になります。このまま作成しますか？",
+                _t("文字の確認", "Missing Characters"),
+                _t(f"選んだフォントには、次の文字が入っていません。\n\n{shown}\n\n"
+                "この文字は出ないか、四角の記号になります。このまま作成しますか？", f"The selected font does not contain these characters:\n\n{shown}\n\n"
+                "They will be missing or replaced by a box. Create anyway?"),
                 QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
                 QtWidgets.QMessageBox.No
             )
@@ -693,10 +683,8 @@ class Text3DDialog(TranslatedDialog):
             if (plate_t - depth) < (min_bot - 1e-4):
                 QtWidgets.QMessageBox.warning(
                     self,
-                    "Depth Error" if is_en else "深さエラー",
-                    f"Engraving depth must leave at least {min_bot:.2f} mm of bottom thickness."
-                    if is_en
-                    else f"底面貫通を防ぐため、彫り込み深さはプレート厚みより {min_bot:.2f} mm 以上小さくしてください。"
+                    _t("深さエラー", "Depth Error"),
+                    _t(f"底面貫通を防ぐため、彫り込み深さはプレート厚みより {min_bot:.2f} mm 以上小さくしてください。", f"Engraving depth must leave at least {min_bot:.2f} mm of bottom thickness.")
                 )
                 return
 
@@ -1049,9 +1037,7 @@ class Tool_Make3DText:
                 )
                 if not text_faces or text_bb is None:
                     raise ValueError(
-                        "Could not generate 2D text outlines with the selected font."
-                        if lang == "English"
-                        else "選択したフォントから文字の輪郭を生成できませんでした。別のフォントをお試しください。"
+                        _t("選択したフォントから文字の輪郭を生成できませんでした。別のフォントをお試しください。", "Could not generate 2D text outlines with the selected font.")
                     )
 
                 mode = vals["mode"]
@@ -1182,11 +1168,9 @@ class Tool_Make3DText:
             except Exception:
                 pass
             FreeCAD.Console.PrintError(f"Make3DText error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"An error occurred during 3D text generation:\n{str(e)}"
-                if lang == "English"
-                else f"3D文字の生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"3D文字の生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during 3D text generation:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 

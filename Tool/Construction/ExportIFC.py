@@ -14,7 +14,7 @@ import FreeCADGui
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 _GUID_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$"
 
@@ -326,7 +326,7 @@ class Tool_ExportIFC:
         # 2. 保存先の選択
         file_path, _ = QtWidgets.QFileDialog.getSaveFileName(
             None,
-            "Save IFC File" if is_en else "IFCファイルの保存",
+            _t("IFCファイルの保存", "Save IFC File"),
             f"{objects[0].Name}_BIM.ifc",
             "IFC Files (*.ifc);;All Files (*)"
         )
@@ -360,8 +360,7 @@ class Tool_ExportIFC:
                     n_open += 0 if closed else 1
                 if not elements:
                     raise ValueError(
-                        "No valid 3D geometry was found." if is_en
-                        else "有効な3D形状データを抽出できませんでした。"
+                        _t("有効な3D形状データを抽出できませんでした。", "No valid 3D geometry was found.")
                     )
 
                 bar.update(85, translate_text("IFC4フォーマットを生成中...", lang))
@@ -384,9 +383,8 @@ class Tool_ExportIFC:
             FreeCAD.Console.PrintError(f"IFC export error: {e}\n")
             QtWidgets.QMessageBox.critical(
                 None,
-                "Error" if is_en else "エラー",
-                f"An error occurred during export:\n{e}" if is_en
-                else f"出力中にエラーが発生しました:\n{e}"
+                _t("エラー", "Error"),
+                _t(f"出力中にエラーが発生しました:\n{e}", f"An error occurred during export:\n{e}")
             )
             return
 

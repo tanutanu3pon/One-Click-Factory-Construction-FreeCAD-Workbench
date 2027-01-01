@@ -16,7 +16,7 @@ import Part
 
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.Parts import begin_parts, bundle_parts
 from Core.QtCompat import QtWidgets
 
@@ -27,10 +27,6 @@ SCALES = (50, 100, 200, 250, 300, 400, 500, 600, 1000)
 PRESETS = ((100, 200, 300, 400, 500, 600), (100, 200, 250, 300, 500, 600))
 SCALE_MARGIN = 14.0     # 縮尺の名前（1/100 など）を書く、目盛りの外側の幅
 TIP = 0.8               # 三角スケールの、とがった角を落とす幅
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 def ruler_layout(v):

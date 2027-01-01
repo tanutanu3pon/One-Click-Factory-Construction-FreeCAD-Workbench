@@ -18,7 +18,7 @@ import Core.LineWork as LineWork
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog
 from Core.JwwFile import arc_points
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtWidgets
 from Core.Undo import undo_step
 from Tool.Convert.ImportJWW import make_edge
@@ -29,10 +29,6 @@ FAR = 1.0e6             # これより遠い（mm）と、画面の線がふる�
 NAMES = {"HATCH": ("ハッチング", "Hatches"), "IMAGE": ("画像", "Images"), "3DSOLID": ("立体", "3D solids"),
          "3D": ("3Dの網目", "3D meshes"), "XLINE": ("構築線", "Construction lines"), "RAY": ("放射線", "Rays"),
          "WIPEOUT": ("ワイプアウト", "Wipeouts"), "REGION": ("リージョン", "Regions"), "OLE2FRAME": ("貼り付けた物", "OLE objects")}
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 # ---------------------------------------------------------------- 大きさと原点

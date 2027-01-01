@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.Parts import begin_parts, bundle_parts
 
 
@@ -25,10 +25,8 @@ def _exec_dialog(dlg):
 class BuckleDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(BuckleDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("Belt & Strap Buckle Generator" if is_en else "ベルト・ストラップ用バックル作成")
+        self.setWindowTitle(_t("ベルト・ストラップ用バックル作成", "Belt & Strap Buckle Generator"))
         self.resize(420, 340)
 
         layout = QtWidgets.QFormLayout(self)
@@ -66,9 +64,7 @@ class BuckleDialog(TranslatedDialog):
         self.spin_clear.setSuffix(" mm")
 
         self.chk_separate = QtWidgets.QCheckBox(
-            "Output multi-part mechanisms as separate objects"
-            if is_en
-            else "複数パーツ（オス・メス／ピン）を別オブジェクトで出力する"
+            _t("複数パーツ（オス・メス／ピン）を別オブジェクトで出力する", "Output multi-part mechanisms as separate objects")
         )
         self.chk_separate.setChecked(True)
 
@@ -502,11 +498,9 @@ class Tool_MakeBuckle:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeBuckle error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create buckle:\n{str(e)}"
-                if lang == "English"
-                else f"バックルの生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"バックルの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create buckle:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

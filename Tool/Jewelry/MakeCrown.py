@@ -12,7 +12,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -24,10 +24,8 @@ def _exec_dialog(dlg):
 class CrownDialog(TranslatedDialog):
     def __init__(self, parent=None):
         super(CrownDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("3D Crown Generator" if is_en else "立体クラウン（王冠）作成")
+        self.setWindowTitle(_t("立体クラウン（王冠）作成", "3D Crown Generator"))
         self.resize(400, 340)
 
         layout = QtWidgets.QFormLayout(self)
@@ -51,7 +49,7 @@ class CrownDialog(TranslatedDialog):
         self.spin_peaks = QtWidgets.QSpinBox()
         self.spin_peaks.setRange(5, 10)
         self.spin_peaks.setValue(6)
-        self.spin_peaks.setSuffix(" 本" if not is_en else " peaks")
+        self.spin_peaks.setSuffix(_t(" 本", " peaks"))
 
         self.spin_flare = QtWidgets.QDoubleSpinBox()
         self.spin_flare.setRange(0.0, 25.0)
@@ -66,9 +64,7 @@ class CrownDialog(TranslatedDialog):
         self.spin_pearl.setSuffix(" mm")
 
         self.chk_ornament = QtWidgets.QCheckBox(
-            "Add base rim moldings and ornamental windows"
-            if is_en
-            else "下部装飾リム帯と丸い透かし窓を付ける"
+            _t("下部装飾リム帯と丸い透かし窓を付ける", "Add base rim moldings and ornamental windows")
         )
         self.chk_ornament.setChecked(True)
 
@@ -298,11 +294,9 @@ class Tool_MakeCrown:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeCrown error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create 3D crown:\n{str(e)}"
-                if lang == "English"
-                else f"立体クラウンの生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"立体クラウンの生成中にエラーが発生しました:\n{str(e)}", f"Failed to create 3D crown:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

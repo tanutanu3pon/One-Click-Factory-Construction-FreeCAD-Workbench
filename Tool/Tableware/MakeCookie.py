@@ -12,7 +12,8 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.CutterOutline import outlines
+from Core.Language import get_language, tr as _t
 from Core.PackageInstaller import ensure_packages
 
 
@@ -64,9 +65,8 @@ class CookieDialog(TranslatedDialog):
         self.image_path = ""
 
     def select_image(self):
-        lang = get_language()
-        title_text = "Select Image" if lang == "English" else "画像を選択"
-        file_filter = "Image Files (*.jpg *.jpeg *.png *.bmp)"
+        title_text = _t("画像を選択", "Select Image")
+        file_filter = _t("画像ファイル", "Image files") + " (*.jpg *.jpeg *.png *.bmp)"
         path, _ = QtWidgets.QFileDialog.getOpenFileName(self, title_text, "", file_filter)
         if path:
             self.image_path = path
@@ -98,14 +98,14 @@ class Tool_MakeCookie:
             raw_bytes = f.read()
         if not raw_bytes:
             raise ValueError(
-                "The image file is empty." if lang == "English" else "画像ファイルが空です。"
+                _t("画像ファイルが空です。", "The image file is empty.")
             )
 
         img_array = np_mod.asarray(bytearray(raw_bytes), dtype=np_mod.uint8)
         img = cv2_mod.imdecode(img_array, cv2_mod.IMREAD_UNCHANGED)
         if img is None:
             raise ValueError(
-                "Failed to decode the image." if lang == "English" else "画像の読み込みに失敗しました。"
+                _t("画像の読み込みに失敗しました。", "Failed to decode the image.")
             )
 
         if img.dtype == np_mod.uint16:
@@ -137,37 +137,15 @@ class Tool_MakeCookie:
                 thresh = (img_gray < 190).astype(np_mod.uint8) * 255
         else:
             raise ValueError(
-                "Unsupported image format." if lang == "English" else "未対応の画像チャンネル形式です。"
+                _t("未対応の画像チャンネル形式です。", "Unsupported image format.")
             )
 
         return thresh
 
-    def _contour_to_polygon_points(self, contour, cv2_mod, x_off, y_off, scale):
-        """輪郭を簡略化し、最低3頂点を保証してFreeCADの閉じた点列へ変換する"""
-        peri = cv2_mod.arcLength(contour, True)
-        approx = cv2_mod.approxPolyDP(contour, 0.003 * peri, True)
-        if len(approx) < 3:
-            approx = cv2_mod.approxPolyDP(contour, 0.0005 * peri, True)
-        if len(approx) < 3:
-            approx = contour
-
-        pts = []
-        for pt in approx:
-            px = (float(pt[0][0]) - x_off) * scale
-            py = -(float(pt[0][1]) - y_off) * scale
-            v = FreeCAD.Vector(px, py, 0.0)
-            if not pts or (v - pts[-1]).Length > 1e-4:
-                pts.append(v)
-
-        if len(pts) < 3:
-            return []
-
-        if (pts[0] - pts[-1]).Length > 1e-4:
-            pts.append(pts[0])
-        elif len(pts) < 4:
-            return []
-
-        return pts
+    def _face(self, outline):
+        """輪郭の点（mm）から面を作る"""
+        points = [FreeCAD.Vector(float(x), float(y), 0.0) for x, y in outline]
+        return Part.Face(Part.makePolygon(points + points[:1]))
 
     def Activated(self):
         lang = get_language()
@@ -210,81 +188,19 @@ class Tool_MakeCookie:
                 kernel_close = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
                 thresh_inner = cv2.morphologyEx(thresh_inner, cv2.MORPH_CLOSE, kernel_close)
 
-                contours_probe, _ = cv2.findContours(
-                    thresh_inner, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
-                )
-                if not contours_probe:
+                bar.update(30, _t("輪郭をなめらかにして、壁の厚みをそろえています...", "Smoothing the outline and evening out the wall..."))
+                found = outlines(thresh_inner, float(vals["target_width"]), float(vals["thickness"]), cv2, np)
+                if found is None:
                     raise ValueError(
-                        "Could not detect valid contours."
-                        if lang == "English"
-                        else "輪郭を検出できませんでした。白背景または透過画像をお試しください。"
+                        _t("輪郭を検出できませんでした。白背景または透過画像をお試しください。", "Could not detect valid contours.")
                     )
-
-                probe_cnt = max(contours_probe, key=cv2.contourArea)
-                _, _, w_probe, _ = cv2.boundingRect(probe_cnt)
-                if w_probe <= 0:
-                    raise ValueError(
-                        "Invalid contour width." if lang == "English" else "有効な輪郭幅を取得できませんでした。"
-                    )
-
-                scale = vals["target_width"] / float(w_probe)
-                thickness_px = max(1, int(round(vals["thickness"] / scale)))
-
-                pad = thickness_px + 8
-                thresh_inner_pad = cv2.copyMakeBorder(
-                    thresh_inner, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=0
-                )
-
-                contours_in, _ = cv2.findContours(
-                    thresh_inner_pad, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
-                )
-                main_contour_in = max(contours_in, key=cv2.contourArea)
-                x, y, w, h = cv2.boundingRect(main_contour_in)
-
-                bar.update(30, translate_text("AI画像処理で厚みを計算中...", lang))
-                kernel_size = thickness_px * 2 + 1
-                dilate_kernel = cv2.getStructuringElement(
-                    cv2.MORPH_ELLIPSE, (kernel_size, kernel_size)
-                )
-                thresh_outer_pad = cv2.dilate(thresh_inner_pad, dilate_kernel, iterations=1)
-
-                contours_out, _ = cv2.findContours(
-                    thresh_outer_pad, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
-                )
-                if not contours_out:
-                    raise ValueError(
-                        "Failed to generate outer contour."
-                        if lang == "English"
-                        else "外枠輪郭の生成に失敗しました。"
-                    )
-                main_contour_out = max(contours_out, key=cv2.contourArea)
-
-                bar.update(50, translate_text("曲線の最適化中...", lang))
-                freecad_points_in = self._contour_to_polygon_points(
-                    main_contour_in, cv2, x, y, scale
-                )
-                freecad_points_out = self._contour_to_polygon_points(
-                    main_contour_out, cv2, x, y, scale
-                )
-
-                if not freecad_points_in or not freecad_points_out:
-                    raise ValueError(
-                        "Contour is too small to form a valid polygon."
-                        if lang == "English"
-                        else "輪郭が細かすぎるためポリゴンを構築できませんでした。"
-                    )
+                ring_in, ring_out, wall = found
 
                 bar.update(70, translate_text("立体化のための面を構築中...", lang))
-                inner_wire = Part.makePolygon(freecad_points_in)
-                outer_wire = Part.makePolygon(freecad_points_out)
-
-                face_inner = Part.Face(inner_wire)
-                face_outer = Part.Face(outer_wire)
+                face_inner, face_outer = self._face(ring_in), self._face(ring_out)
 
                 msg_extrude = (
-                    f"Extruding {vals['height']}mm..."
-                    if lang == "English"
-                    else f"{vals['height']}mm 押し出して成形中..."
+                    _t(f"{vals['height']}mm 押し出して成形中...", f"Extruding {vals['height']}mm...")
                 )
                 bar.update(80, msg_extrude)
                 solid_inner = face_inner.extrude(FreeCAD.Vector(0, 0, vals["height"] + 1.0))
@@ -314,23 +230,17 @@ class Tool_MakeCookie:
             if FreeCADGui.activeView():
                 FreeCADGui.SendMsgToActiveView("ViewFit")
 
-            if lang == "English":
-                title_succ = "Success"
-                msg_succ = "Successfully created hollow 3D cookie cutter!"
-            else:
-                title_succ = "成功"
-                msg_succ = "中身を完璧にくり抜いた、本物のクッキー型枠が完成しました！"
+            title_succ = _t("成功", "Success")
+            msg_succ = _t(f"クッキー型ができました。\n壁の厚みは、いちばん薄い所で {wall:.1f} mm です。", f"The cookie cutter is ready.\nThe wall is {wall:.1f} mm at its thinnest point.")
 
             QtWidgets.QMessageBox.information(None, title_succ, msg_succ)
 
         except Exception as e:
             doc.abortTransaction()
             FreeCAD.Console.PrintError(f"Cookie cutter error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"An error occurred during 3D modeling:\n{str(e)}"
-                if lang == "English"
-                else f"立体化中にエラーが発生しました:\n{str(e)}"
+                _t(f"立体化中にエラーが発生しました:\n{str(e)}", f"An error occurred during 3D modeling:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 

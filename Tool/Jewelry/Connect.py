@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.Undo import undo_step
 
 class Tool_ConnectJewelry:
@@ -117,8 +117,8 @@ class Tool_ConnectJewelry:
                 fused_shape = fused_shape.removeSplitter()
                 
             except Exception as e:
-                err_title = "Fusion Error" if lang == "English" else "結合エラー"
-                err_msg = f"Set failed:\n{str(e)}" if lang == "English" else f"セットに失敗しました:\n{str(e)}"
+                err_title = _t("結合エラー", "Fusion Error")
+                err_msg = _t(f"セットに失敗しました:\n{str(e)}", f"Set failed:\n{str(e)}")
                 QtWidgets.QMessageBox.warning(None, err_title, err_msg)
                 return
 

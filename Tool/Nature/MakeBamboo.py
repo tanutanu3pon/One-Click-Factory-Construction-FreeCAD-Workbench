@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text, resolve_icon_path
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 def _exec_dialog(dlg):
@@ -137,10 +137,8 @@ class BambooDialog(TranslatedDialog):
     """竹・バンブー＆門松 設計ダイアログ"""
     def __init__(self, parent=None):
         super(BambooDialog, self).__init__(parent)
-        lang = get_language()
-        is_en = (lang == "English")
 
-        self.setWindowTitle("3D Bamboo & Kadomatsu Generator" if is_en else "竹（バンブー）の作成")
+        self.setWindowTitle(_t("竹（バンブー）の作成", "3D Bamboo & Kadomatsu Generator"))
         self.resize(450, 410)
 
         layout = QtWidgets.QFormLayout(self)
@@ -171,7 +169,7 @@ class BambooDialog(TranslatedDialog):
         self.spin_nodes = QtWidgets.QSpinBox()
         self.spin_nodes.setRange(1, 7)
         self.spin_nodes.setValue(3)
-        self.spin_nodes.setSuffix(" 節" if not is_en else " nodes")
+        self.spin_nodes.setSuffix(_t(" 節", " nodes"))
 
         self.spin_cut_deg = QtWidgets.QDoubleSpinBox()
         self.spin_cut_deg.setRange(0.0, 55.0)
@@ -181,9 +179,7 @@ class BambooDialog(TranslatedDialog):
         self.spin_cut_deg.setSuffix(" °")
 
         self.chk_base = QtWidgets.QCheckBox(
-            "Add decorative ring base at the bottom"
-            if is_en
-            else "根元に安定用の和風台座リングを付ける (単管/ペン立て用)"
+            _t("根元に安定用の和風台座リングを付ける (単管/ペン立て用)", "Add decorative ring base at the bottom")
         )
         self.chk_base.setChecked(True)
 
@@ -200,28 +196,28 @@ class BambooDialog(TranslatedDialog):
         self._on_style_changed(0)
 
         layout.addRow(
-            "<b>Overall Height / Length:</b>" if is_en else "<b>全体の大きさ (全高 / 長さ):</b>",
+            _t("<b>全体の大きさ (全高 / 長さ):</b>", "<b>Overall Height / Length:</b>"),
             self.spin_size
         )
         layout.addRow(
-            "<b>Bamboo Style:</b>" if is_en else "<b>竹のスタイル:</b>",
+            _t("<b>竹のスタイル:</b>", "<b>Bamboo Style:</b>"),
             self.combo_style
         )
         layout.addRow(
-            "<b>Diameter Ratio:</b>" if is_en else "<b>太さバランス (外径比):</b>",
+            _t("<b>太さバランス (外径比):</b>", "<b>Diameter Ratio:</b>"),
             self.spin_fatness
         )
         layout.addRow(
-            "<b>Number of Nodes:</b>" if is_en else "<b>節（ふし）の数:</b>",
+            _t("<b>節（ふし）の数:</b>", "<b>Number of Nodes:</b>"),
             self.spin_nodes
         )
         layout.addRow(
-            "<b>Top Diagonal Cut:</b>" if is_en else "<b>上端の斜め切り角度:</b>",
+            _t("<b>上端の斜め切り角度:</b>", "<b>Top Diagonal Cut:</b>"),
             self.spin_cut_deg
         )
         layout.addRow("", self.chk_base)
         layout.addRow(
-            "<b>Color:</b>" if is_en else "<b>カラー:</b>",
+            _t("<b>カラー:</b>", "<b>Color:</b>"),
             self.combo_color
         )
         layout.addRow(QtWidgets.QLabel("<hr>"))
@@ -904,11 +900,9 @@ class Tool_MakeBamboo:
 
         except Exception as e:
             FreeCAD.Console.PrintError(f"MakeBamboo error: {e}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"Failed to create bamboo:\n{e}"
-                if lang == "English"
-                else f"竹の生成中にエラーが発生しました:\n{e}"
+                _t(f"竹の生成中にエラーが発生しました:\n{e}", f"Failed to create bamboo:\n{e}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
         finally:

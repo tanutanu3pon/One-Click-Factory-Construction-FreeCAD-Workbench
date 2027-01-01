@@ -16,7 +16,7 @@ import Core.CitiesFile as CitiesFile
 import Core.Progress as Progress
 import Core.RobloxFile as RobloxFile
 from Core.Controller import TranslatedDialog
-from Core.Language import get_language
+from Core.Language import tr as _t
 from Core.QtCompat import QtCore, QtGui, QtWidgets
 from Tool.Convert.ExportRoblox import make_meshes
 from Tool.Convert.ExportVR import _write, collect, file_name, total_size
@@ -26,10 +26,6 @@ SCALES = (1.0, 1000.0, 10.0, 0.1)
 LOOKS = ((0.0, 0.2), (0.0, 0.55), (0.9, 0.6), (0.0, 0.08))      # (金属感, なめらかさ)
 FAR = (100, 40)                         # I の、遠くから見たときの三角形の目安（建物・小物）
 HEAVY = (5000, 50000)                   # 重くなる目安（I・II）
-
-
-def _t(ja, en):
-    return en if get_language() == "English" else ja
 
 
 def asset_name(text):

@@ -11,7 +11,7 @@ import Part
 from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 
 
 class AlignColorConeDialog(TranslatedDialog):
@@ -552,9 +552,7 @@ class Tool_AlignColorCone:
         doc = FreeCAD.activeDocument()
         if not doc:
             msg = (
-                "アクティブなドキュメントがありません。"
-                if lang == "日本語"
-                else "No active document found."
+                _t("アクティブなドキュメントがありません。", "No active document found.")
             )
             QtWidgets.QMessageBox.warning(
                 None, translate_text("エラー", lang), translate_text(msg, lang)
@@ -566,9 +564,7 @@ class Tool_AlignColorCone:
 
         if not paths:
             msg = (
-                "画面上で配置の基準となる『線（DWG/DXF/スケッチ/閉曲線など）』を選択してから実行してください。"
-                if lang == "日本語"
-                else "Please select a line, sketch, or closed curve first."
+                _t("画面上で配置の基準となる『線（DWG/DXF/スケッチ/閉曲線など）』を選択してから実行してください。", "Please select a line, sketch, or closed curve first.")
             )
             QtWidgets.QMessageBox.warning(
                 None, translate_text("選択エラー", lang), translate_text(msg, lang)
@@ -598,9 +594,7 @@ class Tool_AlignColorCone:
 
         if total_cones < 2:
             msg = (
-                "選択された線分が短すぎるため、整列配置できませんでした。"
-                if lang == "日本語"
-                else "The selected curve is too short to place cones."
+                _t("選択された線分が短すぎるため、整列配置できませんでした。", "The selected curve is too short to place cones.")
             )
             QtWidgets.QMessageBox.warning(None, translate_text("エラー", lang), msg)
             return
@@ -630,9 +624,7 @@ class Tool_AlignColorCone:
                         placed_cones += 1
                         pct = int(placed_cones / float(total_cones) * 88.0)
                         msg_text = (
-                            f"カラーコーン・バーを配置中 ({placed_cones}/{total_cones})..."
-                            if lang == "日本語"
-                            else f"Placing Cone/Bar ({placed_cones}/{total_cones})..."
+                            _t(f"カラーコーン・バーを配置中 ({placed_cones}/{total_cones})...", f"Placing Cone/Bar ({placed_cones}/{total_cones})...")
                         )
                         bar.update(pct, msg_text)
 
@@ -674,35 +666,27 @@ class Tool_AlignColorCone:
                 FreeCADGui.activeView().fitAll()
 
             total_dist_m = total_dist_mm / 1000.0
-            if lang == "日本語":
-                res_title = "配置完了レポート"
-                res_msg = (
-                    f"カラーコーンの整列配置が完了しました！\n\n"
-                    f"・対象路線数: {len(planned_paths)} 路線\n"
-                    f"・総延長: {total_dist_m:.2f} m ({total_dist_mm:,.1f} mm)\n"
-                    f"・カラーコーン: {total_cones} 個\n"
-                    f"・コーンバー: {bar_count} 本"
-                )
-            else:
-                res_title = "Placement Report"
-                res_msg = (
-                    f"Color cone alignment completed!\n\n"
-                    f"・Target Paths: {len(planned_paths)}\n"
-                    f"・Total Extension: {total_dist_m:.2f} m ({total_dist_mm:,.1f} mm)\n"
-                    f"・Color Cones: {total_cones} pcs\n"
-                    f"・Cone Bars: {bar_count} pcs"
-                )
+            res_title = _t("配置完了レポート", "Placement Report")
+            res_msg = _t(
+                f"カラーコーンの整列配置が完了しました！\n\n"
+                f"・対象路線数: {len(planned_paths)} 路線\n"
+                f"・総延長: {total_dist_m:.2f} m ({total_dist_mm:,.1f} mm)\n"
+                f"・カラーコーン: {total_cones} 個\n"
+                f"・コーンバー: {bar_count} 本",
+                f"Color cone alignment completed!\n\n"
+                f"・Target Paths: {len(planned_paths)}\n"
+                f"・Total Extension: {total_dist_m:.2f} m ({total_dist_mm:,.1f} mm)\n"
+                f"・Color Cones: {total_cones} pcs\n"
+                f"・Cone Bars: {bar_count} pcs")
 
             QtWidgets.QMessageBox.information(None, res_title, res_msg)
 
         except Exception as e:
             doc.abortTransaction()
             FreeCAD.Console.PrintError(f"Cone alignment error: {str(e)}\n")
-            err_title = "Error" if lang == "English" else "エラー"
+            err_title = _t("エラー", "Error")
             err_msg = (
-                f"An error occurred during creation:\n{str(e)}"
-                if lang == "English"
-                else f"生成中にエラーが発生しました:\n{str(e)}"
+                _t(f"生成中にエラーが発生しました:\n{str(e)}", f"An error occurred during creation:\n{str(e)}")
             )
             QtWidgets.QMessageBox.critical(None, err_title, err_msg)
 

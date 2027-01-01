@@ -13,7 +13,7 @@ import Part
 from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
-from Core.Language import get_language
+from Core.Language import get_language, tr as _t
 from Core.PackageInstaller import ensure_packages
 
 try:
@@ -377,13 +377,13 @@ class Tool_CalcEarthworkSolid:
             return
 
         dialog = TranslatedDialog(FreeCADGui.getMainWindow())
-        dialog.setWindowTitle("Earthwork Volume (Solid)" if is_en else "Solid方式 切盛土量計算")
+        dialog.setWindowTitle(_t("Solid方式 切盛土量計算", "Earthwork Volume (Solid)"))
         dialog.resize(420, 140)
         layout = QtWidgets.QFormLayout(dialog)
 
         combo_exist = QtWidgets.QComboBox()
         combo_exist.addItems([obj1.Label, obj2.Label])
-        layout.addRow("Existing ground:" if is_en else "【ベース】現況(施工前)データ:", combo_exist)
+        layout.addRow(_t("【ベース】現況(施工前)データ:", "Existing ground:"), combo_exist)
 
         combo_scale = QtWidgets.QComboBox()
         combo_scale.addItems(
@@ -393,7 +393,7 @@ class Tool_CalcEarthworkSolid:
         )
         bb1 = obj1.Mesh.BoundBox
         combo_scale.setCurrentIndex(0 if max(bb1.XLength, bb1.YLength) > 1000.0 else 1)
-        layout.addRow("Unit:" if is_en else "単位系:", combo_scale)
+        layout.addRow(_t("単位系:", "Unit:"), combo_scale)
 
         btn_box = QtWidgets.QDialogButtonBox(
             QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel
@@ -414,12 +414,12 @@ class Tool_CalcEarthworkSolid:
             with Progress.ProgressManager() as bar:
                 bar.start(
                     title=translate_text("処理中", lang),
-                    initial_text="Reading surfaces..." if is_en else "地形データを読み込み中..."
+                    initial_text=_t("地形データを読み込み中...", "Reading surfaces...")
                 )
                 pts_e, tri_e = self._mesh_arrays(obj_exist, is_en)
                 pts_p, tri_p = self._mesh_arrays(obj_plan, is_en)
 
-                text = "Calculating volumes..." if is_en else "共通範囲の土量を計算中..."
+                text = _t("共通範囲の土量を計算中...", "Calculating volumes...")
                 bar.update(20, text)
                 res = calc_tin_volumes(
                     pts_e, tri_e, pts_p, tri_p,
@@ -427,11 +427,10 @@ class Tool_CalcEarthworkSolid:
                 )
                 if res["area"] <= 0.0:
                     raise ValueError(
-                        "The two surfaces do not overlap in plan." if is_en
-                        else "2つのサーフェスの水平範囲が重なっていません。"
+                        _t("2つのサーフェスの水平範囲が重なっていません。", "The two surfaces do not overlap in plan.")
                     )
 
-                bar.update(75, "Creating models..." if is_en else "土量モデルを作成中...")
+                bar.update(75, _t("土量モデルを作成中...", "Creating models..."))
                 n_pieces = sum(len(p[1]) for kind in ("fill", "cut") for p in res["pieces"][kind])
                 too_large = n_pieces > MAX_BODY_PIECES
                 bodies = []
@@ -453,9 +452,8 @@ class Tool_CalcEarthworkSolid:
             FreeCAD.Console.PrintError(f"CalcEarthworkSolid error: {e}\n")
             QtWidgets.QMessageBox.critical(
                 None,
-                "Error" if is_en else "エラー",
-                f"An error occurred during processing:\n{e}" if is_en
-                else f"処理中にエラーが発生しました:\n{e}"
+                _t("エラー", "Error"),
+                _t(f"処理中にエラーが発生しました:\n{e}", f"An error occurred during processing:\n{e}")
             )
             return
 
