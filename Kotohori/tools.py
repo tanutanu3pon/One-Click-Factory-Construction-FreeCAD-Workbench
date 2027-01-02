@@ -506,20 +506,32 @@ def save_as_button(doc, a):
 
 
 def press_button(doc, a):
+    from . import recipe, store
+    data = recipe.load(a["name"])
+    return _info(recipe.press(doc, data, dict(store.set_values(data, a["set"]) if "set" in a else {}, **a.get("values", {}))))
+
+
+def resize_button_solid(doc, a):
     from . import recipe
-    return _info(recipe.press(doc, recipe.load(a["name"]), a.get("values", {})))
+    return _info(recipe.resize(doc, _solid(doc, a["object"]), a["values"]))
 
 
 def list_buttons(_doc_unused, a):
     from . import recipe
-    return {"buttons": [{"name": r["name"], "inputs": {i["name"]: i["default"] for i in r["inputs"]}}
-                        for r in recipe.load_all()[0]]}
+    out = []
+    for r in recipe.load_all()[0]:
+        one = {"name": r["name"], "inputs": {i["name"]: i["default"] for i in r["inputs"]}}
+        one.update({k: r[k] for k in ("group", "note") if k in r})
+        if r.get("sets"):
+            one["sets"] = {s["name"]: s["values"] for s in r["sets"]}
+        out.append(one)
+    return {"buttons": out}
 
 
 MAKERS = {f.__name__: f for f in (create_primitive, create_extrusion, create_revolution, combine, repeat,
                                   round_edges, adjust_solid, remove_solid)}
 READERS = {f.__name__: f for f in (list_objects, check_model, look_at_model, export_model, undo,
-                                   save_as_button, press_button, list_buttons)}
+                                   save_as_button, press_button, resize_button_solid, list_buttons)}
 CREATE = ("create_primitive", "create_extrusion", "create_revolution")
 
 

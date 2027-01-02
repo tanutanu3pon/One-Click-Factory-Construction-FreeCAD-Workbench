@@ -30,6 +30,14 @@ class KotohoriWorkbench(FreeCADGui.Workbench):
         return "Gui::PythonWorkbench"
 
 
+def _show_bar():
+    try:
+        from . import bar
+        bar.refresh()
+    except Exception as e:
+        FreeCAD.Console.PrintWarning(f"[KOTOHORI] {type(e).__name__}: {e}\n")
+
+
 def register():
     """登録したクラスを返す。InitGui.pyは複数回読まれることがあるため、2回目以降は何もしない"""
     current = FreeCADGui.listWorkbenches().get("KotohoriWorkbench")
@@ -42,4 +50,7 @@ def register():
                 "The standalone KOTOHORI was loaded first. Move the \"KOTOHORI\" folder out of the Mod folder and restart "
                 "FreeCAD to use the one included in Ring.\n"))
         return None
+    if FreeCAD.ParamGet("User parameter:BaseApp/Preferences/Mod/KOTOHORI").GetString("Pinned", "[]") not in ("", "[]"):
+        from .qt import QtCore
+        QtCore.QTimer.singleShot(3000, _show_bar)    # 起動が終わって、主画面ができてから並べる
     return KotohoriWorkbench

@@ -1,7 +1,7 @@
 # 完成イメージ / Completed Images
 
-全部のボタン（338 個）の完成イメージです。初めの設定のまま作った形を、プログラムから計算して描きました。茶碗・お皿、スプーン、フォーク、トップウォーター、沈むルアーは、選べる種類を並べています。FreeCAD の画面を写した物ではないので、角の丸みや色が少し違うことがあります。計算・書き出しなどのボタンは、結果の表や使い方の絵です。地図の地形は、見本の山です。人孔は、中が見えるように半分に切った形です。  
-Pictures of all 338 tools. Each shape was drawn by calculating it from the program with its default settings. The bowl, spoon, fork, topwater lure and lipless lure pictures show every type you can choose. These are not FreeCAD screenshots, so rounded edges and colors may differ slightly. Calculation and export tools show a result sheet or a diagram. The map terrain is a made-up sample. The manhole is cut in half to show the inside.
+全部のボタン（414 個）の完成イメージです。初めの設定のまま作った形を、プログラムから計算して描きました。茶碗・お皿、スプーン、フォーク、トップウォーター、沈むルアー、ピアス、粘土の道具、チョコレートは、選べる種類を並べています。FreeCAD の画面を写した物ではないので、角の丸みや色が少し違うことがあります。計算・書き出しなどのボタンは、結果の表や使い方の絵です。地図の地形は、見本の山です。人孔は、中が見えるように半分に切った形です。  
+Pictures of all 414 tools. Each shape was drawn by calculating it from the program with its default settings. The bowl, spoon, fork, topwater lure, lipless lure, earring, clay tool and chocolate pictures show every type you can choose. These are not FreeCAD screenshots, so rounded edges and colors may differ slightly. Calculation and export tools show a result sheet or a diagram. The map terrain is a made-up sample. The manhole is cut in half to show the inside.
 
 
 ## 装飾・ジュエリー / Jewelry
@@ -10,14 +10,18 @@ Pictures of all 338 tools. Each shape was drawn by calculating it from the progr
 |:---:|:---:|:---:|
 | ![MakeRing](Jewelry/MakeRing.jpg) | ![Tyoukoku](Jewelry/Tyoukoku.jpg) | ![Daiya](Jewelry/Daiya.jpg) |
 | **指輪を精密設計**<br>Ring Designer | **内面刻印（左から右）**<br>Inner Engraving (Left to Right) | **多角形ダイヤ作成**<br>Polygon Diamond |
-| ![Connect](Jewelry/Connect.jpg) | ![Magatama](Jewelry/Magatama.jpg) | ![Suiteki](Jewelry/Suiteki.jpg) |
-| **ジュエリーセット (減算結合)**<br>Jewelry Set (Cut & Join) | **勾玉作成**<br>Magatama Bead | **水滴ペンダント作成**<br>Water Drop Pendant |
-| ![Mikazuki](Jewelry/Mikazuki.jpg) | ![Heart](Jewelry/Heart.jpg) | ![Hoshi](Jewelry/Hoshi.jpg) |
-| **三日月チャーム作成**<br>Crescent Moon Charm | **ハート作成**<br>Heart | **立体星作成**<br>3D Star |
-| ![MakeBangle](Jewelry/MakeBangle.jpg) | ![MakeBezel](Jewelry/MakeBezel.jpg) | ![MakeChain](Jewelry/MakeChain.jpg) |
-| **バングル・ブレスレット作成**<br>Bangle / Bracelet | **石座（爪留め・覆輪）作成**<br>Gemstone Setting (Prong / Bezel) | **ネックレスチェーン生成**<br>Necklace Chain |
-| ![MakeBail](Jewelry/MakeBail.jpg) | ![MakeCross](Jewelry/MakeCross.jpg) | ![MakeCrown](Jewelry/MakeCrown.jpg) |
-| **バチカン・金具パーツ作成**<br>Bails & Findings | **立体クロス（十字架）作成**<br>3D Cross | **立体クラウン（王冠）作成**<br>3D Crown |
+| ![MakeBrilliant](Jewelry/MakeBrilliant.jpg) | ![Connect](Jewelry/Connect.jpg) | ![Magatama](Jewelry/Magatama.jpg) |
+| **ブリリアンカット作成**<br>Round Brilliant Cut | **ジュエリーセット (減算結合)**<br>Jewelry Set (Cut & Join) | **勾玉作成**<br>Magatama Bead |
+| ![Suiteki](Jewelry/Suiteki.jpg) | ![Mikazuki](Jewelry/Mikazuki.jpg) | ![Heart](Jewelry/Heart.jpg) |
+| **水滴ペンダント作成**<br>Water Drop Pendant | **三日月チャーム作成**<br>Crescent Moon Charm | **ハート作成**<br>Heart |
+| ![Hoshi](Jewelry/Hoshi.jpg) | ![MakeBangle](Jewelry/MakeBangle.jpg) | ![MakeBezel](Jewelry/MakeBezel.jpg) |
+| **立体星作成**<br>3D Star | **バングル・ブレスレット作成**<br>Bangle / Bracelet | **石座（爪留め・覆輪）作成**<br>Gemstone Setting (Prong / Bezel) |
+| ![MakeChain](Jewelry/MakeChain.jpg) | ![MakeBail](Jewelry/MakeBail.jpg) | ![MakeCross](Jewelry/MakeCross.jpg) |
+| **ネックレスチェーン生成**<br>Necklace Chain | **バチカン・金具パーツ作成**<br>Bails & Findings | **立体クロス（十字架）作成**<br>3D Cross |
+| ![MakeCrown](Jewelry/MakeCrown.jpg) | ![MakeCrystalStand](Jewelry/MakeCrystalStand.jpg) | ![MakeEarring](Jewelry/MakeEarring.jpg) |
+| **立体クラウン（王冠）作成**<br>3D Crown | **水晶玉のスタンド作成**<br>Crystal Ball Stand | **ピアス・イヤリング作成**<br>Earrings |
+| ![MakeLocket](Jewelry/MakeLocket.jpg) | ![MakeStuds](Jewelry/MakeStuds.jpg) |  |
+| **ロケットペンダント作成**<br>Photo Locket | **スタッズ作成**<br>Studs |  |
 
 ## 食器・キッチン / Tableware
 
@@ -33,8 +37,17 @@ Pictures of all 338 tools. Each shape was drawn by calculating it from the progr
 | **ティーポット・急須作成**<br>Teapot / Kyusu | **シトラスジューサー作成**<br>Citrus Juicer | **お盆・サービングトレイ作成**<br>Serving Tray |
 | ![MakeDripper](Tableware/MakeDripper.jpg) | ![MakeMeasureSpoon](Tableware/MakeMeasureSpoon.jpg) | ![MakeFunnel](Tableware/MakeFunnel.jpg) |
 | **コーヒードリッパー作成**<br>Coffee Dripper | **計量スプーン・カップ作成**<br>Measuring Spoon / Cup | **漏斗（じょうご）作成**<br>Funnel |
-| ![MakeMayoStand](Tableware/MakeMayoStand.jpg) | ![MakeEggHolder](Tableware/MakeEggHolder.jpg) |  |
-| **マヨネーズたて作成**<br>Upside-Down Bottle Stand | **卵入れ作成**<br>Egg Holder |  |
+| ![MakeMayoStand](Tableware/MakeMayoStand.jpg) | ![MakeEggHolder](Tableware/MakeEggHolder.jpg) | ![MakeNoodleMachine](Tableware/MakeNoodleMachine.jpg) |
+| **マヨネーズたて作成**<br>Upside-Down Bottle Stand | **卵入れ作成**<br>Egg Holder | **製麺機作成**<br>Noodle Maker |
+| ![MakeSpongeHolder](Tableware/MakeSpongeHolder.jpg) | ![MakeRetortSqueezer](Tableware/MakeRetortSqueezer.jpg) | ![MakeTakoyaki](Tableware/MakeTakoyaki.jpg) |
+| **スポンジ入れ作成**<br>Sponge Holder | **レトルト絞りカッター作成**<br>Pouch Squeezer & Cutter | **たこ焼き器作成**<br>Takoyaki Pan |
+
+## 食べ物 / Food
+
+| | | |
+|:---:|:---:|:---:|
+| ![MakeChocolate](Food/MakeChocolate.jpg) | ![MakeVegetable](Food/MakeVegetable.jpg) | ![MakeFruit](Food/MakeFruit.jpg) |
+| **チョコレート作成**<br>Chocolates | **野菜作成**<br>Vegetables | **フルーツ作成**<br>Fruit |
 
 ## 服飾・雑貨 / Fashion & Goods
 
@@ -44,10 +57,14 @@ Pictures of all 338 tools. Each shape was drawn by calculating it from the progr
 | **服のボタン作成**<br>Clothing Button | **隙間にはまる箱作成**<br>Gap-Fit Storage Box | **S字フックの作成**<br>S-Hook |
 | ![MakeCardHolder](Goods/MakeCardHolder.jpg) | ![MakeReceiptSpike](Goods/MakeReceiptSpike.jpg) | ![MakeVase](Goods/MakeVase.jpg) |
 | **カード刺しの作成**<br>Create Card Stand | **レシート刺しの作成**<br>Create Receipt Holder | **スパイラル壺の作成**<br>Spiral Vase |
-| ![MakeBuckle](Goods/MakeBuckle.jpg) | ![MakeHairComb](Goods/MakeHairComb.jpg) | ![MakeShoeHorn](Goods/MakeShoeHorn.jpg) |
-| **ベルト・バックル作成**<br>Belt Buckle | **ヘアコーム・かんざし作成**<br>Hair Comb / Kanzashi | **靴べら（シューホーン）作成**<br>Shoe Horn |
-| ![MakeScarfHanger](Goods/MakeScarfHanger.jpg) | ![MakePhoneStand](Goods/MakePhoneStand.jpg) | ![MakePenStand](Goods/MakePenStand.jpg) |
-| **スカーフ・ネクタイハンガー作成**<br>Scarf & Tie Hanger | **スマホ・タブレットスタンド作成**<br>Phone & Tablet Stand | **多段ペン立て・デスクオーガナイザー**<br>Pen Stand / Desk Organizer |
+| ![MakeBuckle](Goods/MakeBuckle.jpg) | ![MakeTiePin](Goods/MakeTiePin.jpg) | ![MakeHairComb](Goods/MakeHairComb.jpg) |
+| **ベルト・バックル作成**<br>Belt Buckle | **ネクタイピン作成**<br>Tie Pin | **ヘアコーム・かんざし作成**<br>Hair Comb / Kanzashi |
+| ![MakeShoeHorn](Goods/MakeShoeHorn.jpg) | ![MakeScarfHanger](Goods/MakeScarfHanger.jpg) | ![MakePhoneStand](Goods/MakePhoneStand.jpg) |
+| **靴べら（シューホーン）作成**<br>Shoe Horn | **スカーフ・ネクタイハンガー作成**<br>Scarf & Tie Hanger | **スマホ・タブレットスタンド作成**<br>Phone & Tablet Stand |
+| ![MakeBookStand](Goods/MakeBookStand.jpg) | ![MakeBookHolder](Goods/MakeBookHolder.jpg) | ![MakeDoorOpener](Goods/MakeDoorOpener.jpg) |
+| **ブックスタンド作成**<br>Book Stand | **ブックホルダー作成**<br>Book Page Holder | **ドアオープナー作成**<br>Hands-Free Door Opener |
+| ![MakeBrushCase](Goods/MakeBrushCase.jpg) | ![MakeCordBand](Goods/MakeCordBand.jpg) | ![MakePenStand](Goods/MakePenStand.jpg) |
+| **トイレブラシケース作成**<br>Toilet Brush Case | **シリコンコードバンド作成**<br>Silicone Cord Band | **多段ペン立て・デスクオーガナイザー**<br>Pen Stand / Desk Organizer |
 | ![MakeDeskHook](Goods/MakeDeskHook.jpg) | ![MakeScrewCase](Goods/MakeScrewCase.jpg) | ![MakeMazeBox](Goods/MakeMazeBox.jpg) |
 | **机掛けバッグ・ヘッドホンハンガー**<br>Desk Bag & Headphone Hook | **ネジ蓋付き小物ケース作成**<br>Screw-Lid Case | **迷路のからくり箱作成**<br>Maze Puzzle Box |
 
@@ -57,6 +74,8 @@ Pictures of all 338 tools. Each shape was drawn by calculating it from the progr
 |:---:|:---:|:---:|
 | ![MakePencilHolder](Stationery/MakePencilHolder.jpg) | ![MakeClip](Stationery/MakeClip.jpg) | ![MakePenCap](Stationery/MakePenCap.jpg) |
 | **鉛筆の補助軸作成**<br>Pencil Extender | **クリップ作成**<br>Paper Clips | **ペンのキャップ作成**<br>Pen Cap |
+| ![MakeTapeStand](Stationery/MakeTapeStand.jpg) |  |  |
+| **セロハンテープ台作成**<br>Tape Dispenser |  |  |
 
 ## 機械・電子 / Mech & Elec
 
@@ -66,23 +85,31 @@ Pictures of all 338 tools. Each shape was drawn by calculating it from the progr
 | **電池ボックス作成**<br>Battery Box | **遊星ギアの作成**<br>Planetary Gear | **必要外包体積の計算**<br>Packaging Volume Calculator |
 | ![MakeBallBearing](MechElec/MakeBallBearing.jpg) | ![MakeRackPinion](MechElec/MakeRackPinion.jpg) | ![MakeImpeller](MechElec/MakeImpeller.jpg) |
 | **ボールベアリング作成**<br>Ball Bearing | **ラック＆ピニオン作成**<br>Rack & Pinion | **インペラ（羽根車）作成**<br>Impeller |
-| ![MakeMotorMount](MechElec/MakeMotorMount.jpg) | ![MakeSpurGears](MechElec/MakeSpurGears.jpg) | ![MakeTimingPulley](MechElec/MakeTimingPulley.jpg) |
-| **モーター・ベアリングブラケット作成**<br>Motor & Bearing Bracket | **平歯車の組作成**<br>Spur Gear Pair | **タイミングプーリー作成**<br>Timing Belt Pulley |
-| ![MakeShaftCoupling](MechElec/MakeShaftCoupling.jpg) | ![MakeCam](MechElec/MakeCam.jpg) | ![MakeRatchet](MechElec/MakeRatchet.jpg) |
-| **軸継手（カップリング）作成**<br>Shaft Coupling | **カム作成**<br>Disc Cam | **ラチェット作成**<br>Ratchet and Pawl |
-| ![MakeGeneva](MechElec/MakeGeneva.jpg) | ![MakePillowBlock](MechElec/MakePillowBlock.jpg) | ![MakeBoltNut](MechElec/MakeBoltNut.jpg) |
-| **ゼネバ機構作成**<br>Geneva Drive | **軸受台作成**<br>Bearing Block | **ボルト・ナット作成**<br>Bolts and Nuts |
+| ![MakeMotorMount](MechElec/MakeMotorMount.jpg) | ![MakeSpurGears](MechElec/MakeSpurGears.jpg) | ![MakeCrownGear](MechElec/MakeCrownGear.jpg) |
+| **モーター・ベアリングブラケット作成**<br>Motor & Bearing Bracket | **平歯車の組作成**<br>Spur Gear Pair | **クラウンギア作成**<br>Crown Gear |
+| ![MakeRingGear](MechElec/MakeRingGear.jpg) | ![MakeTimingPulley](MechElec/MakeTimingPulley.jpg) | ![MakeShaftCoupling](MechElec/MakeShaftCoupling.jpg) |
+| **内歯車作成**<br>Internal Gear | **タイミングプーリー作成**<br>Timing Belt Pulley | **軸継手（カップリング）作成**<br>Shaft Coupling |
+| ![MakeCam](MechElec/MakeCam.jpg) | ![MakeRatchet](MechElec/MakeRatchet.jpg) | ![MakeGeneva](MechElec/MakeGeneva.jpg) |
+| **カム作成**<br>Disc Cam | **ラチェット作成**<br>Ratchet and Pawl | **ゼネバ機構作成**<br>Geneva Drive |
+| ![MakePillowBlock](MechElec/MakePillowBlock.jpg) | ![MakeBoltNut](MechElec/MakeBoltNut.jpg) | ![MakeEyeBolt](MechElec/MakeEyeBolt.jpg) |
+| **軸受台作成**<br>Bearing Block | **ボルト・ナット作成**<br>Bolts and Nuts | **アイボルト作成**<br>Eye Bolts |
+| ![MakeUBolt](MechElec/MakeUBolt.jpg) | ![MakeWingNut](MechElec/MakeWingNut.jpg) | ![MakeWaveWasher](MechElec/MakeWaveWasher.jpg) |
+| **Uボルト作成**<br>U-Bolts | **蝶ナット作成**<br>Wing Nuts | **ウェーブワッシャー作成**<br>Wave Washers |
+| ![MakeSpring](MechElec/MakeSpring.jpg) |  |  |
+| **ばね作成**<br>Springs |  |  |
 
 ## 文字・印鑑 / Text & Stamps
 
 | | | |
 |:---:|:---:|:---:|
-| ![Make3DText](TextStamp/Make3DText.jpg) | ![MakeGreekLetters](TextStamp/MakeGreekLetters.jpg) | ![Inkan](TextStamp/Inkan.jpg) |
-| **3D文字・銘板作成**<br>3D Text & Nameplate | **ギリシャ文字作成**<br>Greek Letters | **印鑑・本格スタンプの作成**<br>Seal & Stamp |
-| ![MakeImage3D](TextStamp/MakeImage3D.jpg) | ![MakeBraille](TextStamp/MakeBraille.jpg) | ![MakeQRCode](TextStamp/MakeQRCode.jpg) |
-| **画像カラー3Dセグメント成形**<br>Color Image 3D Segment Molding | **点字プレート作成**<br>Braille Plate Maker | **QRコードプレート作成**<br>QR Code Plate Maker |
-| ![MakePriceTag](TextStamp/MakePriceTag.jpg) | ![MakeBusinessCard](TextStamp/MakeBusinessCard.jpg) | ![MakeLeafletStand](TextStamp/MakeLeafletStand.jpg) |
-| **値札立て作成**<br>Price Tag Stand | **名刺作成**<br>3D Business Card | **名刺・チラシ立て作成**<br>Card and Leaflet Stand |
+| ![Make3DText](TextStamp/Make3DText.jpg) | ![HollowText](TextStamp/HollowText.jpg) | ![MakeGreekLetters](TextStamp/MakeGreekLetters.jpg) |
+| **3D文字・銘板作成**<br>3D Text & Nameplate | **文字のくり抜き**<br>Hollow Out Text | **ギリシャ文字作成**<br>Greek Letters |
+| ![Inkan](TextStamp/Inkan.jpg) | ![MakeImage3D](TextStamp/MakeImage3D.jpg) | ![MakeBraille](TextStamp/MakeBraille.jpg) |
+| **印鑑・本格スタンプの作成**<br>Seal & Stamp | **画像カラー3Dセグメント成形**<br>Color Image 3D Segment Molding | **点字プレート作成**<br>Braille Plate Maker |
+| ![MakeQRCode](TextStamp/MakeQRCode.jpg) | ![MakeClockDial](TextStamp/MakeClockDial.jpg) | ![MakePriceTag](TextStamp/MakePriceTag.jpg) |
+| **QRコードプレート作成**<br>QR Code Plate Maker | **時計の文字盤作成**<br>Clock Dial | **値札立て作成**<br>Price Tag Stand |
+| ![MakeBusinessCard](TextStamp/MakeBusinessCard.jpg) | ![MakeLeafletStand](TextStamp/MakeLeafletStand.jpg) |  |
+| **名刺作成**<br>3D Business Card | **名刺・チラシ立て作成**<br>Card and Leaflet Stand |  |
 
 ## 自然・生き物 / Nature
 
@@ -90,14 +117,16 @@ Pictures of all 338 tools. Each shape was drawn by calculating it from the progr
 |:---:|:---:|:---:|
 | ![MakeFlower](Nature/MakeFlower.jpg) | ![MakeDonguri](Nature/MakeDonguri.jpg) | ![Dangomushi](Nature/Dangomushi.jpg) |
 | **花びら・花の作成**<br>Create Petal & Flower | **どんぐりの作成**<br>Create Acorn | **ダンゴムシ作成**<br>Pill Bug |
-| ![MakeSlime](Nature/MakeSlime.jpg) | ![MakeSnail](Nature/MakeSnail.jpg) | ![MakeStarfish](Nature/MakeStarfish.jpg) |
-| **スライムの作成**<br>Create Slime | **カタツムリの貝殻作成**<br>Snail Shell | **ヒトデの作成**<br>Starfish |
-| ![MakePinecone](Nature/MakePinecone.jpg) | ![MakeMushroom](Nature/MakeMushroom.jpg) | ![MakeScallop](Nature/MakeScallop.jpg) |
-| **松ぼっくりの作成**<br>Pinecone | **キノコの作成**<br>Mushroom | **ホタテ貝の作成**<br>Scallop Shell |
-| ![MakeCactus](Nature/MakeCactus.jpg) | ![MakeSnowflake](Nature/MakeSnowflake.jpg) | ![MakeLeafTray](Nature/MakeLeafTray.jpg) |
-| **サボテンの作成**<br>Cactus | **雪の結晶の作成**<br>Snowflake | **葉っぱトレイの作成**<br>Leaf Tray |
-| ![MakeBamboo](Nature/MakeBamboo.jpg) | ![MakeButterfly](Nature/MakeButterfly.jpg) | ![MakeDolphin](Nature/MakeDolphin.jpg) |
-| **竹（バンブー）の作成**<br>Bamboo | **蝶（バタフライ）の作成**<br>Butterfly | **イルカ（ドルフィン）の作成**<br>Dolphin |
+| ![MakeSlime](Nature/MakeSlime.jpg) | ![MakeSnail](Nature/MakeSnail.jpg) | ![MakeCaterpillar](Nature/MakeCaterpillar.jpg) |
+| **スライムの作成**<br>Create Slime | **カタツムリの貝殻作成**<br>Snail Shell | **芋虫作成**<br>Caterpillar |
+| ![MakeHoneycomb](Nature/MakeHoneycomb.jpg) | ![MakeStarfish](Nature/MakeStarfish.jpg) | ![MakePinecone](Nature/MakePinecone.jpg) |
+| **ハチの巣の断面作成**<br>Honeycomb Cross-Section | **ヒトデの作成**<br>Starfish | **松ぼっくりの作成**<br>Pinecone |
+| ![MakeMushroom](Nature/MakeMushroom.jpg) | ![MakeScallop](Nature/MakeScallop.jpg) | ![MakeCactus](Nature/MakeCactus.jpg) |
+| **キノコの作成**<br>Mushroom | **ホタテ貝の作成**<br>Scallop Shell | **サボテンの作成**<br>Cactus |
+| ![MakeSnowflake](Nature/MakeSnowflake.jpg) | ![MakeLeafTray](Nature/MakeLeafTray.jpg) | ![MakeBamboo](Nature/MakeBamboo.jpg) |
+| **雪の結晶の作成**<br>Snowflake | **葉っぱトレイの作成**<br>Leaf Tray | **竹（バンブー）の作成**<br>Bamboo |
+| ![MakeButterfly](Nature/MakeButterfly.jpg) | ![MakeDolphin](Nature/MakeDolphin.jpg) |  |
+| **蝶（バタフライ）の作成**<br>Butterfly | **イルカ（ドルフィン）の作成**<br>Dolphin |  |
 
 ## ガーデニング / Gardening
 
@@ -141,6 +170,15 @@ Pictures of all 338 tools. Each shape was drawn by calculating it from the progr
 | **逆止弁作成**<br>Check Valve | **えさやりダイヤル作成**<br>Fish Feeder Dial | **泡で回る水車作成**<br>Bubble Wheel |
 | ![MakeFishTricks](Aquarium/MakeFishTricks.jpg) | ![MakeSkyTank](Aquarium/MakeSkyTank.jpg) |  |
 | **魚の芸の練習セット作成**<br>Fish Training Set | **空中水槽の台作成**<br>Sky Tank Stand |  |
+
+## ペット / Pets
+
+| | | |
+|:---:|:---:|:---:|
+| ![MakePetBowl](Pet/MakePetBowl.jpg) | ![MakePetToy](Pet/MakePetToy.jpg) | ![MakeSmallPetToy](Pet/MakeSmallPetToy.jpg) |
+| **ペット食器作成**<br>Pet Bowl | **おやつの遊び道具作成**<br>Treat Toys | **小動物と小鳥の遊び道具作成**<br>Small Pet and Bird Toys |
+| ![MakePetCare](Pet/MakePetCare.jpg) |  |  |
+| **散歩とお手入れの道具作成**<br>Walk and Grooming Goods |  |  |
 
 ## 医療 / Medical
 
@@ -191,12 +229,12 @@ Pictures of all 338 tools. Each shape was drawn by calculating it from the progr
 | **ボルト用ノブ・蝶ネジ作成**<br>Bolt Knob & Wing Screw | **ボトル・フィルターレンチ作成**<br>Bottle & Filter Wrench | **Cクランプ（シャコ万力）作成**<br>C-Clamp |
 | ![MakeMiniVise](HandTools/MakeMiniVise.jpg) | ![MakeCornerClamp](HandTools/MakeCornerClamp.jpg) | ![MakeSpringClamp](HandTools/MakeSpringClamp.jpg) |
 | **卓上ミニバイス（万力）作成**<br>Mini Bench Vise | **コーナークランプ（直角治具）作成**<br>Corner Clamp | **スプリングクランプ・ピンセット作成**<br>Spring Clamp & Tweezers |
-| ![MakeVBlock](HandTools/MakeVBlock.jpg) | ![MakeDrillGuide](HandTools/MakeDrillGuide.jpg) | ![MakeMiterBox](HandTools/MakeMiterBox.jpg) |
-| **パイプ・丸棒Vブロック作成**<br>V-Block for Pipes & Round Bars | **ドリルガイド（垂直穴治具）作成**<br>Drill Guide | **マイターボックス（角度切り治具）作成**<br>Miter Box |
-| ![MakeScraper](HandTools/MakeScraper.jpg) | ![MakeSealantSpatula](HandTools/MakeSealantSpatula.jpg) | ![MakePlasterTrowel](HandTools/MakePlasterTrowel.jpg) |
-| **スクレーパー・内張り剥がし作成**<br>Scraper & Trim Tool | **シーリング用ヘラ作成**<br>Sealant Spatulas | **左官こて作成**<br>Plaster Trowels |
-| ![MakeSandingBlock](HandTools/MakeSandingBlock.jpg) | ![MakeToolHolder](HandTools/MakeToolHolder.jpg) |  |
-| **紙やすり（サンディング）ブロック作成**<br>Sanding Block | **ビット・六角レンチスタンド作成**<br>Bit & Hex Key Stand |  |
+| ![MakeVBlock](HandTools/MakeVBlock.jpg) | ![MakeDrillGuide](HandTools/MakeDrillGuide.jpg) | ![MakeDrillBit](HandTools/MakeDrillBit.jpg) |
+| **パイプ・丸棒Vブロック作成**<br>V-Block for Pipes & Round Bars | **ドリルガイド（垂直穴治具）作成**<br>Drill Guide | **ドリルビット作成**<br>Drill Bits |
+| ![MakeMiterBox](HandTools/MakeMiterBox.jpg) | ![MakeScraper](HandTools/MakeScraper.jpg) | ![MakeSealantSpatula](HandTools/MakeSealantSpatula.jpg) |
+| **マイターボックス（角度切り治具）作成**<br>Miter Box | **スクレーパー・内張り剥がし作成**<br>Scraper & Trim Tool | **シーリング用ヘラ作成**<br>Sealant Spatulas |
+| ![MakePlasterTrowel](HandTools/MakePlasterTrowel.jpg) | ![MakeSandingBlock](HandTools/MakeSandingBlock.jpg) | ![MakeToolHolder](HandTools/MakeToolHolder.jpg) |
+| **左官こて作成**<br>Plaster Trowels | **紙やすり（サンディング）ブロック作成**<br>Sanding Block | **ビット・六角レンチスタンド作成**<br>Bit & Hex Key Stand |
 
 ## 3Dプリンタ / 3D Printing
 
@@ -279,6 +317,31 @@ Pictures of all 338 tools. Each shape was drawn by calculating it from the progr
 | **模様が描ける歯車定規作成**<br>Spiral Pattern Ruler Maker | **ステンシル（型紙）作成**<br>Stencil Maker | **デッサン用の立体作成**<br>Drawing Practice Solids Maker |
 | ![MakeDrawMachine](Art/MakeDrawMachine.jpg) | ![MakeZoetrope](Art/MakeZoetrope.jpg) | ![MakeDualText](Art/MakeDualText.jpg) |
 | **お絵かきマシン作成**<br>Drawing Machine | **回すと動く円盤作成**<br>3D Zoetrope | **見る向きで変わる文字作成**<br>Two-Way Illusion Text |
+| ![MakeClayTool](Art/MakeClayTool.jpg) |  |  |
+| **粘土の道具作成**<br>Clay Tools |  |  |
+
+## 模型 / Models
+
+| | | |
+|:---:|:---:|:---:|
+| ![MakeModelTire](Model/MakeModelTire.jpg) | ![MakeWing](Model/MakeWing.jpg) | ![MakePropeller](Model/MakePropeller.jpg) |
+| **模型のタイヤ作成**<br>Model Tire & Wheel | **飛行機の翼作成**<br>Airplane Wing | **プロペラ作成**<br>Propeller |
+| ![MakeHull](Model/MakeHull.jpg) |  |  |
+| **船体作成**<br>Ship Hull |  |  |
+
+## コスプレ / Cosplay
+
+| | | |
+|:---:|:---:|:---:|
+| ![MakeCatEars](Cosplay/MakeCatEars.jpg) | ![MakeRabbitEars](Cosplay/MakeRabbitEars.jpg) | ![MakeToyHammer](Cosplay/MakeToyHammer.jpg) |
+| **猫耳のカチューシャ作成**<br>Cat Ear Headband | **ウサギ耳のカチューシャ作成**<br>Rabbit Ear Headband | **ピコピコハンマー作成**<br>Squeaky Toy Hammer |
+
+## スポーツ / Sports
+
+| | | |
+|:---:|:---:|:---:|
+| ![MakeLaceLock](Sport/MakeLaceLock.jpg) |  |  |
+| **靴ひもを止める道具作成**<br>Shoelace Lock |  |  |
 
 ## 読込・書出 / Import / Export
 
@@ -303,14 +366,16 @@ Pictures of all 338 tools. Each shape was drawn by calculating it from the progr
 
 | | | |
 |:---:|:---:|:---:|
-| ![DrawLine](Construction/DrawLine.jpg) | ![TrimLine](Construction/TrimLine.jpg) | ![ExtendLine](Construction/ExtendLine.jpg) |
-| **線を引く（数値入力）**<br>Draw Lines (Type Numbers) | **線をトリムする**<br>Trim Lines | **線を延長する**<br>Extend Lines |
-| ![JoinLine](Construction/JoinLine.jpg) | ![OffsetLine](Construction/OffsetLine.jpg) | ![MoveItem](Construction/MoveItem.jpg) |
-| **線を1本に結合する**<br>Join Lines into One | **線をオフセットする**<br>Offset Lines | **移動する**<br>Move |
-| ![MirrorItem](Construction/MirrorItem.jpg) | ![ArrayCopy](Construction/ArrayCopy.jpg) | ![DrawCloud](Construction/DrawCloud.jpg) |
-| **ミラー（折り返す）**<br>Mirror | **並べて複写する（配列）**<br>Array Copy | **雲マークを描く**<br>Revision Cloud |
-| ![DrawCallout](Construction/DrawCallout.jpg) | ![OrthoMode](Construction/OrthoMode.jpg) |  |
-| **吹き出し・引出線を置く**<br>Callouts & Leaders | **直交モードの入・切**<br>Ortho Mode On / Off |  |
+| ![DrawLine](Construction/DrawLine.jpg) | ![DrawEllipse](Construction/DrawEllipse.jpg) | ![DrawCircle](Construction/DrawCircle.jpg) |
+| **線を引く（数値入力）**<br>Draw Lines (Type Numbers) | **だ円を描く**<br>Draw Ellipse | **円（〇）を描く**<br>Draw Circle |
+| ![TrimLine](Construction/TrimLine.jpg) | ![ExtendLine](Construction/ExtendLine.jpg) | ![JoinLine](Construction/JoinLine.jpg) |
+| **線をトリムする**<br>Trim Lines | **線を延長する**<br>Extend Lines | **線を1本に結合する**<br>Join Lines into One |
+| ![OffsetLine](Construction/OffsetLine.jpg) | ![MoveItem](Construction/MoveItem.jpg) | ![MirrorItem](Construction/MirrorItem.jpg) |
+| **線をオフセットする**<br>Offset Lines | **移動する**<br>Move | **ミラー（折り返す）**<br>Mirror |
+| ![ArrayCopy](Construction/ArrayCopy.jpg) | ![DrawCloud](Construction/DrawCloud.jpg) | ![DrawCallout](Construction/DrawCallout.jpg) |
+| **並べて複写する（配列）**<br>Array Copy | **雲マークを描く**<br>Revision Cloud | **吹き出し・引出線を置く**<br>Callouts & Leaders |
+| ![OrthoMode](Construction/OrthoMode.jpg) |  |  |
+| **直交モードの入・切**<br>Ortho Mode On / Off |  |  |
 
 ## 構造物 / Structures
 
@@ -322,8 +387,30 @@ Pictures of all 338 tools. Each shape was drawn by calculating it from the progr
 | **石積みを作る**<br>Stone Masonry Wall | **ブロック塀を作る**<br>Concrete Block Fence | **ブロック積み土留めを作る**<br>Block Retaining Wall |
 | ![MakeBoxCulvert](Construction/MakeBoxCulvert.jpg) | ![MakeTunnel](Construction/MakeTunnel.jpg) | ![MakeManhole](Construction/MakeManhole.jpg) |
 | **ボックスカルバート作成**<br>Create Box Culvert | **トンネル作成**<br>Tunnel | **人孔（マンホール）を作る**<br>Manhole |
+| ![MakeCatchBasin](Construction/MakeCatchBasin.jpg) | ![MakeGutter](Construction/MakeGutter.jpg) | ![MakeStairs](Construction/MakeStairs.jpg) |
+| **集水桝を作る**<br>Catch Basin | **側溝を作る**<br>Roadside Gutters | **階段を作る**<br>Concrete Stairs |
 | ![MakeWaveBlock](Construction/MakeWaveBlock.jpg) |  |  |
 | **消波ブロックの作成**<br>Wave-Dissipating Block |  |  |
+
+## パイプ / Pipes
+
+| | | |
+|:---:|:---:|:---:|
+| ![MakePipeStraight](Construction/MakePipeStraight.jpg) | ![MakePipeDouble](Construction/MakePipeDouble.jpg) | ![MakePipeFlange](Construction/MakePipeFlange.jpg) |
+| **直管を作る**<br>Straight Pipe | **ダブルフランジ管を作る**<br>Double Flanged Pipe | **フランジを作る**<br>Pipe Flange |
+| ![MakePipeTee](Construction/MakePipeTee.jpg) | ![MakePipeReducer](Construction/MakePipeReducer.jpg) | ![MakePipeBend](Construction/MakePipeBend.jpg) |
+| **T字管を作る**<br>Pipe Tee | **レデューサーを作る**<br>Pipe Reducer | **ベンド管を作る**<br>Pipe Bend |
+| ![MakePipeClamp](Construction/MakePipeClamp.jpg) |  |  |
+| **配管止めを作る**<br>Pipe Supports |  |  |
+
+## 材料 / Materials
+
+| | | |
+|:---:|:---:|:---:|
+| ![MakeInsert](Construction/MakeInsert.jpg) | ![MakeTactile](Construction/MakeTactile.jpg) | ![MakeAnchor](Construction/MakeAnchor.jpg) |
+| **インサートを作る**<br>Concrete Inserts | **点字ブロックを作る**<br>Tactile Paving | **コンクリートアンカーを作る**<br>Concrete Anchors |
+| ![MakeNail](Construction/MakeNail.jpg) |  |  |
+| **くぎを作る**<br>Nails |  |  |
 
 ## 仮設工事 / Temporary Works
 
@@ -340,8 +427,10 @@ Pictures of all 338 tools. Each shape was drawn by calculating it from the progr
 | **擁壁の数量計算**<br>Retaining Wall Quantities | **道路の高さを計算（縦断計画）**<br>Road Heights (Vertical Profile) | **スラストブロックの計算（上水の配管）**<br>Thrust Block Design (Water Mains) |
 | ![CalcThrustVertical](Construction/CalcThrustVertical.jpg) | ![SurveySetout](Construction/SurveySetout.jpg) | ![MeasureArea](Construction/MeasureArea.jpg) |
 | **スラストブロックの計算（縦の曲がり・伏せ越し）**<br>Thrust Block Design (Vertical Bends) | **光波測距儀の距離と夾角の計算**<br>Total Station Setout: Distances and Angles | **現場の面積を計算**<br>Site Area |
-| ![CalcBatterBoard](Construction/CalcBatterBoard.jpg) | ![CalcSandCone](Construction/CalcSandCone.jpg) | ![CalcAggregateWater](Construction/CalcAggregateWater.jpg) |
-| **丁張りを計算**<br>Batter Boards | **砂置換法の計算（土の密度・締固め度）**<br>Sand Replacement Test (Soil Density) | **骨材の水分の計算（フライパン法）**<br>Aggregate Moisture (Pan Drying) |
+| ![CalcBatterBoard](Construction/CalcBatterBoard.jpg) | ![CalcPlankWall](Construction/CalcPlankWall.jpg) | ![CalcSandCone](Construction/CalcSandCone.jpg) |
+| **丁張りを計算**<br>Batter Boards | **板柵土留めの計算**<br>Plank Retaining Wall | **砂置換法の計算（土の密度・締固め度）**<br>Sand Replacement Test (Soil Density) |
+| ![CalcAggregateWater](Construction/CalcAggregateWater.jpg) |  |  |
+| **骨材の水分の計算（フライパン法）**<br>Aggregate Moisture (Pan Drying) |  |  |
 
 ## 道路 / Roads
 
@@ -349,8 +438,25 @@ Pictures of all 338 tools. Each shape was drawn by calculating it from the progr
 |:---:|:---:|:---:|
 | ![MakeRoad](Construction/MakeRoad.jpg) | ![MakePathRoad](Construction/MakePathRoad.jpg) | ![MakeJunction](Construction/MakeJunction.jpg) |
 | **道路の作成**<br>Road | **線に沿って道路を作成**<br>Road Along a Line | **交差点を作成**<br>Road Intersection |
-| ![MakeSweptPath](Construction/MakeSweptPath.jpg) | ![MakeSurveyMarker](Construction/MakeSurveyMarker.jpg) |  |
-| **車両の軌跡図**<br>Vehicle Swept Path | **測量鋲・境界標の作成**<br>Survey Marker Maker |  |
+| ![MakeSweptPath](Construction/MakeSweptPath.jpg) | ![MakeSurveyMarker](Construction/MakeSurveyMarker.jpg) | ![MakeApron](Construction/MakeApron.jpg) |
+| **車両の軌跡図**<br>Vehicle Swept Path | **測量鋲・境界標の作成**<br>Survey Marker Maker | **エプロン（街渠）を作る**<br>Gutter Apron |
+| ![MakeKerb](Construction/MakeKerb.jpg) | ![MakeWheelStop](Construction/MakeWheelStop.jpg) | ![MakeBollard](Construction/MakeBollard.jpg) |
+| **歩車道境界ブロックを作る**<br>Road Kerbs | **車止めを作る**<br>Wheel Stops and Barriers | **乗り入れ禁止ポールを作る**<br>Bollards |
+| ![MakeLanePost](Construction/MakeLanePost.jpg) | ![MakeBusStop](Construction/MakeBusStop.jpg) | ![MakeUtilityPole](Construction/MakeUtilityPole.jpg) |
+| **車線分離標を作る**<br>Lane Delineators | **バス停を作る**<br>Bus Stop | **電柱を作る**<br>Utility Poles |
+| ![MakeStreetLight](Construction/MakeStreetLight.jpg) |  |  |
+| **街灯を作る**<br>Street Lights |  |  |
+
+## 公園 / Parks
+
+| | | |
+|:---:|:---:|:---:|
+| ![MakeSwing](Construction/MakeSwing.jpg) | ![MakeSlide](Construction/MakeSlide.jpg) | ![MakeSandbox](Construction/MakeSandbox.jpg) |
+| **ブランコを作る**<br>Swing Set | **すべり台を作る**<br>Playground Slide | **砂場を作る**<br>Sandbox |
+| ![MakeJungleGym](Construction/MakeJungleGym.jpg) | ![MakeIronBar](Construction/MakeIronBar.jpg) | ![MakeSeesaw](Construction/MakeSeesaw.jpg) |
+| **ジャングルジムを作る**<br>Jungle Gym | **鉄棒を作る**<br>Horizontal Bars | **シーソーを作る**<br>Seesaw |
+| ![MakeMonkeyBar](Construction/MakeMonkeyBar.jpg) |  |  |
+| **うんていを作る**<br>Monkey Bars |  |  |
 
 ## 軌道 / Railway
 

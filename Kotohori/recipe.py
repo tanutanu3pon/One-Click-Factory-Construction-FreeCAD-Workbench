@@ -25,6 +25,8 @@ from .toolspec import ToolError
 FORMAT = 1
 OPS = ("create_primitive", "create_extrusion", "create_revolution", "combine", "repeat", "round_edges", "adjust_solid")
 MAX_STEPS, MAX_BYTES, MAX_IMAGE = 500, 20_000_000, 400_000
+MAX_GROUP, MAX_NOTE, MAX_SETS = 30, 300, 50
+MADE, MAX_MADE = "KotohoriButton", 1_000_000        # できた物に付けておく、ボタンの内容と寸法
 WHOLE = ("count", "sides")
 JA = {"length": base("横幅", "Length"), "width": base("奥行", "Width"), "height": base("高さ", "Height"), "radius": base("半径", "Radius"), "radius2": base("上の半径", "Top_radius"),
       "diameter": base("直径", "Diameter"), "sides": base("角の数", "Sides"), "count": base("個数", "Count"), "size": base("丸めの大きさ", "Edge_size")}
@@ -274,6 +276,11 @@ def rows_to_rules(rows):
 
 
 # ---------------------------------------------------------------- 検査・計算・作成
+def plain(text, most):
+    """画面に出す分類・メモ・組の名前。< > があると、画面が命令と取り違えることがあるので、全角に直す"""
+    return str(text).replace("<", "＜").replace(">", "＞").strip()[:most]
+
+
 def check(data):
     """ファイルの中身を検査する。少しでも決まりと違えば使わない"""
     bad = ToolError(base("このボタンのファイルは壊れているか、対応していない形式です。", "This button file is damaged or in an unsupported format."))
@@ -301,6 +308,17 @@ def check(data):
             seen.add(s["id"])
         if data["result"] not in seen:
             raise bad
+        for key, most in (("group", MAX_GROUP), ("note", MAX_NOTE)):
+            if not isinstance(data.get(key, ""), str) or plain(data.get(key, ""), most) != data.get(key, ""):
+                raise bad
+        sets = data.get("sets", [])
+        if not isinstance(sets, list) or len(sets) > MAX_SETS or len({s["name"] for s in sets}) != len(sets) \
+                or any(not isinstance(s["name"], str) or not s["name"] or plain(s["name"], MAX_GROUP) != s["name"] for s in sets):
+            raise bad
+        for some in [s["values"] for s in sets] + [data.get("last", {})]:
+            if not isinstance(some, dict) or not set(some) <= names \
+                    or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in some.values()):
+                raise bad
     except (KeyError, TypeError, AttributeError):
         raise bad
     return data
@@ -362,20 +380,89 @@ def build(doc, data, values):
     return doc.getObject(names[data["result"]])
 
 
-def press(doc, data, given):
-    """ボタンを押したとき。1回の「元に戻す」で全部取り消せる"""
-    values = fill(check(data), given)
-    doc.openTransaction("KOTOHORI: " + base(f"ボタン「{data['name']}」", f"Button \"{data['name']}\""))
+def _build_marked(doc, data, values):
+    """作って、あとで寸法を変えられるように、作り方と寸法を付ける。ファイルに保存しても残る"""
+    before = {o.Name for o in doc.Objects}
+    obj = build(doc, data, values)
+    obj.Label = data["name"]
+    doc.recompute()
+    p = obj.Placement
+    text = json.dumps({"button": {k: data[k] for k in ("format", "name", "inputs", "steps", "result")}, "values": values,
+                       "made": [o.Name for o in doc.Objects if o.Name not in before],
+                       "at": [p.Base.x, p.Base.y, p.Base.z] + list(p.Rotation.Q)}, ensure_ascii=False)
+    if len(text) <= MAX_MADE:
+        if not hasattr(obj, MADE):
+            obj.addProperty("App::PropertyString", MADE, "AI", base("作ったボタンと寸法", "Button and sizes it was made with"))
+        setattr(obj, MADE, text)
+        obj.setEditorMode(MADE, 2)
+    return obj
+
+
+def _whole_change(doc, title, func):
+    """1回の「元に戻す」で全部取り消せるようにして動かす。失敗したら、何も変えない"""
+    doc.openTransaction("KOTOHORI: " + title)
     try:
-        obj = build(doc, data, values)
-        obj.Label = data["name"]
-        doc.recompute()
+        obj = func()
         doc.commitTransaction()
     except Exception:
         doc.abortTransaction()
         doc.recompute()
         raise
     return obj
+
+
+def press(doc, data, given):
+    """ボタンを押したとき"""
+    values = fill(check(data), given)
+    return _whole_change(doc, base(f"ボタン「{data['name']}」", f"Button \"{data['name']}\""), lambda: _build_marked(doc, data, values))
+
+
+def origin(obj):
+    """ボタンで作った物なら (ボタンの内容, 寸法, 作った物の名前, できたときの位置)。違えば None"""
+    try:
+        info = json.loads(getattr(obj, MADE, "") or "{}")
+        data, at = check(info["button"]), [float(v) for v in info["at"]]
+        if len(at) != 7 or not all(map(math.isfinite, at)) or not all(isinstance(n, str) for n in info["made"]):
+            return None
+        return data, fill(data, info["values"]), info["made"], FreeCAD.Placement(FreeCAD.Vector(*at[:3]), FreeCAD.Rotation(*at[3:]))
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError, ToolError):
+        return None
+
+
+def resize(doc, obj, given):
+    """ボタンで作った物を、同じ場所で、寸法を変えて作り直す。動かした分と色は引き継ぐ"""
+    found = origin(obj)
+    if found is None:
+        raise ToolError(base(f"「{obj.Label}」は、ボタンで作った物ではありません。", f"\"{obj.Label}\" was not made with a button."))
+    data, values, made, at = found
+    values = fill(data, dict(values, **given))
+    parts = [o for o in map(doc.getObject, made) if o is not None] if obj.Name in made else [obj]                # 写しなら、元の部品には触らない
+    own, homes = {o.Name for o in parts}, []
+    for o in parts:
+        for user in o.InList:
+            if user.Name in own:
+                continue
+            if user.TypeId not in ("App::Part", "App::DocumentObjectGroup"):
+                raise ToolError(base(f"「{o.Label}」は「{user.Label}」に使われているので、作り直せません。使う前まで元に戻すか、新しく作ってください。",
+                    f"\"{o.Label}\" is used by \"{user.Label}\", so it cannot be rebuilt. Undo to before it was used, or build a new one."))
+            if o is obj or o.Name == obj.Name:
+                homes.append(user)
+    moved, label, view = obj.Placement.multiply(at.inverse()), obj.Label, getattr(obj, "ViewObject", None)
+    look = {k: getattr(view, k) for k in ("ShapeColor", "LineColor", "Transparency", "Visibility") if view is not None and hasattr(view, k)}
+
+    def again():
+        new = _build_marked(doc, data, values)
+        for o in reversed(parts):                    # 使う側から先に消す
+            doc.removeObject(o.Name)
+        new.Placement = moved.multiply(new.Placement)
+        new.Label = label
+        for home in homes:
+            home.addObject(new)
+        for k, v in look.items():
+            setattr(new.ViewObject, k, v)
+        doc.recompute()
+        return new
+    return _whole_change(doc, base(f"「{label}」の寸法を変える", f"Resize \"{label}\""), again)
 
 
 def _trial(data, values):
@@ -440,9 +527,15 @@ def make(doc, obj, name, inputs, rules, steps, result, image=""):
 
 def save_from_ai(doc, a):
     obj = tools._solid(doc, a["object"])
+    old = {}
     if os.path.exists(path_of(a["name"])):
-        raise ToolError(base(f"「{a['name']}」というボタンはもうあります。別の名前にしてください。",
-            f"A button named \"{a['name']}\" already exists. Choose another name."))
+        if not a.get("replace"):
+            raise ToolError(base(f"「{a['name']}」というボタンはもうあります。別の名前にしてください。利用者が入れ替えを望んでいるときだけ、replace を true にします。",
+                f"A button named \"{a['name']}\" already exists. Choose another name. Set replace to true only if the user wants to replace it."))
+        try:
+            old = load(a["name"])
+        except ToolError:
+            pass
     steps, ids = extract(doc, obj)
     result = ids[obj.Name]
     if ("inputs" in a) != ("formulas" in a):
@@ -458,8 +551,21 @@ def save_from_ai(doc, a):
     else:
         inputs, rules = rows_to_rules(suggest(steps, result))
     data, notes = make(doc, obj, a["name"], inputs, rules, steps, result, picture(doc, obj))
+    inherit(data, old, a)
     save(data)
     return {"saved_button": data["name"], "inputs": {i["name"]: i["default"] for i in data["inputs"]}, "notes": notes}
+
+
+def inherit(data, old, new):
+    """入れ替えるとき、分類とメモ、まだ使える寸法の組を引き継ぐ"""
+    for key, most in (("group", MAX_GROUP), ("note", MAX_NOTE)):
+        text = plain(new.get(key) or old.get(key, ""), most)
+        if text:
+            data[key] = text
+    names = {i["name"] for i in data["inputs"]}
+    sets = [s for s in old.get("sets", []) if set(s["values"]) <= names]
+    if sets:
+        data["sets"] = sets
 
 
 def _tidy_picture(path):
@@ -542,9 +648,13 @@ def read(path):
         raise ToolError(base("ボタンのファイルを読めませんでした。", "The button file could not be read."))
 
 
-def save(data):
+def save(data, keep=True):
+    """書き込む。keep なら、書き換える前の内容を控えに残す"""
+    from . import store
     path = path_of(data["name"])
     os.makedirs(folder(), exist_ok=True)
+    if keep:
+        store.put_aside(data["name"])
     write(data, path)
     return path
 
@@ -570,4 +680,7 @@ def load_all():
 
 
 def remove(name):
+    """消す。あとで戻せるよう、控えに残してから消す"""
+    from . import store
+    store.put_aside(name)
     os.remove(path_of(name))

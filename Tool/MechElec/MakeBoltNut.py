@@ -90,7 +90,7 @@ def bolt(p):
         parts.append(Part.makeCylinder(r, smooth + 0.5, vec(0, 0, k - 0.5)))
     shape = Kit.join(head, parts)
     if p["real"]:
-        first = k + max(smooth, 0.0) + (-0.3 * pitch if smooth > pitch else 0.55 * pitch)
+        first = k + max(smooth, 0.0) + 0.55 * pitch  # 太い軸へは食い込ませない（山の先と同じ太さなので、合わせる計算がとても遅くなる）
         shape = Kit.join(shape, [ridge(core, high, pitch, first, end - 0.5 * pitch, True)])
     if p["head"] == SOCKET:
         shape = Kit.carve(shape, [six(p["hex"] + 0.2, 0.55 * d + 1, -1)])

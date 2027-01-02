@@ -108,9 +108,9 @@ class UkiDialog(TranslatedDialog):
 
         self.combo_type = QtWidgets.QComboBox()
         self.combo_type.addItems([
-            "1. どんぐりウキ (Bullet / フカセ・遠投用)",
-            "2. 棒ウキ (Slim Stick / 川・ヘラブナ高感度用)",
-            "3. 玉ウキ (Ball / 堤防・小物用)",
+            "1. どんぐりウキ・中通し (Bullet / フカセ・遠投用)",
+            "2. 棒ウキ・中通し (Slim Stick / 川・ヘラブナ高感度用)",
+            "3. 玉ウキ・中通し (Ball / 堤防・小物用)",
             "4. 立ちウキ・足カン付き (Standing / 太根元・高耐久)"
         ])
 

@@ -6,6 +6,111 @@ From `2026.12.31-0708` on, the version is the date of release in Japan time (`20
 
 ## English
 
+### 2027.01.02-1817
+
+- **KOTOHORI keeps your buttons much better**:
+  - **Resize what a button made**: select it, type new sizes, and it is rebuilt in the same place with the same color.
+  - **Sets of sizes**: keep sizes under a name, such as Small and Large. The last sizes you used are also remembered.
+  - **Nothing is lost**: replacing or deleting a button keeps the earlier versions (up to 10), and you can go back to them.
+  - Rename or copy buttons, and sort them with groups, notes and search.
+  - Put your favorite buttons on the FreeCAD toolbar, so they work in every workbench.
+  - Save all buttons to one file, to back them up or move them to another computer.
+
+### 2027.01.02-1756
+
+- The Food category icon is now a bunch of grapes.
+- Spiral Playground Slide: the spiral gets wider on high platforms, so it no longer runs into the posts.
+
+### 2027.01.02-1746
+
+- U-Bolt and Bolt & Nut with real threads are now created much faster.
+- Fixed: the spiral Playground Slide could not be created.
+
+### 2027.01.02-1703
+
+- **New category in Construction: Parks**, with seven tools: Swing Set, Playground Slide (straight, wide, wavy, spiral), Sandbox, Jungle Gym, Horizontal Bars, Seesaw and Monkey Bars. They show the safety zone around the equipment and warn about gaps that could trap a head.
+- **Street Lights (new, Roads)**: eight types, from road lights to park globes, old-style lamps, solar lights and security lights on utility poles. Line them up on one side, staggered or in opposite pairs.
+- Fixed: U-Bolt and Leek could not be created, and the 1 mm Drill Bit started with too long a flute.
+- There are now 414 tools.
+
+### 2027.01.02-1646
+
+- **Three new categories in Click Factory**: **Models** (tires and wheels, airplane wings, propellers, ship hulls), **Cosplay** (cat ears, rabbit ears, squeaky toy hammer) and **Sports** (shoelace locks).
+- **Food**: Vegetables (10 kinds, including leek and peas in a pod) and Fruit (11 kinds, including pineapple, melon and a slice of watermelon).
+- **Daily goods**: Hands-Free Door Opener, Book Page Holder, Book Stand, Toilet Brush Case, Silicone Cord Band, Tie Pin.
+- **Kitchen, stationery and others**: Sponge Holder, Pouch Squeezer & Cutter, Tape Dispenser (large and small rolls), Crystal Ball Stand, Clock Dial, Honeycomb Cross-Section.
+- There are now 406 tools.
+
+### 2027.01.02-1538
+
+- **Plank Retaining Wall Design (new, Calculations)**: posts (logs, H-beams or pipes) with horizontal planks. It chooses the post size, plank thickness and embedment from the height, soil and load, builds the 3D model, and exports a quantity table and a calculation sheet to Excel.
+- There are now 384 tools.
+
+### 2027.01.02-1528
+
+- **Eight new tools for roads (Roads, Structures, Materials)**: Gutter Apron, Road Kerbs (driveways and curves included), Wheel Stops and Barriers, Bollards, Lane Delineators (the orange posts at the center of roads), Roadside Gutters with covers (JIS U-gutters, variable-slope and cast-in-place), Utility Poles (guy wires on the end poles can be switched on and off) and Tactile Paving.
+- **Bus Stop (new, Roads)**: three sign types with the stop name, shelter and benches.
+- **Round Brilliant Cut (new, Jewelry)**: the same 57 or 58 facets as a real stone, with the carat weight.
+- There are now 383 tools.
+
+### 2027.01.02-1457
+
+- **Concrete Stairs (new, Structures)**: straight, U-turn and spiral stairs, with the concrete volume and a check against the sizes in the Japanese building code.
+- **Concrete Anchors (new, Materials)**: four post-installed and three cast-in types.
+- **U-Bolts, Wing Nuts, Springs, Crown Gear and Internal Gear (new, Mech & Elec)**: seven kinds of springs with an estimate of the spring rate, and gears that mesh with the spur gear tool.
+- **Drill Bits (new, Hand Tools)**: 31 diameters for metal, wood and masonry.
+- **Fixed**: screw-shank nails and the M12 eye bolt, hollowing of scaled text, and stray faces on concentric pipe reducers.
+- There are now 373 tools.
+
+### 2027.01.02-1438
+
+- **Caterpillar (new, Nature)**: a chubby caterpillar, a swallowtail caterpillar, an inchworm, a hairy caterpillar, and a wiggly one whose segments move as printed.
+- **Studs (new, Jewelry)**: ten shapes and six fastenings for leather and cloth.
+- **Eye Bolts and Wave Washers (new, Mech & Elec)**: eye bolts and eye nuts with JIS sizes and rated loads, and wave washers with an estimate of the spring force.
+- **Hollow Out Text (new, Text & Stamps)**: click a face of solid text, then set the depth and the wall thickness.
+- **Materials (new tab in Construction)**: concrete inserts in six types and nails in eleven types.
+- **Pipe Supports (new, Pipes)**: U-bolts, U-bands, saddles, wall bands, hanger bands and support blocks.
+- **Draw Circle (new, Drafting)**: center and radius, diameter, two points or three points, with optional center lines and arcs.
+- **Fixed**: eccentric pipe reducers came out solid instead of hollow.
+- There are now 365 tools.
+
+### 2027.01.02-1400
+
+- **Pipes (new tab in Construction) with six tools**: straight pipes, double flanged pipes, flanges, tees (also crosses and 45-degree wyes), reducers and bends. Choose from steel (SGP, STPG Sch40 and Sch80, STPY), stainless (Sch10S and Sch20S), ductile iron, PVC (VP and VU) and water supply PE pipes, plus concrete pipes for straight pipes. Picking the nominal size fills in the sizes from JIS and related standards, and the mass is shown. Sizes that are not in a standard are marked as estimates.
+- **Flanges**: JIS 5K, 10K, 16K and 20K, and 7.5K for waterworks, in six types (slip-on, hubbed, welding neck, blind, lapped and threaded), with an optional gasket and bolts.
+- There are now 356 tools.
+
+### 2027.01.02-1350
+
+- **Pets (new tab in Click Factory) with four tools**: bowls for dogs, cats, rabbits, hamsters and birds (three slow feeders, a tilted bowl and a raised stand with a name), treat toys (ball, roly-poly and foraging tray), a hamster wheel, tunnel, bird swing and ladder, and walk and grooming goods (poop bag holder, food scoop, comb).
+- **Takoyaki Pan (new, Click Factory > Tableware)**: a real pan to be made in cast iron or aluminum, with its weight, the amount of batter and optional casting shrinkage, or a pretend-play set with takoyaki, picks and a boat plate.
+- **Catch Basin (new, Construction > Structures)**: nine kinds (square, curb inlet, round, infiltration, with a channel, deep with step irons, precast, four-way and open). Connect pipes, ditches or a side inlet on each side. Shows concrete, formwork, crushed stone, excavation and backfill, and exports them to Excel. The concrete is given both by the estimating rule (holes up to 300 mm not deducted) and as the actual volume.
+- **Draw Ellipse (new, Construction > Drafting)**: ellipses and elliptical arcs in four ways, by clicking or typing numbers.
+- There are now 350 tools.
+
+### 2027.01.02-1315
+
+- **Noodle Maker (new, Click Factory > Tableware)**: a screw press that squeezes out noodles when you turn the handle, for play dough or, if made from food-safe material, for cooking. Six dies: thin round, ramen, udon, wide flat, ridged star and thick round. Press Play to watch the handle turn, the dough shrink and the noodles pile up in a bowl; their number and length are calculated from the amount of dough.
+- **All windows**: a window now grows when its notes get longer, so the text no longer overlaps the picture.
+- There are now 343 tools.
+
+### 2027.01.02-1254
+
+- **Food (new tab in Click Factory) and Chocolates (new tool)**: 14 designs in cute, cool and elegant styles plus chocolate bars with your own text, one design or assortments of 4 or 9. Make them on a chocolate 3D printer, or print a master on a regular 3D printer and cast a food-grade silicone mold from it. Shows the approximate weight, calories and amount of silicone.
+- **Clay Tools**: sticks with different ends are now lined up at their centers.
+- There are now 342 tools.
+
+### 2027.01.02-1230
+
+- **Clay Tools (new, Click Factory > Art)**: modeling sticks with seven kinds of tips (flat, rounded, cutting, thin, comb, loop and ball) that you choose for each end, a recommended set of four, rolling pins with patterns and rings for an even thickness, and stamps with seven patterns or letters. Grips for small children, school children and adults, with an optional engraved name.
+- There are now 341 tools.
+
+### 2027.01.02-1218
+
+- **Earrings (new, Click Factory > Jewelry)**: pairs of charms in six designs: hoop, drop, flower, hexagon, leaf and folding fan. Hang them on jump rings, or glue store-bought findings on the back. Shows the approximate weight.
+- **Photo Locket (new, Click Factory > Jewelry)**: a pendant that opens on a hinge and holds two photos. Round, oval, heart or rounded square, closed by a small peg or magnets, with optional text on the lid.
+- There are now 340 tools.
+
 ### 2027.01.02-1100
 
 - **Site Area** moved from Click Factory (Utilities) to Construction (Calculations). If you put its button on a custom toolbar, please add it again.
@@ -235,6 +340,111 @@ From `2026.12.31-0708` on, the version is the date of release in Japan time (`20
 ## 更新履歴（日本語）
 
 `2026.12.31-0708` から、版の番号は公開した日です（`2027.01.15`）。その日付の番号がすでに使われているときは、うしろに時刻を付けます。`2027.01.15-0904` は9時4分です。それより前の版は公開したときの番号のままなので、下の `2027.01.02` は `2026.12.31-0708` より古い版です。最新版は、いつでも [こちらのページ](https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench/releases/latest) からダウンロードできます。
+
+### 2027.01.02-1817
+
+- **KOTOHORI のマイボタンの保存を、大きく強くしました**:
+  - **作った物の寸法をあとから変えられます**。選んで寸法を入れると、同じ場所・同じ色のまま作り直します。
+  - **寸法の組**: 「大」「小」のように名前を付けて、寸法を残せます。前回使った寸法も覚えています。
+  - **消えません**: 置き換えたり消したりしても、前の内容が残り（10個まで）、あとで戻せます。
+  - 名前の変更、写し、分類、メモ、検索ができます。
+  - よく使うボタンを FreeCAD のツールバーに出せます。どのワークベンチでも押せます。
+  - 全部のボタンを1つのファイルに残せます。控えや、ほかのパソコンへの引っ越しに使えます。
+
+### 2027.01.02-1756
+
+- 「食べ物」のアイコンを、ブドウに変えました。
+- らせんのすべり台: 台が高いときは、らせんを大きくして、柱に当たらないようにしました。
+
+### 2027.01.02-1746
+
+- ねじ山付きのUボルトと、ボルト・ナットを、ずっと早く作れるようにしました。
+- 直した所: らせんのすべり台が作れなかったのを直しました。
+
+### 2027.01.02-1703
+
+- **Construction に新しいタブ「公園」**: ブランコ・すべり台（まっすぐ・幅広・波形・らせん）・砂場・ジャングルジム・鉄棒・シーソー・うんていの7つ。まわりに空けておく広さ（安全領域）が出て、頭がはさまるすき間があれば知らせます。
+- **街灯（新しい道具、「道路」）**: 道路照明・公園の丸い灯り・昔風・ソーラー式・電柱に付ける防犯灯など8種類。片側・互い違い・向かい合わせに並べられます。
+- 直した所: Uボルトとネギが作れなかったのと、径 1 mm のドリルビットのみぞが始めから長すぎたのを直しました。
+- 道具は414個になりました。
+
+### 2027.01.02-1646
+
+- **Click Factory に新しいタブ3つ**: **模型**（タイヤとホイール・飛行機の翼・プロペラ・船体）、**コスプレ**（猫耳・ウサギ耳のカチューシャ・ピコピコハンマー）、**スポーツ**（靴ひもを止める道具）。
+- **食べ物**: 野菜（ネギ・さや付きのえんどう豆など10種類）と、フルーツ（パイナップル・メロン・すいかのひと切れなど11種類）。
+- **生活の道具**: ドアオープナー、ブックホルダー、ブックスタンド、トイレブラシケース、シリコンコードバンド、ネクタイピン。
+- **台所・文房具・ほか**: スポンジ入れ、レトルト絞りカッター、セロハンテープ台（大巻きと小巻き）、水晶玉のスタンド、時計の文字盤、ハチの巣の断面。
+- 道具は406個になりました。
+
+### 2027.01.02-1538
+
+- **板柵土留めの計算（新しい道具、「計算」）**: 杭（丸太・H形鋼・鋼管）と横板の土留め。高さ・土・荷重から、杭の太さ・板の厚さ・根入れを決めて立体にし、数量表と計算書を Excel に出します。
+- 道具は384個になりました。
+
+### 2027.01.02-1528
+
+- **道路まわりの新しい道具 8個（「道路」「構造物」「材料」）**: エプロン（街渠）、歩車道境界ブロック（乗入れ部と曲線も）、車止め、乗り入れ禁止ポール、車線分離標（センターのオレンジのポール）、ふた付きの側溝（JIS のU形・VS側溝・現場打ち）、電柱（端の電柱の支線はチェックで選べます）、点字ブロック。
+- **バス停（新しい道具、「道路」）**: 停留所の名前を入れられる標識3種類と、上屋・ベンチ。
+- **ブリリアンカット（新しい道具、「装飾・ジュエリー」）**: 本物と同じ 57～58 面。カラット数も出ます。
+- 道具は383個になりました。
+
+### 2027.01.02-1457
+
+- **階段（新しい道具、「構造物」）**: まっすぐ・折り返し・らせんのコンクリート階段。コンクリートの量と、建築基準法の寸法に合うかを示します。
+- **コンクリートアンカー（新しい道具、「材料」）**: あと施工の4種類と、先に埋める3種類。
+- **Uボルト・蝶ナット・ばね・クラウンギア・内歯車（新しい道具、「機械・電子」）**: ばねは7種類で、ばねの強さのめやすも出ます。歯車は、平歯車の道具の歯車ともかみ合います。
+- **ドリルビット（新しい道具、「工具」）**: 31種類の径。鉄工用・木工用・コンクリート用。
+- **直したところ**: スクリューくぎとM12のアイボルト、大きさを変えた文字のくり抜き、同心レデューサーに余計な面が見える不具合。
+- 道具は373個になりました。
+
+### 2027.01.02-1438
+
+- **芋虫（新しい道具、「自然・生き物」）**: いもむし・アゲハの幼虫・しゃくとり虫・毛虫と、印刷したまま節が動く、くねくね芋虫。
+- **スタッズ（新しい道具、「装飾・ジュエリー」）**: 革や布に付ける飾りびょう。10の形と6つの留め方。
+- **アイボルトとウェーブワッシャー（新しい道具、「機械・電子」）**: JISの寸法と使用荷重の出るアイボルト・アイナット、ばねの強さのめやすが出る波形の座金。
+- **文字のくり抜き（新しい道具、「文字・印鑑」）**: 作った文字の面をクリックして、深さと壁の厚みを決めてくり抜きます。
+- **「材料」（Construction の新しいタブ）**: インサート6種類と、くぎ11種類。
+- **配管止め（新しい道具、「パイプ」）**: Uボルト・Uバンド・サドルバンド・片サドル・立てバンド・つりバンド・置き台。
+- **円（〇）を描く（新しい道具、「作図」）**: 中心と半径、直径、2点、3点の4つの描き方。中心線と円弧も。
+- **直したところ**: 偏心レデューサーの中の穴があかない不具合を直しました。
+- 道具は365個になりました。
+
+### 2027.01.02-1400
+
+- **「パイプ」（Construction の新しいタブ）と6つの道具**: 直管、ダブルフランジ管、フランジ、T字管（十字管と45°のY字管も）、レデューサー、ベンド管。鋼管（SGP・STPG Sch40・Sch80・STPY）、ステンレス管（Sch10S・Sch20S）、ダクタイル鋳鉄管、塩ビ管（VP・VU）、水道配水用ポリエチレン管から選べます。直管にはヒューム管もあります。呼び径を選ぶと、JIS などの規格の寸法が入り、重さも出ます。規格の表にない値は「めやす」と表示します。
+- **フランジ**: JIS 5K・10K・16K・20K と水道の 7.5K。差込み・ハブ付き・突合せ・閉止・遊合・ねじ込みの6種類で、ガスケットとボルトの組も作れます。
+- 道具は356個になりました。
+
+### 2027.01.02-1350
+
+- **「ペット」（Click Factory の新しいタブ）と4つの道具**: 犬・猫・うさぎ・ハムスター・小鳥の食器（早食い防止の皿3種類、傾いた皿、名前を彫れる台）、おやつの遊び道具（ボール、起き上がりこぼし、手さぐりトレー）、回し車・トンネル・小鳥のブランコとはしご、散歩とお手入れの道具（ふん袋のケース、フードスクープ、くし）。
+- **たこ焼き器（新しい道具、Click Factory の「食器・キッチン」）**: 鋳鉄かアルミで作ってもらうための本物の形（重さ・生地の量・鋳物の縮みしろも計算）と、たこ焼き・ピック・舟皿の付いたおままごとセットを作ります。
+- **集水桝（新しい道具、Construction の「構造物」）**: 角桝・街渠桝・丸桝・浸透桝・インバート桝・足掛け付きの深い桝・組立式・合流桝・ふたのない桝の9種類。4つの面に、管・側溝・横の取入口をつなげます。コンクリート・型枠・砕石・床掘り・埋戻しの数量を出し、Excelに書き出せます。コンクリートは、積算用の数量（内径300 mm 以下の管の穴は引かない）と、実際の体積の両方を出します。
+- **だ円を描く（新しい道具、Construction の「作図」）**: だ円と、だ円の弧を、4つの描き方で描けます。クリックでも数字の入力でもかまいません。
+- 道具は350個になりました。
+
+### 2027.01.02-1315
+
+- **製麺機（新しい道具、Click Factory の「食器・キッチン」）**: ハンドルを回すと麺が出てくる、ねじ式の製麺機を作ります。子どもの粘土遊び用と、調理用（食品に使える材料で作る場合）の寸法があります。口金は、細い丸・ラーメン・うどん・きしめん・星・太い丸の6種類です。再生ボタンを押すと、ハンドルが回り、筒の中の生地がへって、麺がどんぶりにたまる様子を見られます。麺の本数と長さは、生地の量から計算しています。
+- **すべての窓**: 説明が長くなったとき、窓の高さが自動で広がり、文字が図に重ならないようにしました。
+- 道具は343個になりました。
+
+### 2027.01.02-1254
+
+- **「食べ物」（Click Factory の新しいタブ）とチョコレート（新しい道具）**: かわいい・かっこいい・上品なデザインと、文字を入れられる板チョコの、合わせて14種類。1種類を並べるか、4種・9種の詰め合わせにできます。チョコレート用の3Dプリンターで作る形と、ふつうの3Dプリンターで原型を作って食品用シリコーンの型を取る方法があります。重さ・カロリー・シリコーンの量の目安も出ます。
+- **粘土の道具**: 先のちがう棒を並べたとき、中央がそろうようにしました。
+- 道具は342個になりました。
+
+### 2027.01.02-1230
+
+- **粘土の道具（新しい道具、Click Factory の「美術」）**: 平たいヘラ・丸いヘラ・切るヘラ・細い棒・くし・輪・玉の7種類から、両側の先を選べる棒を作ります。おすすめの4本セット、模様や厚みをそろえる輪を付けられるのばし棒、7種類の模様と文字のスタンプもあります。小さい子・小学生・大人の手に合う太さにでき、名前も彫れます。
+- 道具は341個になりました。
+
+### 2027.01.02-1218
+
+- **ピアス・イヤリング（新しい道具、Click Factory の「装飾・ジュエリー」）**: フープ・しずく・花・六角・葉・扇の6つのデザインで、左右1組の飾りを作ります。丸カンで下げる型と、裏に市販の金具を貼る型があり、重さの目安も出ます。
+- **ロケットペンダント（新しい道具、Click Factory の「装飾・ジュエリー」）**: 写真を2枚入れて、ちょうつがいで開け閉めできます。丸・だ円・ハート・角丸の四角。とめ方は小さなピンか磁石で、ふたに文字も彫れます。
+- 道具は340個になりました。
 
 ### 2027.01.02-1100
 

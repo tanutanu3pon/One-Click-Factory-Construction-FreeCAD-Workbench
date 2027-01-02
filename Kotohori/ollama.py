@@ -242,7 +242,7 @@ class Client:
 
 
 def tool_list(buttons=()):
-    hidden = HIDDEN if buttons else HIDDEN | {"press_button"}
+    hidden = HIDDEN if buttons else HIDDEN | {"press_button", "resize_button_solid"}
     return [{"type": "function", "function": {"name": t["name"], "description": t["description"],
                                               "parameters": t["inputSchema"]}}
             for t in toolspec.TOOLS if t["name"] not in hidden]
