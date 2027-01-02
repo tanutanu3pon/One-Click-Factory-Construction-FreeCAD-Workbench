@@ -308,9 +308,9 @@ class Tool_MakeWall:
             title_text = f"{translate_text('重力式擁壁', lang)}・{mode_title}"
             bar.start(title=title_text, initial_text=translate_text("既存の擁壁データをスキャン中...", lang))
 
+            doc = FreeCAD.activeDocument() or FreeCAD.newDocument("Construction_Project")
+            doc.openTransaction("CreateRetainingWall")
             try:
-                doc = FreeCAD.activeDocument() or FreeCAD.newDocument("Construction_Project")
-                doc.openTransaction("CreateRetainingWall")
 
                 max_end_y = 0.0        
                 current_start_x = 0.0   

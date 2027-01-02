@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 
 class Tool_MakeMugSimple:
@@ -290,7 +291,7 @@ class Tool_MakeMugSimple:
                     cup_shape = self._apply_lip_fillet(cup_shape, h_val, lip_fillet_r)
 
                 bar.update(95, translate_text("不要なシーム線を消去して最適化中...", lang))
-                cup_shape = cup_shape.removeSplitter()
+                cup_shape = tidy(cup_shape)
 
                 obj = doc.addObject("Part::Feature", label_name)
                 obj.Shape = cup_shape

@@ -19,6 +19,7 @@ from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
 from Core.Parts import begin_parts, bundle_parts
 from Core.QtCompat import QtWidgets
+from Core.Tidy import tidy
 
 
 KINDS = ("nail", "umbrella", "nail_set", "plate", "plastic", "concrete")
@@ -163,7 +164,7 @@ def make_plastic_pile(size, length, cap_h):
 
     point = _outward(Part.makeLoft(
         [_square(body_size / 2.0, -(length - taper)), _square(size * 0.10, -length)], True, True))
-    return cap, shaft.fuse(point).removeSplitter()
+    return cap, tidy(shaft.fuse(point))
 
 
 def build_parts(v):

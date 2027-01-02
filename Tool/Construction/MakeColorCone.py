@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 class ColorConeDialog(TranslatedDialog):
     def __init__(self, parent=None):
@@ -126,7 +127,7 @@ class Tool_MakeColorCone:
         base_box = base_box.cut(center_hole)
         
         final_cone = base_box.fuse(cone_body)
-        return final_cone.removeSplitter()
+        return tidy(final_cone)
 
     def create_single_bar(self, bar_len, bar_dia):
         bar_r = bar_dia / 2.0
@@ -145,12 +146,10 @@ class Tool_MakeColorCone:
         ring_right = make_ring_hook(bar_len)
         
         final_bar = main_bar.fuse(ring_left).fuse(ring_right)
-        return final_bar.removeSplitter()
+        return tidy(final_bar)
 
     def Activated(self):
         lang = get_language()
-        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("ColorConeDesign")
-
         d = ColorConeDialog(FreeCADGui.getMainWindow())
         if d.exec_() != QtWidgets.QDialog.Accepted: 
             return
@@ -163,6 +162,7 @@ class Tool_MakeColorCone:
         bar_dia = vals["bar_dia"]
         has_tape = vals["has_tape"]
 
+        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("ColorConeDesign")
         doc.openTransaction("CreateColorCone")
         try:
             with Progress.ProgressManager() as bar:

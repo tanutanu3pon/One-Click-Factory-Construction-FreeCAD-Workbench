@@ -16,6 +16,8 @@ from Core.QtCompat import QtWidgets, QtCore, QtGui
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.TextShape import whole_faces
+from Core.Tidy import tidy
 
 # フォントDBへの重複登録（メモリリーク）を防ぐセッションキャッシュ
 # key: 正規化ファイルパス -> value: ファミリ名 (取得失敗時は None)
@@ -788,6 +790,19 @@ class Tool_Make3DText:
 
         return result_faces
 
+    @staticmethod
+    def _true_size(font_dir, font_file, size):
+        """makeWireString に渡す大きさ。フォントごとに出来上がりの大きさがちがうので、大文字の M で合わせる
+
+        size は字の枠の大きさ。大文字の高さは、ふつう枠の 0.73 倍になる
+        """
+        try:
+            ys = [p.y for wires in Part.makeWireString("M", font_dir, font_file, 100.0, 0.0) for w in wires for e in w.Edges for p in e.discretize(Number=2)]
+            tall = max(ys) - min(ys)
+            return float(size) * 73.0 / tall if tall > 1e-3 else float(size)
+        except Exception:
+            return float(size)
+
     def _build_multiline_text_faces(self, text, font_path, size, line_gap, align_idx):
         """複数行テキストを配置・行揃えした2D面リストと全体のバウンディングボックスを返す"""
         font_dir = os.path.dirname(os.path.abspath(font_path))
@@ -795,6 +810,7 @@ class Tool_Make3DText:
             font_dir += os.sep
         font_file = os.path.basename(font_path)
 
+        true_size = self._true_size(font_dir, font_file, size)
         raw_lines = text.splitlines()
         line_entries = []
         max_line_w = 0.0
@@ -804,7 +820,7 @@ class Tool_Make3DText:
                 line_entries.append((idx, [], None))
                 continue
 
-            chars_wires = Part.makeWireString(line_str, font_dir, font_file, float(size), 0.0)
+            chars_wires = Part.makeWireString(line_str, font_dir, font_file, true_size, 0.0)
             line_faces = []
             for cw in chars_wires:
                 if cw:
@@ -814,6 +830,7 @@ class Tool_Make3DText:
                 line_entries.append((idx, [], None))
                 continue
 
+            line_faces = whole_faces(line_str, font_path, Part.makeCompound(line_faces)) or line_faces
             comp = Part.makeCompound(line_faces)
             bb = comp.BoundBox
             max_line_w = max(max_line_w, bb.XLength)
@@ -1013,7 +1030,7 @@ class Tool_Make3DText:
 
     def _safe_remove_splitter(self, shape):
         try:
-            cleaned = shape.removeSplitter()
+            cleaned = tidy(shape)
             if cleaned and not cleaned.isNull():
                 return cleaned
         except Exception:

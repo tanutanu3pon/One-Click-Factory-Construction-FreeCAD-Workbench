@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 # 【修正】TranslatedDialog を継承させて自動翻訳を有効化
 class WaveBlockDialog(TranslatedDialog):
@@ -67,8 +68,6 @@ class Tool_MakeWaveBlock:
 
     def Activated(self):
         lang = get_language()
-        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("WaveBlockDesign")
-
         d = WaveBlockDialog(FreeCADGui.getMainWindow())
         if d.exec_() != QtWidgets.QDialog.Accepted: 
             return
@@ -82,6 +81,7 @@ class Tool_MakeWaveBlock:
             QtWidgets.QMessageBox.warning(None, translate_text("エラー", lang), translate_text("先端の太さは、根本より細くしてください。", lang))
             return
 
+        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("WaveBlockDesign")
         with Progress.ProgressManager() as bar:
             bar.start(title=translate_text("消波ブロック製造工場", lang), initial_text=translate_text("形状を計算中...", lang))
             
@@ -107,7 +107,7 @@ class Tool_MakeWaveBlock:
                     parts_list.append(cone)
 
                 bar.update(70, translate_text("パーツを複合化中...", lang))
-                final_shape = parts_list[0].multiFuse(parts_list[1:]).removeSplitter()
+                final_shape = tidy(parts_list[0].multiFuse(parts_list[1:]))
                 if not final_shape.Solids:
                     raise ValueError(_t("4本の足を1つにまとめられませんでした。", "The legs could not be joined."))
 

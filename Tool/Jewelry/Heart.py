@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language
+from Core.Tidy import tidy
 from Core.Undo import undo_step
 
 class Tool_Heart:
@@ -98,7 +99,7 @@ class Tool_Heart:
         
         bar.update(55, translate_text("ソリッドに押し出し（Extrude）中...", lang))
         heart_shape = face.extrude(FreeCAD.Vector(0, 0, t))
-        heart_shape = heart_shape.removeSplitter()
+        heart_shape = tidy(heart_shape)
         
         if has_hole:
             bar.update(75, translate_text("紐通し穴用の円柱を減算（Cut）中...", lang))
@@ -139,7 +140,7 @@ class Tool_Heart:
         bar.update(40, translate_text("複雑な曲面を接合中（ロフト立体化）...", lang))
         heart_shape = Part.makeLoft([bot_vertex, mid_wire, top_vertex], True)
         heart_shape.translate(FreeCAD.Vector(0, 0, t / 2.0))
-        heart_shape = heart_shape.removeSplitter()
+        heart_shape = tidy(heart_shape)
         
         if has_hole:
             bar.update(75, translate_text("紐通し穴用の円柱を減算（Cut）中...", lang))

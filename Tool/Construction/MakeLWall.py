@@ -12,6 +12,7 @@ import FreeCADGui
 import Part
 
 import Core.LWall as LWall
+import Core.Prism as Prism
 import Core.Progress as Progress
 import Core.RoadGeometry as RoadGeometry
 import Core.SheetFile as SheetFile
@@ -50,11 +51,7 @@ def plan(edges, v):
 
 # ---------------------------------------------------------------- 形
 def _loft(piece, shape, k):
-    wires = []
-    for ring in LWall.ring(piece, shape):
-        points = [FreeCAD.Vector(*(c * k for c in p)) for p in ring]
-        wires.append(Part.makePolygon(points + points[:1]))
-    return Part.makeLoft(wires, True, True)
+    return Prism.solid(*LWall.ring(piece, shape), k)
 
 
 def build(rows, v, step=None):

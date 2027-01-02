@@ -16,6 +16,7 @@ from Core.Controller import TranslatedDialog, resolve_icon_path
 from Core.Language import tr as t
 from Core.Parts import begin_parts, bundle_parts
 from Core.QtCompat import QtCore, QtGui, QtWidgets
+from Core.Tidy import rough, tidy
 
 NOTE = "#b34700"
 
@@ -356,10 +357,14 @@ def skin_note():
 
 def hook_ring(r, wall, open_, high, turn=0.0):
     """棒をはさむ C の形。内側の半径 r、口の開き open_（度）。turn は口の向き（0 = -x）"""
-    mid, half = r + wall / 2, open_ / 2
-    line = [(mid * math.cos(math.radians(a)), mid * math.sin(math.radians(a))) for a in [turn - (180 - half) + (360 - open_) * i / 48 for i in range(49)]]
-    tips = [Part.makeCylinder(wall * 0.7, high, vec(x, y, 0)) for x, y in (line[0], line[-1])]
-    return carve(join(plate(ribbon(line, wall), high), tips), [Part.makeCylinder(r, high + 2, vec(0, 0, -1))])
+    mid, out, half = r + wall / 2, r + wall, open_ / 2
+    disc = Part.makeCylinder(out, high)
+    disc.rotate(vec(0, 0, 0), vec(0, 0, 1), turn + 180)                              # 円柱の継ぎ目の線を、切り取る口の中へ向ける
+    ends = [math.radians(turn + 180 + a) for a in (-half, half)]
+    m = max(2, int(math.ceil(open_ / 15)))
+    fan = [(0.0, 0.0)] + [(3 * out * math.cos(a), 3 * out * math.sin(a)) for a in [ends[0] + (ends[1] - ends[0]) * i / m for i in range(m + 1)]]
+    tips = [Part.makeCylinder(wall * 0.7, high, vec(mid * math.cos(a), mid * math.sin(a), 0)) for a in ends]
+    return carve(join(carve(disc, [plate(fan, high + 2, -1)]), tips), [Part.makeCylinder(r, high + 2, vec(0, 0, -1))])
 
 
 def bottle_socket(body, neck, pitch, play, z, deep=12.0):
@@ -435,23 +440,79 @@ def check_shape(shape, label):
     return shape
 
 
+# 円柱の継ぎ目の線が、ほかの部品とちょうど重なると、合わせる・引く計算が失敗することがある。そのときは、形を変えずに作り方だけを変えてやり直す。
+retried = []                                        # やり直した記録（自動点検が読む）: [(fuse か cut, 何番目の作り方か), ...]
+
+
+def _spun(shape, angle=37.0):
+    """丸い棒・円すい・玉なら、自分の軸で回した写し（形は同じで、継ぎ目の向きだけが変わる）。ほかの形はそのまま"""
+    faces = shape.Faces
+    if len(shape.Solids) != 1 or len(faces) > 3:
+        return shape
+    for face in faces:
+        kind = type(face.Surface).__name__
+        if kind in ("Cylinder", "Cone", "Sphere"):
+            center = face.Surface.Apex if kind == "Cone" else face.Surface.Center
+            made = shape.copy()
+            made.rotate(center, face.Surface.Axis, angle)
+            return made if abs(made.Volume - shape.Volume) < 1e-6 * abs(shape.Volume) and made.BoundBox.Center.distanceToPoint(shape.BoundBox.Center) < 0.01 else shape
+    return shape
+
+
+def _attempt(base, parts, one, many, fits):
+    """parts を base に合わせる（または引く）。one・many は、1つずつ・まとめて行う関数の名前。fits = 体積などの確かめ
+
+    崩れていない形ができるまで、作り方を変えて試す。どれも崩れるときは、fits に合った最初の形を返す。1つもなければ None
+    """
+    def _steps(body, tools):
+        if len(tools) > 60:
+            return None
+        for tool in tools:
+            body = getattr(body, one)(tool)
+        return body
+
+    def _mended():
+        made = spare.copy()
+        made.fix(1e-4, 1e-5, 1e-3)
+        return made
+    raw = rough(base)                                # 境目の線を消す前の形があれば、それでも試す
+    ways = [lambda: getattr(base, many)(parts), lambda: getattr(raw, many)(parts) if raw is not None else None]
+    ways += [lambda: getattr(_spun(base), many)([_spun(p, 53.0 + 17.0 * i) for i, p in enumerate(parts)]), lambda: _steps(base, parts), lambda: _steps(_spun(base, 101.0), [_spun(p, 19.0 + 23.0 * i) for i, p in enumerate(parts)]),
+             lambda: getattr(base, many)(parts, 1e-4), lambda: _mended() if spare is not None else None]
+    spare = None
+    for n, way in enumerate(ways):
+        try:
+            made = way()
+            if made is None or not fits(made):
+                continue
+            if made.isValid():
+                if n:
+                    retried.append((one, n))
+                return made
+            spare = spare or made
+        except Exception:
+            continue
+    retried.append((one, "崩れたまま" if spare is not None else "失敗"))
+    return spare
+
+
 def join(base, parts):
     """形を1つにまとめる。境目の線も消す"""
     parts = [p for p in parts if p is not None]
     if not parts:
         return base
-    whole = base.multiFuse(parts)
-    try:
-        clean = whole.removeSplitter()
-        if not clean.isNull() and clean.isValid() and abs(clean.Volume - whole.Volume) < 1e-3 * whole.Volume:
-            return clean
-    except Exception:
-        pass
-    return whole
+    sizes = [abs(p.Volume) for p in [base] + parts]
+
+    def fits(shape):
+        return not shape.isNull() and bool(shape.Solids) and max(sizes) * 0.999 < shape.Volume < sum(sizes) * 1.001
+    whole = _attempt(base, parts, "fuse", "multiFuse", fits)
+    if whole is None:
+        raise ValueError(t("部品を1つにまとめる計算がうまくいきませんでした。寸法を少し変えてみてください。", "Joining the parts failed. Try slightly different dimensions."))
+    return tidy(whole)
 
 
 def carve(base, tools, keep=0.0):
-    """形から tools を引く。本体が消えるなど、体積がおかしければ1つずつ引き直す。keep は、必ず残るはずの体積の割合
+    """形から tools を引く。本体が消えるなど、体積がおかしければ、やり方を変えて引き直す。keep は、必ず残るはずの体積の割合
 
     大きさ（BoundBox）では確かめない。曲面では、同じ形でも測り方で大きめに出ることがあり、正しい形を失敗と間違える
     """
@@ -462,18 +523,9 @@ def carve(base, tools, keep=0.0):
     least = max(whole - sum(abs(p.Volume) for p in tools), keep * whole, 0.0) - 1e-3 * whole
 
     def sound(shape):
-        return shape is not None and not shape.isNull() and bool(shape.Solids) and max(least, 0.0) < shape.Volume <= whole * 1.001
-
-    try:
-        made = base.cut(tools)
-        if sound(made):
-            return made
-    except Exception:
-        pass
-    made = base
-    for tool in tools:
-        made = made.cut(tool)
-    if not sound(made):
+        return not shape.isNull() and bool(shape.Solids) and max(least, 0.0) < shape.Volume <= whole * 1.001
+    made = _attempt(base, tools, "cut", "cut", sound)
+    if made is None:
         raise ValueError(t("穴あけの計算がうまくいきませんでした。寸法を少し変えてみてください。",
                            "Cutting the holes failed. Try slightly different dimensions."))
     return made
@@ -494,8 +546,10 @@ def soften(shape, edges, radius, chamfer=False):
 
 
 # ---------------------------------------------------------------- 作成
-def create(title, name, build):
+def create(title, name, build, checked=False):
     """build(進み具合を伝える関数) が返す [(名前, 表示名, 形, 色), ...] を書類に入れる。取り消しは1回で済む
+
+    checked: 形の検査を build の中で済ませたとき True。同じ形を何千も並べる物は、1つだけ調べればよい
 
     5つ目に透け具合（0～100）を足してもよい。面のない形（線だけ）は、色を線に付ける
     """
@@ -508,7 +562,7 @@ def create(title, name, build):
             bar.start(title=title, initial_text=t("形を計算しています...", "Calculating the shape..."))
             for part, label, shape, color, *clear in build(lambda done, text="": bar.update(int(done), text) if text else bar.update(int(done))):
                 wires = shape is not None and not shape.isNull() and not shape.Faces and bool(shape.Edges)
-                if not wires:
+                if not wires and not checked:
                     check_shape(shape, label)
                 obj = doc.addObject("Part::Feature", part)
                 obj.Label = label
@@ -525,6 +579,7 @@ def create(title, name, build):
                         view.Transparency = clear[0]
                 made.append(obj)
             bundle_parts(doc, title)
+            del retried[:-50]
             doc.commitTransaction()
             doc.recompute()
             bar.update(100, t("完了しました", "Done"))

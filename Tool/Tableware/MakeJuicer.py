@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 
 def _exec_dialog(dlg):
@@ -127,7 +128,7 @@ class Tool_MakeJuicer:
 
     def _safe_remove_splitter(self, shape):
         try:
-            cleaned = shape.removeSplitter()
+            cleaned = tidy(shape)
             if cleaned and not cleaned.isNull() and cleaned.Solids:
                 return cleaned
         except Exception:

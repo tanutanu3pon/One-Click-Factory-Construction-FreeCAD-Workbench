@@ -19,10 +19,11 @@ class GlyphFont:
     def __init__(self, path):
         with open(path, "rb") as f:
             self.data = f.read()
-        count = struct.unpack(">H", self.data[4:6])[0]
+        base = struct.unpack(">L", self.data[12:16])[0] if self.data[:4] == b"ttcf" else 0                     # .ttc は、はじめの書体を使う
+        count = struct.unpack(">H", self.data[base + 4:base + 6])[0]
         self.table = {}
         for i in range(count):
-            tag, _, start, size = struct.unpack(">4sLLL", self.data[12 + 16 * i:28 + 16 * i])
+            tag, _, start, size = struct.unpack(">4sLLL", self.data[base + 12 + 16 * i:base + 28 + 16 * i])
             self.table[tag.decode("latin1")] = (start, size)
         head = self.table["head"][0]
         self.em = struct.unpack(">H", self.data[head + 18:head + 20])[0]
@@ -204,7 +205,25 @@ class GlyphFont:
 
 
 def merged(loops, near=1e-7):
-    """重なった輪郭や、自分と交わる輪郭を、重なりのない輪郭にまとめる
+    """重なった輪郭や、自分と交わる輪郭を、重なりのない輪郭にまとめる。重なりがなければ loops をそのまま返す
+
+    交わる点が輪郭の角とほとんど重なると、輪がつながらないことがある。そのときは、目に見えない量（文字の大きさの 5 万分の 1 ほど）だけずらして、やり直す。
+    """
+    out = _merge(loops, near)
+    for k in range(1, 13):
+        if out is not None:
+            return out
+        moved = []
+        for n, loop in enumerate(loops):
+            a = 1.7 * n + 0.9 * k
+            dx, dy = 2e-5 * math.cos(a), 2e-5 * math.sin(a)
+            moved.append([(x + dx + 4e-6 * math.sin(3.1 * i + k), y + dy + 4e-6 * math.cos(2.3 * i + k)) for i, (x, y) in enumerate(loop)])
+        out = _merge(moved, near)
+    return loops if out is None else out
+
+
+def _merge(loops, near):
+    """merged の中身。輪がつながらないときは None
 
     明朝体などは、1文字を重なった部品の組み合わせで描いている。そのまま面にすると、形が壊れる。
     """
@@ -263,7 +282,7 @@ def merged(loops, near=1e-7):
             last = None
         for k, (p, q) in enumerate(zip(ends, ends[1:])):
             if last is None or k:                    # 交わる点から交わる点までは、内と外が変わらない
-                mx, my, e = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 2e-5 / max(size, 1e-9)
+                mx, my, e = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 3e-7 / max(size, 1e-9)
                 nx, ny = -(b[1] - a[1]) * e, (b[0] - a[0]) * e
                 last = bool(_turns(mx + nx, my + ny)), bool(_turns(mx - nx, my - ny))
             if last[0] != last[1] and _key(p) != _key(q):
@@ -291,7 +310,7 @@ def merged(loops, near=1e-7):
             if now == start:
                 break
         if now != start:
-            return loops                            # 閉じないときは、元のまま使う
+            return None
         loop = [p for p, q in zip(loop, loop[1:] + loop[:1]) if math.dist(p, q) > 1e-4]
         if len(loop) > 2 and abs(sum(p[0] * q[1] - p[1] * q[0] for p, q in zip(loop, loop[1:] + loop[:1]))) > 2e-5:
             out.append(loop)

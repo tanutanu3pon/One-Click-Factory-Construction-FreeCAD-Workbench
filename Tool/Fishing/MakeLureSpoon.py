@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 def _fit_width(poles, half_width, movable):
     """制御点で作る曲線は、制御点まで届かず細くなる。いちばん太い所が half_width になるまで、
@@ -115,8 +116,6 @@ class Tool_MakeLureSpoon:
 
     def Activated(self):
         lang = get_language()
-        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("LureSpoonDesign")
-
         d = LureSpoonDialog()
         if d.exec_() != QtWidgets.QDialog.Accepted: return
         vals = d.get_values()
@@ -129,6 +128,7 @@ class Tool_MakeLureSpoon:
         has_holes = vals["has_holes"]
         hole_r = vals["hole_r"]
 
+        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("LureSpoonDesign")
         with Progress.ProgressManager() as bar:
             bar.start(title=translate_text("スプーンルアー製造工場", lang), initial_text=translate_text("1. 流体力学シルエット（Top View）を計算中...", lang))
             
@@ -265,7 +265,7 @@ class Tool_MakeLureSpoon:
                     except Exception:
                         pass
 
-                final_shape = final_shape.removeSplitter()
+                final_shape = tidy(final_shape)
 
                 bar.update(95, translate_text("FreeCADへモデルを出力中...", lang))
                 

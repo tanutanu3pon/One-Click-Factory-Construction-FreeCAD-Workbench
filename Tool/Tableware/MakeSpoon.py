@@ -14,6 +14,7 @@ import Core.Cutlery as Cutlery
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 
 # 種類ごとの初めの寸法: 幅, 長さ, 深さ, 肉厚, 柄の長さ, 柄の幅, 柄の厚み
@@ -180,7 +181,7 @@ class Tool_MakeSpoon:
 
     def _safe_remove_splitter(self, shape):
         try:
-            cleaned = shape.removeSplitter()
+            cleaned = tidy(shape)
             if cleaned and not cleaned.isNull() and cleaned.Solids:
                 return cleaned
         except Exception:
@@ -455,8 +456,6 @@ class Tool_MakeSpoon:
 
     def Activated(self):
         lang = get_language()
-        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("SpoonDesign")
-
         main_win = FreeCADGui.getMainWindow()
         d_bowl = SpoonDialog(parent=main_win)
         if _exec_dialog(d_bowl) != QtWidgets.QDialog.Accepted:
@@ -468,6 +467,7 @@ class Tool_MakeSpoon:
             return
         vals_handle = d_handle.get_values()
 
+        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("SpoonDesign")
         if KINDS[vals_bowl["kind"]]:
             self._make_special(doc, vals_bowl, vals_handle)
             return

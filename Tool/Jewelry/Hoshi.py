@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language
+from Core.Tidy import tidy
 from Core.Undo import undo_step
 
 class Tool_Hoshi:
@@ -145,7 +146,7 @@ class Tool_Hoshi:
                 bar.update(85, translate_text("形状データをクリーニング中...", lang))
 
             bar.update(92, translate_text("不要な境界線を消去して最適化中...", lang))
-            star_solid = star_solid.removeSplitter()
+            star_solid = tidy(star_solid)
 
             bar.update(95, translate_text("FreeCADオブジェクトへ登録中...", lang))
             label = "Hoshi_Puffy" if is_puffy else "Hoshi_Sharp"

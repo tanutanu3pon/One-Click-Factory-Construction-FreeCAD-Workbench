@@ -65,7 +65,7 @@ class Tool_MakeRing:
 
     def create_correct_ring(self, size_num, type_idx, width, thickness, angle, lang):
         with Progress.ProgressManager() as bar:
-            bar.start(title=translate_text("リングモデル生成", lang), initial_text=translate_text("JIS規格の指輪サイズを計算中...", lang))
+            bar.start(title=translate_text("リングモデル生成", lang), initial_text=translate_text("指輪の号数を計算中...", lang))
 
             doc = FreeCAD.activeDocument() or FreeCAD.newDocument()
             

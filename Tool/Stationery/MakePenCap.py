@@ -53,6 +53,7 @@ def build(p, step=None):
         side = [(0, 0), (o, 0), (o, L - 0.8), (o - 0.8, L), (0, L)]
     ring = [vec(x, 0, z) for x, z in side]
     body = Part.Face(Part.makePolygon(ring + ring[:1])).revolve(vec(0, 0, 0), vec(0, 0, 1), 360)
+    body.rotate(vec(0, 0, 0), vec(0, 0, 1), 180)     # 回した面の継ぎ目の線を、クリップの反対側へ回す。重なると形が崩れる
     extra = []
     if p["clip"]:                                    # 先が下まで届くので、支えなしで印刷できる
         w, far = min(0.5 * p["outer"], 6.0), o + p["reach"]

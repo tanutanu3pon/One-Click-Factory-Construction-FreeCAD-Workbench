@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 class Tool_MakeCoaster:
     def GetResources(self):
@@ -209,7 +210,7 @@ class Tool_MakeCoaster:
                     final_shape = base_solid
 
                 bar.update(90, translate_text("不要なシーム線を消去して最適化中...", lang))
-                final_shape = final_shape.removeSplitter()
+                final_shape = tidy(final_shape)
 
                 label_name = "Coaster_" + ("Round" if shape_idx == 0 else "Square")
                 obj = doc.addObject("Part::Feature", label_name)

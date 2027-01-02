@@ -21,9 +21,10 @@ from Core.QtCompat import QtWidgets
 from Tool.Construction.MakePathRoad import edge_points, saved_profiles, selected_edges
 
 TITLES = {Track.JR: ("在来線の軌道", "Conventional Railway Track"), Track.PRIVATE: ("私鉄の軌道", "Private Railway Track"), Track.BULLET: ("新幹線の軌道", "Shinkansen Track"), Track.TRAM: ("路面電車の軌道", "Tram Track")}
-SAG = 4.0                                        # 曲線を短い直線で表すときのずれ（mm）
+SAG = 6.0                                        # 曲線を短い直線で表すときのずれ（mm）
 MOST = 1200                                      # 断面の数の上限
 TIES = 5000                                      # 枕木の数の上限
+PLAIN = 500                                      # 締結装置がこれより多いと、1か所を1つの立体にして軽くする
 HEAVY = 800                                      # これより多いと、重くなると知らせる
 LOOKS = {"rail": ("レール", "Rails", (0.45, 0.33, 0.27)), "ballast": ("道床（砂利）", "Ballast", (0.55, 0.52, 0.48)), "mortar": ("てん充層（CAモルタル）", "CA mortar layer", (0.35, 0.36, 0.38)),
          "base": ("路盤コンクリート", "Concrete base", (0.70, 0.70, 0.68)), "pave": ("舗装", "Pavement", (0.42, 0.43, 0.45)), "bed": ("枕木のまわりのコンクリート", "Concrete bed", (0.66, 0.66, 0.64)),
@@ -77,11 +78,11 @@ def paths_of(edges, v, shape):
 
 
 # ---------------------------------------------------------------- 立体
-def sweep(path, key, number, k, label):
-    """線に沿って伸びる部品"""
+def sweep(path, loops, k, label):
+    """線に沿って伸びる部品。loops は、path.places の所ごとの断面の輪郭"""
     wires = []
-    for place in path.places:
-        points = [FreeCAD.Vector(*(c * k for c in path.world(place, u, z))) for u, z in path.shape.parts(place[3])[key][number]]
+    for place, loop in zip(path.places, loops):
+        points = [FreeCAD.Vector(*(c * k for c in path.world(place, u, z))) for u, z in loop]
         wires.append(Part.Wire([Part.makeLine(a, b) for a, b in zip(points, points[1:] + points[:1])]))
     solid = Part.makeLoft(wires, True, True)
     if solid.Volume < 0:
@@ -107,13 +108,19 @@ def sleeper_shape(shape):
     return body.cut(dent.extrude(FreeCAD.Vector(2 * w, 0, 0)))
 
 
-def clip_shape(shape):
-    """1本の枕木（スラブでは1か所）の、左右の締結装置。上の面が Z = 0"""
+def clip_shape(shape, plain=False):
+    """1本の枕木（スラブでは1か所）の、左右の締結装置。上の面が Z = 0。plain は、板と金具を1つの立体にした軽い形"""
     parts = []
     thick, wide = (Track.PLATE, 200.0) if shape.kind == Track.SLAB else (Track.PAD, min(150.0, shape.top - 20))
     foot = shape.foot
     for s in (-1, 1):
         y = s * shape.centers / 2
+        if plain:
+            a, b, c, high = foot / 2 + 2, foot / 2 + 42, foot / 2 + 55, thick + 32
+            loop = [(-c, 0), (c, 0), (c, thick), (b, thick), (b, high), (a, high), (a, thick), (-a, thick), (-a, high), (-b, high), (-b, thick), (-c, thick)]
+            face = Part.Face(Part.makePolygon([FreeCAD.Vector(-wide / 2, y + u, z) for u, z in loop + loop[:1]]))
+            parts.append(face.extrude(FreeCAD.Vector(wide, 0, 0)))
+            continue
         parts.append(Part.makeBox(wide, foot + 110, thick, FreeCAD.Vector(-wide / 2, y - foot / 2 - 55, 0)))
         for e in (-1, 1):                               # 底の端を押さえる金具
             edge = y + e * foot / 2
@@ -135,6 +142,7 @@ def slab_shape(shape, long):
 
 def spread(shape, spots, k):
     """同じ形を、あちこちに置く。spots = [(原点, 進む向き, 左向き, 上向き), ...]"""
+    Kit.check_shape(shape, "")
     if k != 1.0:
         shape = shape.copy()
         shape.scale(k)
@@ -150,6 +158,7 @@ def build(paths, step=None):
     shape = paths[0].shape
     v, k, out = shape.v, shape.v["scale"], []
     wood = not Track.SLEEPERS[v["sleeper"]][6]
+    many = sum(len(p.slabs()) * 8 if shape.kind == Track.SLAB else len(p.sleepers()) for p in paths) * len(shape.sides) * 2
     for n, path in enumerate(paths):
         tail = f" {n + 1}" if len(paths) > 1 else ""
 
@@ -158,10 +167,14 @@ def build(paths, step=None):
             out.append(("Track_" + key.capitalize(), label + tail, made[0] if len(made) == 1 else Part.makeCompound(made), color))
             if step:
                 step(5 + 90 * (n + min(len(out) / (8 * (n + 1)), 1.0)) / len(paths))
-        cuts = shape.parts(0.0)
+        rows = [shape.parts(place[3]) for place in path.places]
+        cuts = rows[0]
+
+        def _sweep(key):
+            return [sweep(path, [row[key][i] for row in rows], k, _t(*LOOKS[key][:2])) for i in range(len(cuts[key]))]
         for key in ("soil", "base", "mortar", "ballast", "bed", "pave"):
             if key in cuts and (key not in ("pave", "bed") or v["pave"]):
-                _add(key, [sweep(path, key, i, k, _t(*LOOKS[key][:2])) for i in range(len(cuts[key]))])
+                _add(key, _sweep(key))
         if shape.kind == Track.SLAB:
             slabs = path.slabs()
             pitch = slabs[0][1]
@@ -175,8 +188,8 @@ def build(paths, step=None):
             holds = path.sleepers()
             _add("sleeper", spread(sleeper_shape(shape), [path.stand(s, d, shape.seat) for d in shape.sides for s in holds], k), "wood" if wood else None)
         if v["clips"]:
-            _add("clip", spread(clip_shape(shape), [path.stand(s, d, shape.seat) for d in shape.sides for s in holds], k))
-        _add("rail", [sweep(path, "rail", i, k, _t(*LOOKS["rail"][:2])) for i in range(len(cuts["rail"]))])
+            _add("clip", spread(clip_shape(shape, many > PLAIN), [path.stand(s, d, shape.seat) for d in shape.sides for s in holds], k))
+        _add("rail", _sweep("rail"))
     return out
 
 
@@ -385,6 +398,8 @@ class TrackDialog(Kit.KitDialog):
             notes.append(_t("数字の出どころは「使った基準」のページで見られます。", "See the Standards page for the source of each value."))
         if v["clips"] and q["fasteners"] > 2 * HEAVY:
             notes.append(_t("数が多いので、作るのに時間がかかります。締結装置を外すと軽くなります。", "This is a large model and takes time. Turning off the fasteners makes it lighter."))
+        elif v["clips"] and q["fasteners"] > PLAIN:
+            notes.append(_t("軌道が長いので、締結装置は軽い形で作ります。", "This is a long track, so the fasteners are made in a lighter form."))
         notes.append(notes_of(v, self.family)[0])
         return out, notes, True
 
@@ -439,7 +454,7 @@ def run(family):
     if not dlg.run() or not dlg.state:
         return
     paths, q = dlg.state
-    made = Kit.create(_t(*TITLES[family]), "Track", lambda step: build(paths, step))
+    made = Kit.create(_t(*TITLES[family]), "Track", lambda step: build(paths, step), True)
     if not made:
         return
     lines = [f"{a}: " + (f"{b:,}" if isinstance(b, int) else f"{b:,.1f}") + f" {c}" for a, b, c in amounts(q, paths[0].shape.v)]

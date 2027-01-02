@@ -15,6 +15,7 @@ import FreeCADGui
 import Part
 
 import Core.Masonry as Masonry
+import Core.Prism as Prism
 import Core.Progress as Progress
 import Core.RoadGeometry as RoadGeometry
 import Core.SheetFile as SheetFile
@@ -69,11 +70,7 @@ def plan(edges, v):
 
 # ---------------------------------------------------------------- 形
 def _loft(piece, shape, k):
-    wires = []
-    for ring in Masonry.ring(piece, shape):
-        points = [FreeCAD.Vector(*(c * k for c in p)) for p in ring]
-        wires.append(Part.makePolygon(points + points[:1]))
-    return Part.makeLoft(wires, True, True)
+    return Prism.solid(*Masonry.ring(piece, shape), k)
 
 
 def _solid(faces, k):
@@ -87,6 +84,14 @@ def _solid(faces, k):
     if shell.ShapeType != "Shell":
         shell = Part.makeShell(shell.Faces)
     return Part.makeSolid(shell)
+
+
+def _place(shape, spot, k):
+    """もとの形を、置く場所へ動かす。spot = (原点, 進む向き)"""
+    (x, y, z), u = spot
+    one = Part.makeCompound([shape])
+    one.Placement = FreeCAD.Placement(FreeCAD.Matrix(u[0], -u[1], 0, x * k, u[1], u[0], 0, y * k, 0, 0, 1, z * k, 0, 0, 0, 1))
+    return one
 
 
 def _tube(a, b, radius, k):
@@ -103,6 +108,7 @@ def build(rows, v, step=None):
     """部品ごとの形: [(名前, [形, ...], 色), ...]"""
     k, r = v["scale"], v["pipe"] / 2
     parts = {key: [] for key in ("face", "face2", "face3", "fill", "back", "foot", "gravel", "cap", "drain", "pipe")}
+    known = {}                                              # 同じ形の石・ブロックは、1つだけ作って使い回す
     total, done = max(1, sum(Masonry.many([p], v) for p in rows)), 0
     for pieces in rows:
         lines = Masonry.pipes(pieces, v)
@@ -119,8 +125,14 @@ def build(rows, v, step=None):
 
         stones = [[] for _ in pieces]
         if v["each"]:
-            for number, faces in Masonry.bodies(pieces, v):
-                shape = _hole(_solid(faces, k), number, [p for face in faces for p in face])
+            for number, faces, same in Masonry.bodies(pieces, v):
+                if same is None:
+                    shape = _solid(faces, k)
+                else:
+                    if same[0] not in known:
+                        known[same[0]] = _solid(same[1], k)
+                    shape = _place(known[same[0]], same[2], k)
+                shape = _hole(shape, number, [p for face in faces for p in face])
                 stones[number].append(shape)
                 tone = Masonry._dice("tone", done).choice(("face", "face2", "face3")) if v["stone"] else "face"
                 parts[tone].append(shape)
@@ -620,6 +632,9 @@ def create(rows, v):
                     view = getattr(obj, "ViewObject", None)
                     if view is not None:
                         view.ShapeColor = color
+                        view.LineWidth = 1
+                        if v["stone"] and v["each"] and name == parts[0][0]:
+                            view.DisplayMode = "Shaded"             # 石が多く、輪郭の線で真っ黒に見えるので、線を出さない
                     box.addObject(obj)
                 bar.update(95, _t("画面を更新しています...", "Updating the view..."))
                 doc.recompute()

@@ -190,8 +190,8 @@ class Tool_MakeLureCase:
                             drains.append(Part.makeBox(slit_lx, 2.4, wall + 4.0, FreeCAD.Vector(xs, yc - 1.2, -1.5)))
                     case_body = case_body.cut(Part.makeCompound(drains))
 
-                bar.update(78, translate_text("スナップ嵌合式の通気フタを生成中...", lang))
-                # 2. スナップ嵌合式の蓋（内インサートリブ＋指掛けツマミ＋通気窓）
+                bar.update(78, translate_text("差し込み式の通気フタを生成中...", lang))
+                # 2. 差し込み式の蓋（内インサートリブ＋指掛けツマミ＋通気窓）
                 clr = 0.25
                 lid_h = 8.0
                 lid_top = Part.makeBox(out_x, out_y, wall)
@@ -222,7 +222,7 @@ class Tool_MakeLureCase:
 
                 o_case = doc.addObject("Part::Feature", f"LureCase_Tray_{n_slots}Slot")
                 o_case.Shape = case_body
-                o_lid = doc.addObject("Part::Feature", "LureCase_SnapLid")
+                o_lid = doc.addObject("Part::Feature", "LureCase_Lid")
                 o_lid.Shape = lid
 
                 for o, col in ((o_case, (0.22, 0.34, 0.46)), (o_lid, (0.72, 0.80, 0.88))):

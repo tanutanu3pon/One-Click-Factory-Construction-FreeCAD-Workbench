@@ -336,6 +336,10 @@ class ModelPresenterDialog(TranslatedDialog):
         if _presenter_dialog_window is self:
             _presenter_dialog_window = None
 
+    def reject(self):                               # Esc キーでは closeEvent が呼ばれない
+        self.stop_and_cleanup()
+        super(ModelPresenterDialog, self).reject()
+
     def closeEvent(self, event):
         self.stop_and_cleanup()
         super(ModelPresenterDialog, self).closeEvent(event)

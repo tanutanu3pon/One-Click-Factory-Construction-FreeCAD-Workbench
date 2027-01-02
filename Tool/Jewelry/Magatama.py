@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language
+from Core.Tidy import tidy
 from Core.Undo import undo_step
 
 class Tool_Magatama:
@@ -131,7 +132,7 @@ class Tool_Magatama:
                 magatama_final = magatama_base
 
             bar.update(95, translate_text("シーム（結合線）を消去してツルツルに最適化中...", lang))
-            magatama_final = magatama_final.removeSplitter()
+            magatama_final = tidy(magatama_final)
 
             with undo_step(doc, "CreateMagatama"):
                 obj = doc.addObject("Part::Feature", label_prefix)

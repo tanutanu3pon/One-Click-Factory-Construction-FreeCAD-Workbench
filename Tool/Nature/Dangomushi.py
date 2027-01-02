@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 
 def _exec_dialog(dlg):
@@ -616,7 +617,7 @@ class Tool_MakeDangomushi:
                             lobes = self._build_pronotum_lobes(w_f, h_f, L_seg)
                             try:
                                 fused_p1 = seg_solid.multiFuse(lobes)
-                                cleaned_p1 = fused_p1.removeSplitter()
+                                cleaned_p1 = tidy(fused_p1)
                                 if cleaned_p1 and not cleaned_p1.isNull() and cleaned_p1.Solids:
                                     seg_solid = cleaned_p1
                                 else:

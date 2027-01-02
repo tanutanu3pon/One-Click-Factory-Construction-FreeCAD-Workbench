@@ -235,6 +235,7 @@ class SliceGCodeDialog(TranslatedDialog):
         self.doc_name = doc_name
         self.target_name = target_name
         self._orig_transparency = None
+        self._tidied = False
 
         self.setWindowTitle("建設3Dプリンタ・スライサー (ソリッド/サーフェス両対応)")
         if hasattr(QtCore.Qt, "WindowType"):
@@ -582,8 +583,12 @@ class SliceGCodeDialog(TranslatedDialog):
                 self.tool.remove_preview_object(doc)
                 self._restore_target_transparency()
 
-    def closeEvent(self, event):
+    def _tidy(self):
+        """閉じるときの後片付け。×でも Esc キーでも、1回だけ行う"""
         global _slice_dialog_window
+        if self._tidied:
+            return
+        self._tidied = True
         doc, _ = self._get_target_obj()
         # 「閉じた後もスライス経路をCAD上に残す」がOFFのときだけ削除する（デフォルトはONで保持）
         if not self.chk_keep_path.isChecked():
@@ -593,6 +598,13 @@ class SliceGCodeDialog(TranslatedDialog):
 
         if _slice_dialog_window is self:
             _slice_dialog_window = None
+
+    def reject(self):                               # Esc キーでは closeEvent が呼ばれない
+        self._tidy()
+        super(SliceGCodeDialog, self).reject()
+
+    def closeEvent(self, event):
+        self._tidy()
         super(SliceGCodeDialog, self).closeEvent(event)
 
 

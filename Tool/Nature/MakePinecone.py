@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text, resolve_icon_path
 from Core.Language import get_language, tr as _t
+from Core.Tidy import limits, settle, tidy, weld
 
 
 GOLDEN_ANGLE_DEG = 137.50776405003785
@@ -32,7 +33,7 @@ def _is_valid_solid(shape):
 
 def _safe_remove_splitter(shape):
     try:
-        cleaned = shape.removeSplitter()
+        cleaned = tidy(shape)
         if _is_valid_solid(cleaned):
             return cleaned
     except Exception:
@@ -47,6 +48,11 @@ def _fuse_solids_batched(core, scale_list, progress_cb=None, lang="日本語"):
     valid_scales = [s for s in scale_list if _is_valid_solid(s)]
     if not valid_scales:
         return core
+
+    # 0. 崩れのない形になるように、つなぐ。付かない鱗片が少しなら、付けずに進む
+    made, lost = weld(core, valid_scales, (lambda n, count: progress_cb(55 + int(32 * n / count), translate_text("鱗片を中央コアへ順次統合中...", lang))) if progress_cb else None)
+    if lost <= 0.1 * len(valid_scales):
+        return made
 
     # 1. まず一括 multiFuse を試行（最速）
     for tol in (1e-3, 1e-2):
@@ -211,7 +217,11 @@ class Tool_MakePinecone:
         pts.append(FreeCAD.Vector(0.0, 0.0, 0.0))
 
         face = Part.Face(Part.makePolygon(pts))
-        return face.revolve(FreeCAD.Vector(0.0, 0.0, 0.0), FreeCAD.Vector(0.0, 0.0, 1.0), 360.0)
+        core = face.revolve(FreeCAD.Vector(0.0, 0.0, 0.0), FreeCAD.Vector(0.0, 0.0, 1.0), 360.0)
+        core.rotate(FreeCAD.Vector(0.0, 0.0, 0.0), FreeCAD.Vector(0.0, 0.0, 1.0), 71.0)       # 継ぎ目の線を、1枚目の鱗片のまん中から外す
+        if core.Volume < 0:
+            core.reverse()
+        return core
 
     def _make_oct_wire(self, x, z_c, half_w, half_t):
         """鱗片の断面となる8角（角丸ひし形風）閉ポリゴンワイヤー"""
@@ -331,7 +341,8 @@ class Tool_MakePinecone:
                 if vals["flat_base"]:
                     bar.update(88, translate_text("底面をフラットに整えています...", lang))
                     bb_raw = cone_shape.BoundBox
-                    cut_z = bb_raw.ZMin + bb_raw.ZLength * 0.055
+                    z_low, z_top = limits(cone_shape)[2]
+                    cut_z = z_low + (z_top - z_low) * 0.055
                     cut_w = max(bb_raw.XLength, bb_raw.YLength) + 20.0
                     cut_h = max(5.0, (cut_z - bb_raw.ZMin) + 10.0)
                     bot_box = Part.makeBox(
@@ -347,22 +358,8 @@ class Tool_MakePinecone:
 
                 bar.update(94, translate_text("指定サイズへスケーリング・配置中...", lang))
                 target_h = max(10.0, float(vals["height"]))
-                bb = cone_shape.BoundBox
-                if bb.ZLength > 1e-6:
-                    sc = target_h / bb.ZLength
-                    if abs(sc - 1.0) > 1e-4:
-                        mat = FreeCAD.Matrix()
-                        mat.scale(sc, sc, sc)
-                        cone_shape = cone_shape.transformGeometry(mat)
-
-                bb2 = cone_shape.BoundBox
-                cone_shape.translate(
-                    FreeCAD.Vector(
-                        -0.5 * (bb2.XMin + bb2.XMax),
-                        -0.5 * (bb2.YMin + bb2.YMax),
-                        -bb2.ZMin,
-                    )
-                )
+                z_low, z_top = limits(cone_shape)[2]
+                cone_shape = settle(cone_shape, target_h / (z_top - z_low) if z_top - z_low > 1e-6 else 1.0)
 
                 colors = [
                     (0.54, 0.34, 0.18),  # ウォームブラウン

@@ -76,10 +76,6 @@ class Tool_MakeSHook:
 
     def Activated(self):
         lang = get_language()
-        doc = FreeCAD.activeDocument()
-        if not doc:
-            doc = FreeCAD.newDocument("SHookDesign")
-
         d = SHookDialog()
         if d.exec_() != QtWidgets.QDialog.Accepted: 
             return
@@ -94,6 +90,9 @@ class Tool_MakeSHook:
             QtWidgets.QMessageBox.warning(None, translate_text("エラー", lang), translate_text("本体の太さ(d)は、フックの直径よりも細くしてください。", lang))
             return
 
+        doc = FreeCAD.activeDocument()
+        if not doc:
+            doc = FreeCAD.newDocument("SHookDesign")
         doc.openTransaction("CreateSHook")
         try:
             with Progress.ProgressManager() as bar:

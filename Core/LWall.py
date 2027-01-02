@@ -137,9 +137,10 @@ def _runs(points, closed):
     return [pts[a:b + 1] for a, b in zip(cuts, cuts[1:])]
 
 
-def _split(run, block, equal):
+def _split(run, block, equal, corners=(False, False)):
     """1区間を block の長さで割る: ([点, ...], [そこから新しいブロックが始まるか, ...])
-    equal（現場打ち）なら等分して、曲線では 10 度ごとに細かく分ける。そうでなければ最後だけ短くする"""
+    equal（現場打ち）なら等分して、曲線では 10 度ごとに細かく分ける。そうでなければ1つだけ短くする。
+    短い物が角に来ると、底版の内側がつぶれるので、角のない側の端へ、両端が角（corners）ならまん中へ置く"""
     away = [0.0]
     for a, b in zip(run, run[1:]):
         away.append(away[-1] + math.dist(a[:2], b[:2]))
@@ -155,6 +156,9 @@ def _split(run, block, equal):
         marks = [block * i for i in range(n + 1)]
         if whole - marks[-1] > 50 or n == 0:
             marks.append(whole)
+            full = len(marks) - 2                                       # 短くない物の数
+            first = full if not corners[1] else full // 2 if corners[0] else 0
+            marks[first + 1:] = [whole - block * (full - j) for j in range(first, full + 1)]
         marks[-1] = whole
     if len(marks) > MAX_PIECES:
         raise WallError("many")
@@ -170,8 +174,9 @@ def _split(run, block, equal):
 def layout(points, closed, v):
     """線に沿って並べる。戻り値: [Piece, ...]。線は、たて壁の前面の下"""
     spots, runs = [], []
-    for run in _runs(points, closed):
-        cut, firsts = _split(run, v["block"], v["cast"])
+    parts = _runs(points, closed)
+    for number, run in enumerate(parts):
+        cut, firsts = _split(run, v["block"], v["cast"], (closed or number > 0, closed or number < len(parts) - 1))
         spots += cut if not spots else cut[1:]
         runs += firsts
     if len(runs) > MAX_PIECES:
@@ -219,9 +224,9 @@ def holes(piece, v):
     n = max(1, round(piece.length / v["hole_x"]))
     first = v["slab"] + v["hole_low"]
     out, z = [], first
-    normal = (piece.a.way[0] + piece.b.way[0], piece.a.way[1] + piece.b.way[1])
-    size = math.hypot(*normal)
-    normal = tuple(c / size for c in normal)
+    normal = (-piece.u[1], piece.u[0])                      # 壁に直角。継ぎ目の way は、角ではななめを向いている
+    if normal[0] * piece.a.way[0] + normal[1] * piece.a.way[1] < 0:
+        normal = (piece.u[1], -piece.u[0])
     while z <= tall - 200 or z == first:
         if z + v["hole"] / 2 < tall - 20:
             for i in range(n):
@@ -312,7 +317,9 @@ def stability(v, tall):
     middle = sum((a[0] + b[0]) * (a[0] * b[1] - b[0] * a[1]) for a, b in zip(shape, shape[1:] + shape[:1])) / (6 * size)
     down, moment = size * CONCRETE, size * CONCRETE * middle
     # 底版の上に乗る土
-    soil = [((toe + v["low"]) / 1000, v["slab"] / 1000), (base, v["slab"] / 1000), (base, h), ((toe + v["top"]) / 1000, h)]
+    s, a = v["slab"], v["haunch"] if v["kind"] != 1 else 0.0         # ハンチの所はコンクリートなので、土から除く
+    wall = v["low"] + (v["top"] - v["low"]) * a / (tall - s)
+    soil = [((toe + v["low"] + a) / 1000, s / 1000), (base, s / 1000), (base, h), ((toe + v["top"]) / 1000, h), ((toe + wall) / 1000, (s + a) / 1000)]
     mass = area(soil)
     if mass > 1e-9:
         x = sum((a[0] + b[0]) * (a[0] * b[1] - b[0] * a[1]) for a, b in zip(soil, soil[1:] + soil[:1])) / (6 * mass)

@@ -13,8 +13,7 @@ from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
-
-
+from Core.Tidy import tidy
 def _exec_dialog(dlg):
     """PySide2 / PySide6 両対応のモーダルダイアログ実行ヘルパー"""
     fn = getattr(dlg, "exec", None) or getattr(dlg, "exec_", None)
@@ -404,7 +403,7 @@ class Tool_MakeImpeller:
         base_vol = shape.Volume
         bb = shape.BoundBox
         try:
-            cleaned = self._ensure_positive_solid(shape.removeSplitter())
+            cleaned = self._ensure_positive_solid(tidy(shape))
             if self._is_valid_finite_solid(
                 cleaned,
                 min_vol=base_vol * 0.98,

@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 # 躯体の数がこれを超える場合は確認し、上限を超える場合は作成しない（画面が固まるのを防ぐ）
 CONFIRM_BLOCKS = 200
@@ -243,8 +244,6 @@ class Tool_MakeBoxCulvert:
 
     def Activated(self):
         lang = get_language()
-        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("BoxCulvertProject")
-
         d = BoxCulvertDialog(FreeCADGui.getMainWindow())
         if d.exec_() != QtWidgets.QDialog.Accepted: 
             return
@@ -257,6 +256,7 @@ class Tool_MakeBoxCulvert:
         joint_w = vals["joint_w"]
         total_l = vals["total_l"]
 
+        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("BoxCulvertProject")
         doc.openTransaction("CreateBoxCulvert")
         try:
             with Progress.ProgressManager() as bar:
@@ -310,7 +310,7 @@ class Tool_MakeBoxCulvert:
                     total_form_area_mm2 += solid_block.Area - section_area_mm2 * 2.0 - (iw + ts * 2.0) * curr_len
 
                     obj_conc = doc.addObject("Part::Feature", f"BoxCulvert_Block_{i+1}")
-                    obj_conc.Shape = solid_block.removeSplitter()
+                    obj_conc.Shape = tidy(solid_block)
                     obj_conc.ViewObject.ShapeColor = (0.75, 0.75, 0.78)
                     obj_conc.ViewObject.DisplayMode = "Shaded"
                     grp.addObject(obj_conc)
@@ -326,7 +326,7 @@ class Tool_MakeBoxCulvert:
                         total_joint_area_mm2 += section_area_mm2
 
                         obj_joint = doc.addObject("Part::Feature", f"BoxCulvert_Joint_{i+1}")
-                        obj_joint.Shape = solid_joint.removeSplitter()
+                        obj_joint.Shape = tidy(solid_joint)
                         obj_joint.ViewObject.ShapeColor = (0.15, 0.15, 0.15)  # 黒色
                         obj_joint.ViewObject.DisplayMode = "Shaded"
                         grp.addObject(obj_joint)
@@ -363,7 +363,7 @@ class Tool_MakeBoxCulvert:
                 f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#0055ff' size='5'><b>{conc_m3:,.2f} m3</b></font><br>"
                 f"<b>■ 黒色目地材 総設置面積:</b><br>"
                 f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#444444' size='4'><b>{joint_m2:,.2f} m2</b></font> ({num_blocks-1} 箇所)<br><br>"
-                f"<b>■ 必要型枠面積 (底面・頂版上面・底版の内側を除く):</b><br>"
+                f"<b>■ 必要型枠面積 (底面・頂版上面・底版の内側・両端の面を除く):</b><br>"
                 f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#00aa00' size='5'><b>{form_m2:,.2f} m2</b></font><br>"
                 f"&nbsp;&nbsp;・側壁の外側 : {form_side:,.2f} m2<br>"
                 f"&nbsp;&nbsp;・内空の側壁・頂版下面・ハンチ : {form_inner:,.2f} m2<br>",
@@ -374,7 +374,7 @@ class Tool_MakeBoxCulvert:
                 f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#0055ff' size='5'><b>{conc_m3:,.2f} m3</b></font><br>"
                 f"<b>■ Joint Filler Area:</b><br>"
                 f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#444444' size='4'><b>{joint_m2:,.2f} m2</b></font> ({num_blocks-1} Places)<br><br>"
-                f"<b>■ Formwork Surface Area (underside, top surface and inside floor excluded):</b><br>"
+                f"<b>■ Formwork Surface Area (underside, top surface, inside floor and end faces excluded):</b><br>"
                 f"&nbsp;&nbsp;&nbsp;&nbsp;<font color='#00aa00' size='5'><b>{form_m2:,.2f} m2</b></font><br>"
                 f"&nbsp;&nbsp;・Outer walls : {form_side:,.2f} m2<br>"
                 f"&nbsp;&nbsp;・Inner walls, ceiling and haunches : {form_inner:,.2f} m2<br>")

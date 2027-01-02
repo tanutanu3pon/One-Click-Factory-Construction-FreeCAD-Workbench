@@ -14,6 +14,7 @@ import Part
 import Core.Progress as Progress
 import Core.RoadGeometry as RoadGeometry
 import Core.RoadProfile as RoadProfile
+import Core.TextShape as TextShape
 from Core.Controller import TranslatedDialog
 from Core.Language import get_language, tr as _t
 from Core.QtCompat import QtCore, QtWidgets
@@ -281,31 +282,13 @@ class Letters:
     """測点の文字を、水平な面で作る。同じ文字は使い回す"""
 
     def __init__(self, height):
-        base = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-        self.folder = os.path.join(base, "fonts", "Roboto") + os.sep
-        self.size, self.made = height, {}
-        sample = self._wires("0")[0]
-        self.size = height * height / Part.makeCompound(sample).BoundBox.YLength     # 数字の高さを height にする
+        tall = Part.makeCompound(TextShape.Writer(height).write("0")).BoundBox.YLength
+        self.writer = TextShape.Writer(height * height / tall)          # 数字の高さを height にする
         self.middle = height / 2
-
-    def _wires(self, text):
-        return Part.makeWireString(text, self.folder, "Roboto-Bold.ttf", self.size, 0.0)
 
     def write(self, text, place, heading):
         """place = 文字列の右端の中央。heading = 文字の並ぶ向き（ラジアン）"""
-        faces = []
-        for letter, wires in zip(text, self._wires(text)):
-            if not wires:
-                continue
-            left = Part.makeCompound(wires).BoundBox.XMin
-            if letter not in self.made:
-                face = Part.Face(wires[0]) if len(wires) == 1 else Part.makeFace(wires, "Part::FaceMakerBullseye")
-                self.made[letter] = (face, left)
-            face, start = self.made[letter]
-            face = face.copy()
-            face.translate(FreeCAD.Vector(left - start, 0, 0))
-            faces.append(face)
-        shape = Part.makeCompound(faces)
+        shape = Part.makeCompound(self.writer.write(text))
         shape.translate(FreeCAD.Vector(-shape.BoundBox.XMax, -self.middle, 0))
         turn = FreeCAD.Placement(FreeCAD.Vector(*place), FreeCAD.Rotation(FreeCAD.Vector(0, 0, 1), math.degrees(heading)))
         shape.Placement = turn.multiply(shape.Placement)

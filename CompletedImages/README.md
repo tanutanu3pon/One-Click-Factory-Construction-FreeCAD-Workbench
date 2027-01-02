@@ -178,10 +178,8 @@ Pictures of all 338 tools. Each shape was drawn by calculating it from the progr
 |:---:|:---:|:---:|
 | ![Weight](Utility/Weight.jpg) | ![ModelPresenter](Utility/ModelPresenter.jpg) | ![MakeRuler](Utility/MakeRuler.jpg) |
 | **重量・コスト計算**<br>Weight & Cost Calculator | **3Dモデル演出プレゼンター**<br>3D Model Presenter | **定規・三角スケールの作成**<br>Ruler & Triangular Scale Maker |
-| ![MakeSlopeRuler](Utility/MakeSlopeRuler.jpg) | ![MakeProtractor](Utility/MakeProtractor.jpg) | ![MeasureArea](Utility/MeasureArea.jpg) |
-| **勾配定規作成**<br>Slope Ruler | **分度器作成**<br>Protractor | **現場の面積を計算**<br>Site Area |
-| ![PhotoScan](Utility/PhotoScan.jpg) |  |  |
-| **写真から3Dスキャン**<br>Photo to 3D Scan |  |  |
+| ![MakeSlopeRuler](Utility/MakeSlopeRuler.jpg) | ![MakeProtractor](Utility/MakeProtractor.jpg) | ![PhotoScan](Utility/PhotoScan.jpg) |
+| **勾配定規作成**<br>Slope Ruler | **分度器作成**<br>Protractor | **写真から3Dスキャン**<br>Photo to 3D Scan |
 
 ## 工具 / Hand Tools
 
@@ -340,10 +338,10 @@ Pictures of all 338 tools. Each shape was drawn by calculating it from the progr
 |:---:|:---:|:---:|
 | ![CalcWall](Construction/CalcWall.jpg) | ![CalcRoadProfile](Construction/CalcRoadProfile.jpg) | ![CalcThrustBlock](Construction/CalcThrustBlock.jpg) |
 | **擁壁の数量計算**<br>Retaining Wall Quantities | **道路の高さを計算（縦断計画）**<br>Road Heights (Vertical Profile) | **スラストブロックの計算（上水の配管）**<br>Thrust Block Design (Water Mains) |
-| ![CalcThrustVertical](Construction/CalcThrustVertical.jpg) | ![SurveySetout](Construction/SurveySetout.jpg) | ![CalcBatterBoard](Construction/CalcBatterBoard.jpg) |
-| **スラストブロックの計算（縦の曲がり・伏せ越し）**<br>Thrust Block Design (Vertical Bends) | **光波測距儀の距離と夾角の計算**<br>Total Station Setout: Distances and Angles | **丁張りを計算**<br>Batter Boards |
-| ![CalcSandCone](Construction/CalcSandCone.jpg) | ![CalcAggregateWater](Construction/CalcAggregateWater.jpg) |  |
-| **砂置換法の計算（土の密度・締固め度）**<br>Sand Replacement Test (Soil Density) | **骨材の水分の計算（フライパン法）**<br>Aggregate Moisture (Pan Drying) |  |
+| ![CalcThrustVertical](Construction/CalcThrustVertical.jpg) | ![SurveySetout](Construction/SurveySetout.jpg) | ![MeasureArea](Construction/MeasureArea.jpg) |
+| **スラストブロックの計算（縦の曲がり・伏せ越し）**<br>Thrust Block Design (Vertical Bends) | **光波測距儀の距離と夾角の計算**<br>Total Station Setout: Distances and Angles | **現場の面積を計算**<br>Site Area |
+| ![CalcBatterBoard](Construction/CalcBatterBoard.jpg) | ![CalcSandCone](Construction/CalcSandCone.jpg) | ![CalcAggregateWater](Construction/CalcAggregateWater.jpg) |
+| **丁張りを計算**<br>Batter Boards | **砂置換法の計算（土の密度・締固め度）**<br>Sand Replacement Test (Soil Density) | **骨材の水分の計算（フライパン法）**<br>Aggregate Moisture (Pan Drying) |
 
 ## 道路 / Roads
 

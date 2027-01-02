@@ -478,6 +478,11 @@ class TunnelDialog(Kit.KitDialog):
         self.lbl_rules.setText("")
         try:
             plan = Tunnel.Plan(v)
+            if v["auto"]:                               # 灰色の欄にも、決めた大きさを出す
+                for box, size in ((self.spin_wide, plan.shape.wide), (self.spin_tall, plan.shape.tall)):
+                    box.blockSignals(True)
+                    box.setValue(size)
+                    box.blockSignals(False)
             lines = routes(self.edges, v, plan)
         except Tunnel.TunnelError as e:
             return [], ["<b>" + why(e) + "</b>"], False

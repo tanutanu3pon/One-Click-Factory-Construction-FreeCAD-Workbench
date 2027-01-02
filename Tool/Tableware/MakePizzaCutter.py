@@ -14,6 +14,7 @@ import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
 from Core.Parts import begin_parts, bundle_parts
+from Core.Tidy import tidy
 
 _pizza_anim_window = None
 
@@ -117,6 +118,10 @@ class PizzaAnimControlDialog(TranslatedDialog):
                 self.timer.stop()
         if _pizza_anim_window is self:
             _pizza_anim_window = None
+
+    def reject(self):                               # Esc キーでは closeEvent が呼ばれない
+        self.stop_and_cleanup()
+        super(PizzaAnimControlDialog, self).reject()
 
     def closeEvent(self, event):
         self.stop_and_cleanup()
@@ -451,13 +456,13 @@ class Tool_MakePizzaCutter:
 
                 # 1. 本体フレーム
                 obj_frame = doc.addObject("Part::Feature", "PizzaCutter_BodyFrame")
-                obj_frame.Shape = frame_body_solid.removeSplitter()
+                obj_frame.Shape = tidy(frame_body_solid)
                 obj_frame.ViewObject.ShapeColor = (0.80, 0.65, 0.45)
                 obj_frame.ViewObject.DisplayMode = "Shaded"
 
                 # 2. 回転刃
                 obj_blade = doc.addObject("Part::Feature", "PizzaCutter_BladeWheel")
-                obj_blade.Shape = blade_shape.removeSplitter()
+                obj_blade.Shape = tidy(blade_shape)
                 obj_blade.ViewObject.ShapeColor = (0.90, 0.90, 0.95)
                 obj_blade.ViewObject.DisplayMode = "Shaded"
                 if hasattr(obj_blade.ViewObject, "Shininess"):
@@ -465,19 +470,19 @@ class Tool_MakePizzaCutter:
 
                 # 3. 独立ワッシャー (厚み3mm)
                 obj_washer = doc.addObject("Part::Feature", "PizzaCutter_Washer_3mm")
-                obj_washer.Shape = washer_shape.removeSplitter()
+                obj_washer.Shape = tidy(washer_shape)
                 obj_washer.ViewObject.ShapeColor = (0.95, 0.25, 0.15)
                 obj_washer.ViewObject.DisplayMode = "Shaded"
 
                 # 4. 片側ヘッド付き貫通軸ピン
                 obj_pin = doc.addObject("Part::Feature", "PizzaCutter_RetainingPin")
-                obj_pin.Shape = pin_solid.removeSplitter()
+                obj_pin.Shape = tidy(pin_solid)
                 obj_pin.ViewObject.ShapeColor = (0.30, 0.35, 0.40)
                 obj_pin.ViewObject.DisplayMode = "Shaded"
 
                 # 5. 抜け止め固定キャップ
                 obj_cap = doc.addObject("Part::Feature", "PizzaCutter_RetainingCap")
-                obj_cap.Shape = retainer_cap_shape.removeSplitter()
+                obj_cap.Shape = tidy(retainer_cap_shape)
                 obj_cap.ViewObject.ShapeColor = (0.22, 0.26, 0.32)
                 obj_cap.ViewObject.DisplayMode = "Shaded"
 

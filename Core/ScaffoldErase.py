@@ -118,7 +118,8 @@ class Eraser(QtWidgets.QDialog):
     def __init__(self, box, show_list, parent=None):
         super(Eraser, self).__init__(parent, QtCore.Qt.Tool)
         self.doc, self.box, self.show_list = box.Document.Name, box.Name, show_list
-        self.view, self.calls, self.clicks, self.quiet, self.done = None, [], {}, 0.0, 0
+        # 消した数を done という名前にしない。Qt の、窓を閉じる命令と同じ名前なので、窓が閉じなくなる
+        self.view, self.calls, self.clicks, self.quiet, self.erased = None, [], {}, 0.0, 0
         self.setWindowTitle(_t("足場の部材を消す", "Erase Scaffold Parts"))
         layout = QtWidgets.QVBoxLayout(self)
         guide = QtWidgets.QLabel(_t(
@@ -167,8 +168,9 @@ class Eraser(QtWidgets.QDialog):
         self.stop()
         super(Eraser, self).closeEvent(event)
 
-    def reject(self):                               # Esc キー
-        self.close()
+    def reject(self):                               # Esc キーと、窓を閉じるとき。ここで close を呼ぶと、窓が閉じなくなる
+        self.stop()
+        super(Eraser, self).reject()
 
     def stop(self):
         global _active
@@ -248,9 +250,9 @@ class Eraser(QtWidgets.QDialog):
             gui.resetEdit()                         # 2回クリックで、FreeCAD の移動の操作が始まっていたら閉じる
         FreeCADGui.Selection.clearSelection()
         known = erase(obj, index)
-        self.done += 1
+        self.erased += 1
         self.buttons[0].setEnabled(True)
-        text = _t(f"「{label}」を1つ消しました（合計 {self.done} 個）。", f"Erased one of \"{label}\" ({self.done} in total).")
+        text = _t(f"「{label}」を1つ消しました（合計 {self.erased} 個）。", f"Erased one of \"{label}\" ({self.erased} in total).")
         if not known:
             text += _t("<br>前の版で建てた足場なので、数量は変わりません。", "<br>This scaffold was made with an older version, so the quantities do not change.")
         self.say(text)
@@ -262,15 +264,15 @@ class Eraser(QtWidgets.QDialog):
             self.close()
             return
         names = list(getattr(doc, "UndoNames", None) or [])
-        if not self.done or not names or names[0] != STEP:
+        if not self.erased or not names or names[0] != STEP:
             self.say(_t("あとから別の操作をしたので、ここからは戻せません。FreeCADの「元に戻す」を使ってください。",
                         "Something else was done after that. Use Undo in FreeCAD instead."), True)
             return
         doc.undo()
         doc.recompute()
-        self.done -= 1
-        self.buttons[0].setEnabled(self.done > 0)
-        self.say(_t(f"1つ戻しました（消した部材 {self.done} 個）。", f"One part restored ({self.done} erased)."))
+        self.erased -= 1
+        self.buttons[0].setEnabled(self.erased > 0)
+        self.say(_t(f"1つ戻しました（消した部材 {self.erased} 個）。", f"One part restored ({self.erased} erased)."))
 
     def quantities(self):
         doc = self._document()

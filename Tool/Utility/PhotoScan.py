@@ -726,10 +726,17 @@ class PhotoScanDialog(TranslatedDialog):
         obj.Shape = solid
         obj.Label = _t("写真スキャン_ソリッド", "Photo_Scan_Solid")
 
-    def closeEvent(self, event):
+    def _forget(self):
         global _window
         if _window is self:
             _window = None
+
+    def reject(self):                               # Esc キーでは closeEvent が呼ばれない
+        self._forget()
+        super(PhotoScanDialog, self).reject()
+
+    def closeEvent(self, event):
+        self._forget()
         super(PhotoScanDialog, self).closeEvent(event)
 
 

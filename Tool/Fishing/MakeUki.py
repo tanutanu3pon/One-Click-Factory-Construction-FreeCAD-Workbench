@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 
 def _fit_width(poles, half_width, movable):
@@ -476,7 +477,7 @@ class Tool_MakeUki:
                 # 4. 最適化と仕上げ
                 # ---------------------------------------------------------
                 bar.update(92, translate_text("4. 表面を綺麗に最適化中...", lang))
-                final_shape = uki_body.removeSplitter()
+                final_shape = tidy(uki_body)
 
                 type_names = ["Bullet", "Stick", "Ball", "Standing"]
                 obj = doc.addObject("Part::Feature", f"Uki_{type_names[type_idx]}")

@@ -13,6 +13,7 @@ import Core.Cutlery as Cutlery
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 
 # 種類ごとの初めの寸法: 幅, 長さ, 厚み, 歯の数, 切り込みの深さ, 柄の長さ, 柄の幅, 柄の厚み, 先の反り
@@ -212,8 +213,6 @@ class Tool_MakeFork:
 
     def Activated(self):
         lang = get_language()
-        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("ForkDesign")
-
         d_head = ForkHeadDialog()
         if d_head.exec_() != QtWidgets.QDialog.Accepted: return
         v_head = d_head.get_values()
@@ -222,6 +221,7 @@ class Tool_MakeFork:
         if d_handle.exec_() != QtWidgets.QDialog.Accepted: return
         v_handle = d_handle.get_values()
 
+        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("ForkDesign")
         if KINDS[v_head["kind"]]:
             self._make_special(doc, v_head, v_handle)
             return
@@ -397,7 +397,7 @@ class Tool_MakeFork:
                     except Exception as e:
                         FreeCAD.Console.PrintWarning(f"Fillet skipped: {str(e)}\n")
 
-                final_shape = final_shape.removeSplitter()
+                final_shape = tidy(final_shape)
 
                 bar.update(95, translate_text("FreeCADへモデルを出力中...", lang))
 

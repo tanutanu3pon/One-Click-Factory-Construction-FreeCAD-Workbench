@@ -5,7 +5,9 @@
 # Core/Controller.py
 import os
 import re
+import sys
 import importlib
+import importlib.util
 import FreeCAD
 import FreeCADGui
 
@@ -307,7 +309,6 @@ RING_CATEGORIES = [
             {"module": "MakeRuler", "id": "Ring_MakeRuler"},
             {"module": "MakeSlopeRuler", "id": "Ring_MakeSlopeRuler"},
             {"module": "MakeProtractor", "id": "Ring_MakeProtractor"},
-            {"module": "MeasureArea", "id": "Ring_MeasureArea"},
             {"module": "PhotoScan", "id": "Ring_PhotoScan"},
         ],
     },
@@ -576,6 +577,7 @@ CONSTRUCTION_CATEGORIES = [
             {"module": "CalcThrustBlock", "id": "Construction_CalcThrustBlock"},
             {"module": "CalcThrustVertical", "id": "Construction_CalcThrustVertical"},
             {"module": "SurveySetout", "id": "Construction_SurveySetout"},
+            {"module": "MeasureArea", "id": "Construction_MeasureArea"},
             {"module": "CalcBatterBoard", "id": "Construction_CalcBatterBoard"},
             {"module": "CalcSandCone", "id": "Construction_CalcSandCone"},
             {"module": "CalcAggregateWater", "id": "Construction_CalcAggregateWater"},
@@ -1335,6 +1337,17 @@ def register_workbench(base_path):
                     info = cat_map[cid]
                     sub_label = info["cmd_obj"].get_label()
                     self.appendMenu(["&Construction", sub_label], info["child_ids"])
+            check = os.path.join(base_path, "DoNotUpload", "SelfCheck.py")
+            if os.path.isfile(check):                       # 開発者用の点検。配布する物には、このフォルダを入れない
+                try:
+                    spec = importlib.util.spec_from_file_location("ring_selfcheck", check)
+                    module = importlib.util.module_from_spec(spec)
+                    sys.modules["ring_selfcheck"] = module
+                    spec.loader.exec_module(module)
+                    self.appendToolbar("Construction Check", ["Construction_SelfCheck"])
+                    self.appendMenu("&Construction", ["Construction_SelfCheck"])
+                except Exception as e:
+                    FreeCAD.Console.PrintWarning(f"[ClickFactory] SelfCheck: {e}\n")
 
         def Activated(self):
             cat_map = getattr(self, "_category_map", None)

@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text, resolve_icon_path
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 
 GOLDEN_ANGLE_RAD = math.radians(137.50776405003785)
@@ -45,7 +46,7 @@ def _ensure_positive_solid(shape):
 
 def _safe_remove_splitter(shape):
     try:
-        cleaned = shape.removeSplitter()
+        cleaned = tidy(shape)
         if _is_valid_solid(cleaned):
             return cleaned
     except Exception:

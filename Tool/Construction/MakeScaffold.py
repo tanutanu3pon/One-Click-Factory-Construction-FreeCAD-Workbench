@@ -117,8 +117,8 @@ def make_parts(item, k, step=None, clamps=True):
 
 
 def make_dimensions(items, k):
-    """幅・延長・高さの寸法線を、線と文字の面で作る"""
-    V, shapes = FreeCAD.Vector, []
+    """幅・延長・高さの寸法線を作る。戻り値: (線の形, 文字の形。文字がなければ None)"""
+    V, shapes, written = FreeCAD.Vector, [], []
     tall = min(450.0, max(180.0, max(max(s.length, s.top) for s in items) / 60))        # 文字の高さ
     writer = TextShape.Writer(tall * k)
     for item in items:
@@ -146,8 +146,8 @@ def make_dimensions(items, k):
             face = right.cross(up)
             word.Placement = FreeCAD.Placement(FreeCAD.Matrix(right.x, up.x, face.x, start.x * k, right.y, up.y, face.y, start.y * k,
                                                               right.z, up.z, face.z, start.z * k, 0, 0, 0, 1))
-            shapes.append(word)
-    return Part.makeCompound(shapes)
+            written.append(word)
+    return Part.makeCompound(shapes), Part.makeCompound(written) if written else None
 
 
 # ---------------------------------------------------------------- 数量
@@ -447,7 +447,7 @@ class ScaffoldDialog(TranslatedDialog):
             _t("線の手前で止める", "Stop before the end"), _t("線より長く出す", "Run past the end")])
         _title(_t("付ける物", "Options"))
         self.spin_stairs = _spin(_t("階段の数（0で付けない）:", "Number of stairs (0 = none):"), 1, 0, 50, 1, _t(" か所", ""))
-        self.spin_stairs.setToolTip(_t("足場の全体に、同じくらいの間隔で割り付けます。線が何本かあるときは、1本ごとの数です。\n段ごとに、となりのスパンへ移って折り返します。", "Spread evenly along the scaffold. With several lines, this is the number for each line.\nThe flights alternate between two neighbouring bays."))
+        self.spin_stairs.setToolTip(_t("足場の全体に、同じくらいの間隔で割り付けます。線が何本かあるときは、1本ごとの数です。\n段ごとに、となりのスパンへ移って折り返します。頭をぶつけないように、外側と建物側も1段ごとに入れ替えます。", "Spread evenly along the scaffold. With several lines, this is the number for each line.\nThe flights alternate between two neighbouring bays, and between the outer side and the wall side for headroom."))
         self.chk_ties_first = _check(_t("壁つなぎを付ける（間隔は「壁つなぎ・控え」のページ）", "Add wall ties (spacing is on the Ties and struts page)"))
         self.chk_asagao_first = _check(_t("アサガオ（防護棚）を付ける（高さは「アサガオ」のページ）", "Add catch fans (height is on the Catch fans page)"), False)
         self.chk_locks = _check(_t("上下の建枠をつなぐ連結金具（ブーメラン・アームロック）を付ける", "Add arm locks between upper and lower frames"))
@@ -779,16 +779,22 @@ class Tool_MakeScaffold:
                                 view.DisplayMode = "Shaded"
                             box.addObject(obj)
                     if v["dims"]:
-                        obj = doc.addObject("Part::Feature", "Scaffold_Dimensions")
-                        obj.Shape = make_dimensions(items, v["scale"])
-                        obj.Label = _t("寸法線", "Dimensions")
-                        obj.addProperty("App::PropertyBool", "ScaffoldNote", "Quantities")
-                        obj.setEditorMode("ScaffoldNote", 2)
-                        view = getattr(obj, "ViewObject", None)
-                        if view is not None:
-                            view.ShapeColor = view.LineColor = (0.05, 0.10, 0.35)
-                            view.LineWidth = 2
-                        box.addObject(obj)
+                        names = (("Scaffold_Dimensions", _t("寸法線", "Dimensions")), ("Scaffold_DimensionText", _t("寸法の文字", "Dimension text")))
+                        for (name, label), shape in zip(names, make_dimensions(items, v["scale"])):
+                            if shape is None:
+                                continue
+                            obj = doc.addObject("Part::Feature", name)
+                            obj.Shape = shape
+                            obj.Label = label
+                            obj.addProperty("App::PropertyBool", "ScaffoldNote", "Quantities")
+                            obj.setEditorMode("ScaffoldNote", 2)
+                            view = getattr(obj, "ViewObject", None)
+                            if view is not None:
+                                view.ShapeColor = view.LineColor = (0.05, 0.10, 0.35)
+                                view.LineWidth = 2
+                                if name == "Scaffold_DimensionText":
+                                    view.DisplayMode = "Shaded"         # 文字の輪郭の線を出すと、遠くから見たときに黒くつぶれる
+                            box.addObject(obj)
                     bar.update(95, _t("画面を更新しています...", "Updating the view..."))
                     doc.recompute()
         except Exception as e:

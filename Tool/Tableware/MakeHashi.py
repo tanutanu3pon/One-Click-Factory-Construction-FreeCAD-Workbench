@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 class Tool_MakeHashi:
     def GetResources(self):
@@ -155,7 +156,7 @@ class Tool_MakeHashi:
 
                 bar.update(85, translate_text("パーツを複合化中...", lang))
                 pair_shape = Part.makeCompound([hashi_left, hashi_right])
-                pair_shape = pair_shape.removeSplitter()
+                pair_shape = tidy(pair_shape)
 
                 label_names = ["Hashi_Square", "Hashi_Round", "Hashi_Octagonal", "Hashi_Modern"]
                 obj = doc.addObject("Part::Feature", label_names[type_idx])

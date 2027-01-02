@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 class Tool_MakeHashioki:
     def GetResources(self):
@@ -235,7 +236,7 @@ class Tool_MakeHashioki:
                     color = (0.95, 0.95, 0.98)
 
                 bar.update(90, translate_text("不要なシーム線を消去して最適化中...", lang))
-                shape = shape.removeSplitter()
+                shape = tidy(shape)
 
                 obj = doc.addObject("Part::Feature", label_name)
                 obj.Shape = shape

@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 class SlimeDialog(TranslatedDialog):
     """3Dスライム製造工場の設計ダイアログ"""
@@ -75,8 +76,6 @@ class Tool_MakeSlime:
 
     def Activated(self):
         lang = get_language()
-        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("SlimeDesign")
-
         d = SlimeDialog()
         if d.exec_() != QtWidgets.QDialog.Accepted: return
         vals = d.get_values()
@@ -86,6 +85,7 @@ class Tool_MakeSlime:
         has_face = vals["has_face"]
         color_idx = vals["color_idx"]
 
+        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("SlimeDesign")
         with Progress.ProgressManager() as bar:
             bar.start(title=translate_text("3Dスライム製造工場", lang), initial_text=translate_text("1. スライムのシルエット曲線を計算中...", lang))
             
@@ -192,7 +192,7 @@ class Tool_MakeSlime:
                 # 3. 仕上げとカラー設定
                 # ---------------------------------------------------------
                 bar.update(90, translate_text("3. 仕上げ処理中...", lang))
-                final_shape = final_shape.removeSplitter()
+                final_shape = tidy(final_shape)
 
                 obj = doc.addObject("Part::Feature", "Slime_Model")
                 obj.Shape = final_shape

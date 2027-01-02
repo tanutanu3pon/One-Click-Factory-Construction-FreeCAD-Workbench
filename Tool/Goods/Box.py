@@ -13,6 +13,7 @@ import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
 from Core.Parts import begin_parts, bundle_parts
+from Core.Tidy import tidy
 
 
 def _exec_dialog(dlg):
@@ -304,7 +305,7 @@ class Tool_MakeBox:
                                 pass
 
                 obj_box = doc.addObject("Part::Feature", "PerfectBox")
-                obj_box.Shape = box_shape.removeSplitter()
+                obj_box.Shape = tidy(box_shape)
                 obj_box.ViewObject.ShapeColor = (0.8, 0.8, 0.8)
 
                 if lid_needed:
@@ -324,7 +325,7 @@ class Tool_MakeBox:
                     full_lid_shape.translate(FreeCAD.Vector(0, 0, outer_h + 15.0))
 
                     obj_lid = doc.addObject("Part::Feature", "PerfectBox_Lid")
-                    obj_lid.Shape = full_lid_shape.removeSplitter()
+                    obj_lid.Shape = tidy(full_lid_shape)
                     obj_lid.ViewObject.ShapeColor = (0.2, 0.6, 0.8)
 
                 bundle_parts(doc, "隙間にはまる箱")

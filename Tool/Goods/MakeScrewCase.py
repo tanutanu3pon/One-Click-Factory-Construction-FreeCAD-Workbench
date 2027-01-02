@@ -14,6 +14,7 @@ import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
 from Core.Parts import begin_parts, bundle_parts
+from Core.Tidy import tidy
 
 
 def _exec_dialog(dlg):
@@ -126,7 +127,7 @@ class Tool_MakeScrewCase:
 
     def _safe_remove_splitter(self, shape):
         try:
-            cleaned = shape.removeSplitter()
+            cleaned = tidy(shape)
             if cleaned and not cleaned.isNull() and cleaned.Solids:
                 return cleaned
         except Exception:

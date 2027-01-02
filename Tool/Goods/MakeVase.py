@@ -135,8 +135,6 @@ class Tool_MakeVase:
 
     def Activated(self):
         lang = get_language()
-        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("SpiralVaseDesign")
-
         d = VaseDialog(FreeCADGui.getMainWindow())
         if d.exec_() != QtWidgets.QDialog.Accepted: 
             return
@@ -154,6 +152,7 @@ class Tool_MakeVase:
             QtWidgets.QMessageBox.warning(None, translate_text("エラー", lang), translate_text("肉厚が半径に対して厚すぎます。", lang))
             return
 
+        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("SpiralVaseDesign")
         with Progress.ProgressManager() as bar:
             bar.start(title=translate_text("スパイラル壺工場", lang), initial_text=translate_text("ステップ1: 壺本体を生成中...", lang))
             

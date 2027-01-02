@@ -29,7 +29,7 @@ def one(p):
     stem = Kit.hook_ring(p["r2"], max(1.2, p["wall"] * 0.7), p["open"], p["high"], 180.0).translated(vec(p["far"], 0, 0))
     a, b = p["r1"] + p["wall"] * 0.5, p["far"] - p["r2"] - p["wall"] * 0.35
     web = Part.makeBox(b - a, min(p["r1"], p["r2"]) * 1.0, p["high"], vec(a, -min(p["r1"], p["r2"]) * 0.5, 0))
-    return Kit.carve(Kit.join(pole, [stem, web]), [Part.makeCylinder(p["r1"], p["high"] + 2, vec(0, 0, -1)), Part.makeCylinder(p["r2"], p["high"] + 2, vec(p["far"], 0, -1))])
+    return Kit.join(pole, [stem, web])               # つなぎの板は輪の肉の中で止まるので、輪の内側を切り直さない（同じ面をもう一度切ると、薄いくずが残る）
 
 
 def build(p, step=None):

@@ -9,6 +9,7 @@
 カントは、左へ曲がる所が +。内側のレールの高さはそのままで、外側のレールを上げる。
 """
 import bisect
+import functools
 import math
 
 import Core.RoadGeometry as RoadGeometry
@@ -65,6 +66,7 @@ def area(loop):
     return abs(total), first / total if total else 0.0
 
 
+@functools.lru_cache(maxsize=None)
 def rail_section(key):
     """レールの断面 [(横, 上の面からの高さ), ...]。簡単な折れ線にして、断面積が本物と同じになるように底の端の厚さを決める"""
     _ja, _en, h, b, c, w, deep, foot, cm2, _kg = RAILS[key]
@@ -225,7 +227,7 @@ class Path:
         self.steep = max(abs(b[0][2] - a[0][2]) / (b[2] - a[2]) for a, b in zip(self.places, self.places[1:])) * 1000
 
     @staticmethod
-    def _corners(far, cant, room=0.5):
+    def _corners(far, cant, room=2.0):
         """カントの折れ線を、room（mm）以内のずれで間引いた位置"""
         keep, first = [0], 0
         while first < len(far) - 1:

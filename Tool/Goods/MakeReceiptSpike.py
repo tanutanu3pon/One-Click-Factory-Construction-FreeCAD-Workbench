@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 def make_ngon_solid(r_bottom, r_top, sides, height, z_offset=0.0):
     """多角形ソリッド（テーパー対応）を生成するヘルパー関数"""
@@ -104,8 +105,6 @@ class Tool_MakeReceiptSpike:
 
     def Activated(self):
         lang = get_language()
-        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("ReceiptSpikeDesign")
-
         d = ReceiptSpikeDialog(FreeCADGui.getMainWindow())
         if d.exec_() != QtWidgets.QDialog.Accepted: 
             return
@@ -117,6 +116,7 @@ class Tool_MakeReceiptSpike:
         spike_h = vals["spike_h"]
         spike_r = vals["spike_r"]
 
+        doc = FreeCAD.activeDocument() or FreeCAD.newDocument("ReceiptSpikeDesign")
         doc.openTransaction("CreateReceiptSpike")
         try:
             with Progress.ProgressManager() as bar:
@@ -161,7 +161,7 @@ class Tool_MakeReceiptSpike:
                 # --- 3. 一体化と仕上げ ---
                 bar.update(85, translate_text("パーツを結合・最適化中...", lang))
                 final_shape = base_solid.fuse(spike_solid)
-                final_shape = final_shape.removeSplitter()
+                final_shape = tidy(final_shape)
 
                 bar.update(95, translate_text("FreeCADへ登録中...", lang))
                 obj = doc.addObject("Part::Feature", "ReceiptSpike_Modern")

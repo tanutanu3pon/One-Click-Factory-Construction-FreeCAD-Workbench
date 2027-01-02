@@ -6,6 +6,71 @@ From `2026.12.31-0708` on, the version is the date of release in Japan time (`20
 
 ## English
 
+### 2027.01.02-1100
+
+- **Site Area** moved from Click Factory (Utilities) to Construction (Calculations). If you put its button on a custom toolbar, please add it again.
+
+### 2027.01.02-1051
+
+- **3D Text:** the letter size was different for each font (MS Gothic came out many times larger), and lines could overlap. The size you enter is now the size you get: 20 mm makes characters about 20 mm wide, about half the previous size with the bundled fonts.
+
+### 2027.01.02-1042
+
+- **Missing strokes in kanji:** in the stamp, 3D text and ring engraving tools, characters drawn with overlapping strokes (such as those with a box shape) could lose a stroke. The strokes are now merged first.
+- **Signs:** merging overlapping strokes no longer gives up on some characters.
+- **Starfish:** much faster with the default settings.
+
+### 2027.01.02-1020
+
+- **Pinecone and starfish:** scales and bumps are joined so that the result stays sound, and the final size now matches the entered size.
+- **Bath bomb mold:** fixed a failure with the default sizes.
+- **Engraving inside a ring:** letters that would leave a gap are rebuilt and cut one by one.
+
+### 2027.01.02-1006
+
+- **Damaged surfaces:** found the real cause. The FreeCAD command that removes extra edge lines can damage the original shape. All tools now run it on a copy.
+- **Bolts and nuts:** the nut thread and its chamfers are cut in a safer order.
+- **Engraving inside a ring:** the ring seam no longer sits under the text.
+
+### 2027.01.02-0935
+
+- **Joining and cutting shapes:** when a calculation fails or leaves a defect, the tools now retry with the cylinder seams turned, which keeps the shape the same. This concerns the Geneva drive, bolts and nuts, the fish feeder, the bath bomb mold and others.
+- **Plant stem clip:** removed thin leftover solids inside the clip rings.
+
+### 2027.01.02-0911
+
+- **Pencil extender, pen cap and drawing machine arms:** fixed a surface defect where a cylinder seam met a slot, clip or hole. All tools now check the result after removing extra edge lines, which also fixes the desk hook and the screw-top case. Tools that join or cut shapes now also try other ways when the result has a defect.
+
+### 2027.01.02-0830
+
+- **Stone and block walls are made faster:** stones and blocks with the same outline are made once and reused. Diagonal stone walls use 24 surface variations.
+
+### 2027.01.02-0815
+
+- **Railway tracks are made and shown faster:** long tracks use fewer cross sections, the same shape is no longer checked many times, and on long tracks each fastener is a single light solid.
+
+### 2027.01.02-0753
+- **L-shaped retaining wall, kenchi block wall and stone masonry**: pieces at corners are now built from flat faces, so that drilling the weep holes does not damage the solid.
+- **L-shaped retaining wall**: weep holes next to a corner are now at right angles to the wall.
+
+### 2027.01.02-0739
+- **Kenchi block wall and stone masonry**: weep pipes near an outside corner no longer stick out through the face of the next wall.
+- **L-shaped retaining wall**: short leftover pieces are now placed away from corners, so a line with a right-angle corner works with the standard sizes.
+- **Display**: stone masonry no longer looks black from a distance, scaffold dimension text is easier to read, and the tunnel window shows the inner size it chose.
+- **Station numbers**: the letters are now built as valid faces.
+
+### 2027.01.01-1953
+- **Scaffold**: stairs now also alternate between the outer side and the wall side on every lift, so nobody walks head-first into the underside of the next flight.
+
+### 2027.01.01-1951
+- **Scaffold**: fixed the cause that kept the window for erasing parts open when Finish or the close button was pressed.
+
+### 2027.01.01-1935
+- **KOTOHORI**: fixed an error that stopped a model from being saved as a button when it contained a part whose steps are unknown, and that replaced the explanation of a wrong formula with an unrelated message.
+- **Esc key**: closing the 3D Model Presenter, planetary gear animation, pizza cutter preview, G-code slicer or photo scan window with Esc now cleans up in the same way as the close button.
+- **L-shaped retaining wall**: the stability check no longer counts the soil weight twice at the haunch (the weight was up to about 1% too large).
+- **Small fixes**: canceling no longer leaves an empty document in 11 tools. Clearer wording in the box culvert, earthwork heatmap, lure case and ring tools.
+
 ### 2027.01.01-1723
 - **Railway tab (new, Construction)**: four buttons lay track along the selected straight or curved lines: conventional lines, private railways, Shinkansen (ballasted or slab track) and trams. Rails, sleepers, fasteners, ballast, cant and transition curves, single or double track. Shows rail weight, sleeper count and ballast volume with an Excel export, and a Standards page with sources.
 
@@ -170,6 +235,71 @@ From `2026.12.31-0708` on, the version is the date of release in Japan time (`20
 ## 更新履歴（日本語）
 
 `2026.12.31-0708` から、版の番号は公開した日です（`2027.01.15`）。その日付の番号がすでに使われているときは、うしろに時刻を付けます。`2027.01.15-0904` は9時4分です。それより前の版は公開したときの番号のままなので、下の `2027.01.02` は `2026.12.31-0708` より古い版です。最新版は、いつでも [こちらのページ](https://github.com/tanutanu3pon/One-Click-Factory-Construction-FreeCAD-Workbench/releases/latest) からダウンロードできます。
+
+### 2027.01.02-1100
+
+- **現場の面積を計算:** Click Factory の「計測・演出」から、Construction の「計算」へ移しました。自分で作ったツールバーに置いていた場合は、置き直してください。
+
+### 2027.01.02-1051
+
+- **3D文字:** 文字の大きさがフォントごとに違い（MSゴシックは何倍も大きく）、行どうしが重なることもありました。入力した大きさのとおりに作ります。20 mm と入れると、漢字1文字が約 20 mm になります（同梱のフォントでは、これまでの約半分の大きさです）。
+
+### 2027.01.02-1042
+
+- **漢字の画の欠け:** 印鑑・3D文字・指輪の彫刻で、画が重なって入っている文字（「口」を含む漢字など）の横棒が欠けることがありました。先に画をまとめてから形にします。
+- **看板:** 重なった画をまとめる計算が、一部の文字でできなかったのを直しました。
+- **ヒトデ:** 初期値で作る時間を大きく短くしました。
+
+### 2027.01.02-1020
+
+- **松ぼっくり・ヒトデ:** 鱗片やイボを、形が崩れないことを確かめながらつなぐようにしました。できあがりの大きさも、入れた数値に合うようにしました。
+- **バスボムの型:** 初期値で作れなかったのを直しました。
+- **指輪の内側の彫刻:** 面の抜けが出る文字は、作り直して1文字ずつ彫るようにしました。
+
+### 2027.01.02-1006
+
+- **面の崩れ:** 本当の原因が分かりました。境目の線を消すFreeCADの命令が、もとの形を壊すことがあります。すべての道具で、写しに対して行うようにしました。
+- **ボルト・ナット:** ナットのねじと面取りを、失敗しにくい順番で切るようにしました。
+- **指輪の内側の彫刻:** リングの継ぎ目の線が、文字と重ならないようにしました。
+
+### 2027.01.02-0935
+
+- **形を合わせる・引く計算:** 失敗したときや面が崩れたときは、形を変えずに円柱の継ぎ目だけを回して、やり直すようにしました。ゼネバ機構、ボルト・ナット、えさやりダイヤル、バスボムの型などが対象です。
+- **茎をとめるクリップ:** 輪の内側に残っていた、薄いくずの立体をなくしました。
+
+### 2027.01.02-0911
+
+- **鉛筆の補助軸・ペンのキャップ・お絵かきマシンの腕:** 円柱の継ぎ目が切り込みやクリップ、穴と重なり、面が崩れていたのを直しました。境目の線を消したあとの形も、すべての道具で確かめるようにしました（机掛けハンガー、ネジ蓋ケースなど）。形を合わせたり引いたりする共通の部品も、結果が崩れたときは別の作り方を試します。
+
+### 2027.01.02-0830
+
+- **石積みとブロック積みを速く作れるようにしました:** 同じ輪郭の石・ブロックは、1つだけ作って使い回します。谷積みの石の表情は24種類です。
+
+### 2027.01.02-0815
+
+- **軌道の作成と表示を軽くしました:** 長い線で断面の数を減らし、同じ形を何度も検査しないようにしました。長い軌道では、締結装置を1か所1つの軽い形で作ります。
+
+### 2027.01.02-0753
+- **L形擁壁・間知ブロック積み・石積み**: 角の立体を平らな面だけで作るようにしました。水抜き穴をあけたときに、立体が壊れるのを防ぎます。
+- **L形擁壁**: 角のとなりの水抜き穴が、壁に直角にあくようにしました。
+
+### 2027.01.02-0739
+- **間知ブロック積み・石積み**: 角の近くの水抜きパイプが、となりの壁の面から飛び出すのを直しました。
+- **L形擁壁**: 端数の短い物を、角から離して並べるようにしました。直角に曲がる線でも、標準の寸法のまま作れます。
+- **見た目**: 石積みが遠くから真っ黒に見えるのを直しました。足場の寸法の文字を読みやすくしました。トンネルの画面に、自動で決めた内空の大きさを出すようにしました。
+- **測点**: 文字を、正しい面で作るようにしました。
+
+### 2027.01.01-1953
+- **足場**: 階段を1段ごとに外側と建物側へ互い違いに付けるようにしました。上り切って進んだ所で、次の段の階段の裏に頭をぶつけません。
+
+### 2027.01.01-1951
+- **足場**: 「足場の部材を消す」の窓が、「終わる」や×を押しても閉じない原因を直しました。
+
+### 2027.01.01-1935
+- **KOTOHORI**: 作り方の分からない部品を含むモデルを、ボタンとして保存できないことがある問題を直しました。式の間違いも、正しい説明で知らせます。
+- **Escキー**: 3Dモデル演出プレゼンター、遊星ギアの動き、ピザカッターの回転確認、G-code、写真から3Dスキャンの窓を Esc で閉じても、×と同じように後片付けをします。
+- **L形擁壁**: 安定のめやすで、ハンチの所の土の重さを二重に数えていたのを直しました（重さが最大で約1%大きく出ていました）。
+- **細かな修正**: 11個の道具で、キャンセルすると空の図面が残るのを直しました。ボックスカルバート、土量のヒートマップ、ルアーケース、指輪の言葉を分かりやすくしました。
 
 ### 2027.01.01-1723
 - **「軌道」タブ（新しいタブ。Construction）**: 選んだ直線やカーブに沿って線路を作るボタンが4つ入りました。在来線、私鉄、新幹線（バラスト軌道・スラブ軌道）、路面電車です。レール、枕木、締結装置、砂利の道床、カント、緩和曲線付きで、単線と複線を選べます。レールの重さ・枕木の数・道床の量を出し、エクセルに保存できます。「使った基準」のページで、寸法の出どころも見られます。

@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 
 class AlignColorConeDialog(TranslatedDialog):
@@ -511,7 +512,7 @@ class Tool_AlignColorCone:
         )
         base_box = base_box.cut(center_hole)
 
-        return base_box.fuse(cone_body).removeSplitter()
+        return tidy(base_box.fuse(cone_body))
 
     def create_fast_bar(self, bar_len, bar_dia=34.0):
         bar_r = bar_dia / 2.0

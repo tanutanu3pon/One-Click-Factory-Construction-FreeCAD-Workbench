@@ -53,6 +53,7 @@ STONES = (
 )
 LIP = 50.0              # ブロックの前の、まっすぐな部分の厚さ
 STONE_TON = 2.6         # 石の重さ t/m3
+TWINS = 24              # 石の表情の種類。同じ輪郭の石は、この数だけ作って使い回す
 MAX_CELLS = 3000
 MAX_PIECES = 1000
 CREST, GROUND, TOP = 0, 1, 2
@@ -437,13 +438,52 @@ def content(faces):
     return out / 6
 
 
-def bodies(pieces, v):
-    """石・ブロックの立体を1つずつ: (何番目の Piece か, [面の点の並び, ...])。点は置く場所の座標"""
+def _body(flat, v, twin):
+    """1つの石・ブロック: 面の点 (x, d, z) の並び。flat = はじめの点を原点にした輪郭、twin = 表情の番号"""
     q, n = slant(v), v["slope"]
-    start = 0.0
+    dice = _dice("stone", twin)
+    size = area(flat)
+    mx = sum((p[0] + r[0]) * (p[0] * r[1] - r[0] * p[1]) for p, r in zip(flat, flat[1:] + flat[:1])) / (6 * size)
+    ms = sum((p[1] + r[1]) * (p[0] * r[1] - r[0] * p[1]) for p, r in zip(flat, flat[1:] + flat[:1])) / (6 * size)
+    half = max(30.0, math.sqrt(size) / 2)
+    off = (0.0, 0.0) if _plain(v) else (dice.uniform(-0.3, 0.3) * half, dice.uniform(-0.3, 0.3) * half)
+    if v["stone"] and v["form"] == ROUND:
+        flat = _corner(_corner(flat, 0.24), 0.25)
+    elif v["stone"] and v["form"] == ROUGH:
+        flat = _corner(flat, 0.07)
+    layers = []
+    for t, k in _steps(v, half, dice):
+        layer = []
+        for x, s in flat:
+            x, s = mx + (x - mx) * k, ms + (s - ms) * k
+            if t < 0:
+                x, s = x + off[0] * (1 - k), s + off[1] * (1 - k)
+            layer.append((x, (s * n + t) / q, (s - t * n) / q))
+        layers.append(layer)
+    faces = [layers[0], layers[-1][::-1]]                   # 前の面は (x, s) で左回り = 手前から見て左回り
+    for one, two in zip(layers, layers[1:]):
+        m = len(one)
+        faces += [[one[i], two[i], two[(i + 1) % m], one[(i + 1) % m]] for i in range(m)]
+    return faces
+
+
+def _plain(v):
+    """表面が平らで、1つずつの表情がない物"""
+    return v["form"] == HEX or not v["stone"] and v["surface"] == 0
+
+
+def bodies(pieces, v):
+    """石・ブロックの立体を1つずつ: (何番目の Piece か, [面の点の並び, ...], 同じ形の目印 か None)。点は置く場所の座標
+
+    同じ形の目印 = (鍵, [もとの形の面, ...], (原点, 進む向き))。鍵が同じ物は、もとの形を1つ作り、原点へ動かして向きを合わせればよい。
+    """
+    q, n = slant(v), v["slope"]
+    start, known = 0.0, {}
+    hand = 1.0 if v["left"] else -1.0
+    alike = not v["stone"] or v["pattern"] == VALLEY           # 布積み・乱積みの石は、輪郭が1つずつちがう
     for number, piece in enumerate(pieces):
         a, b, u, long = piece.a, piece.b, piece.u, piece.length
-        side = (-u[1], u[0]) if v["left"] else (u[1], -u[0])
+        side = (-u[1] * hand, u[0] * hand)
         ka, kb = a.way[0] * u[0] + a.way[1] * u[1], b.way[0] * u[0] + b.way[1] * u[1]
         ta, tb = a.tall - v["cap"], b.tall - v["cap"]
         top = max(ta, tb)
@@ -454,37 +494,30 @@ def bodies(pieces, v):
         for key, flat in cells(v, start + x0, start + x1, top * q):
             if min(p[1] for p in flat) > top * q - 25:
                 continue
-            dice = _dice("stone", *key)
-            size = area(flat)
-            mx = sum((p[0] + r[0]) * (p[0] * r[1] - r[0] * p[1]) for p, r in zip(flat, flat[1:] + flat[:1])) / (6 * size)
-            ms = sum((p[1] + r[1]) * (p[0] * r[1] - r[0] * p[1]) for p, r in zip(flat, flat[1:] + flat[:1])) / (6 * size)
-            half = max(30.0, math.sqrt(size) / 2)
-            off = (0.0, 0.0) if v["form"] == HEX or not v["stone"] and v["surface"] == 0 else (dice.uniform(-0.3, 0.3) * half, dice.uniform(-0.3, 0.3) * half)
-            if v["stone"] and v["form"] == ROUND:
-                flat = _corner(_corner(flat, 0.24), 0.25)
-            elif v["stone"] and v["form"] == ROUGH:
-                flat = _corner(flat, 0.07)
-            layers = []
-            for t, k in _steps(v, half, dice):
-                layer = []
-                for x, s in flat:
-                    x, s = mx + (x - mx) * k - start, ms + (s - ms) * k
-                    if t < 0:
-                        x, s = x + off[0] * (1 - k), s + off[1] * (1 - k)
-                    layer.append((x, (s * n + t) / q, (s - t * n) / q))
-                layers.append(layer)
-            faces = [layers[0], layers[-1][::-1]]           # 前の面は (x, s) で左回り = 手前から見て左回り
-            for one, two in zip(layers, layers[1:]):
-                m = len(one)
-                faces += [[one[i], two[i], two[(i + 1) % m], one[(i + 1) % m]] for i in range(m)]
+            x, s = flat[0]
+            local = [(p[0] - x, p[1] - s) for p in flat]
+            twin = 0 if _plain(v) else _dice("twin", *key).randrange(TWINS)
+            mark = (twin, tuple((round(p[0], 3), round(p[1], 3)) for p in local))
+            if mark not in known:
+                known = known if alike else {}
+                known[mark] = _body(local, v, twin)
+            move = (x - start, s * n / q, s / q)
+            shifted = [[(p[0] + move[0], p[1] + move[1], p[2] + move[2]) for p in face] for face in known[mark]]
+            faces = shifted
             for plane in planes:
                 faces = _cut(faces, plane) if faces else faces
             if len(faces) < 4 or abs(content(faces)) < 2e4:
                 continue
-            put = []
-            for face in faces:
-                put.append([(a.at[0] + u[0] * x + side[0] * d, a.at[1] + u[1] * x + side[1] * d, a.at[2] + rise * x + z) for x, d, z in face])
-            yield number, put if v["left"] else [face[::-1] for face in put]
+
+            def _put(p):
+                return a.at[0] + u[0] * p[0] + side[0] * p[1], a.at[1] + u[1] * p[0] + side[1] * p[1], a.at[2] + rise * p[0] + p[2]
+
+            def _turn(made):
+                return made if v["left"] else [face[::-1] for face in made]
+            same = None
+            if alike and faces is shifted:                  # どこも切れていない
+                same = (mark, round(rise, 9)), _turn([[(p[0], p[1] * hand, p[2] + rise * p[0]) for p in face] for face in known[mark]]), (_put(move), u)
+            yield number, _turn([[_put(p) for p in face] for face in faces]), same
         start += long
 
 
@@ -501,6 +534,15 @@ def face_area(pieces, v):
         a, b = p.a.tall - v["cap"], p.b.tall - v["cap"]
         out += LWall._quad(p.a.at, p.b.at, p.b.put(n * b, b), p.a.put(n * a, a)) / 1e6
     return out
+
+
+def _inside(p, spots, gap):
+    """角では、面から離れるほど端がななめに切れる。どの (d, z) でも端から gap 離れる範囲（p.a からの距離）"""
+    def _along(node, d, z):
+        x, y = node.put(d, z)[:2]
+        return (x - p.a.at[0]) * p.u[0] + (y - p.a.at[1]) * p.u[1]
+    near, far = max(_along(p.a, *s) for s in spots) + gap, min(_along(p.b, *s) for s in spots) - gap
+    return (near, far) if near <= far else ((near + far) / 2,) * 2
 
 
 def pipes(pieces, v):
@@ -522,7 +564,8 @@ def pipes(pieces, v):
             first = gap * (0.25 if j % 2 else 0.75)
             i = max(0, math.ceil((start - first) / gap))
             while first + i * gap < start + p.length and i < each:
-                t = (first + i * gap - start) / p.length
+                near, far = _inside(p, [(n * z - 40, z), (n * z + deep(v) * q + 40, z)], v["pipe"] / 2 + 60)
+                t = min(max(first + i * gap - start, near), far) / p.length
                 at = [a + (b - a) * t for a, b in zip(p.a.at, p.b.at)]
                 ends = []
                 for d, rise in ((n * z - 40, -2.0), (n * z + deep(v) * q + 40, deep(v) * q * 0.03)):

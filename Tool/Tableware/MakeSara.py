@@ -12,6 +12,7 @@ import Part
 import Core.Cutlery as Cutlery
 import Core.MakeKit as Kit
 from Core.MakeKit import t, vec
+from Core.Tidy import tidy
 
 SOUP_BULGE = 1.0908
 ROUND, FLOWER, RECT = range(3)
@@ -163,7 +164,7 @@ def round_body(p):
     edges = [Part.makeLine(vec(a[0], 0, a[1]), vec(b[0], 0, b[1])) for a, b in zip(under, under[1:])]
     edges += [_curve(p["curve"], False), Part.Arc(vec(out[0], 0, out[1]), vec((out[0] + top[0]) / 2, 0, p["h"]), vec(top[0], 0, top[1])).toShape(), _curve(p["inner"], True),
               Part.makeLine(vec(end[0], 0, end[1]), vec(0, 0, end[1])), Part.makeLine(vec(0, 0, end[1]), vec(0, 0, under[0][1]))]
-    return Part.Face(Part.Wire(edges)).revolve(vec(0, 0, 0), vec(0, 0, 1), 360).removeSplitter()
+    return tidy(Part.Face(Part.Wire(edges)).revolve(vec(0, 0, 0), vec(0, 0, 1), 360))
 
 
 def shaped_body(p):

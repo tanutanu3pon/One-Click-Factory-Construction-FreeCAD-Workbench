@@ -105,10 +105,18 @@ def nut(p):
     low = d / 2 + wide - 0.5413 * pitch
     if not p["real"]:
         return Kit.carve(body, [Part.makeCylinder(d / 2 + wide, m + 2, vec(0, 0, -1))])
-    body = Kit.carve(body, [Part.makeCylinder(low, m + 2, vec(0, 0, -1)), ridge(low, 0.5413 * pitch, pitch, -1.5 * pitch, m + 1.5 * pitch, False)])
     top = d / 2 + wide + 0.1 * pitch                 # 入口の面取り
-    deep = top - low + 0.02
-    return Kit.carve(body, [Part.makeCone(top + 0.5, low - 0.02, deep + 0.5, vec(0, 0, -0.5)), Part.makeCone(low - 0.02, top + 0.5, deep + 0.5, vec(0, 0, m - deep))])
+    deep = top - low
+    side = [(0, -1), (top + 1, -1), (low, deep), (low, m - deep), (top + 1, m + 1), (0, m + 1)]                      # 面取りと下穴を、1つの回した形にする
+    ring = [vec(x, 0, z) for x, z in side]
+    bore = Part.Face(Part.makePolygon(ring + ring[:1])).revolve(vec(0, 0, 0), vec(0, 0, 1), 360)
+    if bore.Volume < 0:
+        bore.reverse()
+    thread = ridge(low, 0.5413 * pitch, pitch, -1.5 * pitch, m + 1.5 * pitch, False)
+    try:
+        return Kit.carve(Kit.carve(body, [bore]), [thread])
+    except ValueError:                               # だめなときは、入口の面取りなしで作る
+        return Kit.carve(body, [Part.makeCylinder(low, m + 2, vec(0, 0, -1)), thread])
 
 
 def build(p, step=None):

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Hori Lab (Representative: Kenji Horishima)
 # Additional terms under GPLv3 section 7 apply. See ADDITIONAL_TERMS.md.
-# Tool/Utility/MeasureArea.py
+# Tool/Construction/MeasureArea.py
 """現場の面積を求める。座標法・三斜法・三辺法（巻尺）の求積表をExcelに出す"""
 import datetime
 import math
@@ -854,4 +854,4 @@ class Tool_MeasureArea:
         dlg.show()                                      # 図面をクリックできるように、画面を止めずに開く
 
 
-FreeCADGui.addCommand("Ring_MeasureArea", Tool_MeasureArea())
+FreeCADGui.addCommand("Construction_MeasureArea", Tool_MeasureArea())

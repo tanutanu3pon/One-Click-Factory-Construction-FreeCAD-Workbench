@@ -304,6 +304,10 @@ class PlanetaryGearAnimator(TranslatedDialog):
 
         FreeCADGui.updateGui()
 
+    def reject(self):                               # Esc キーでは closeEvent が呼ばれない
+        self.timer.stop()
+        super(PlanetaryGearAnimator, self).reject()
+
     def closeEvent(self, event):
         self.timer.stop()
         event.accept()

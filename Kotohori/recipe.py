@@ -148,8 +148,8 @@ def extract(doc, obj):
                 args["diameter"] = _n(args.pop("radius") * 2)
             sid = add("create_primitive", spot(o, args, tools._center(o)))
         elif o.TypeId in ("Part::Cut", "Part::Fuse", "Part::Common"):
-            base, tool = visit(o.Base), visit(o.Tool)
-            sid = add("combine", dict(label, operation=o.TypeId[6:].lower(), base=base, tools=[tool]))
+            body, tool = visit(o.Base), visit(o.Tool)
+            sid = add("combine", dict(label, operation=o.TypeId[6:].lower(), base=body, tools=[tool]))
             moved = True
         elif o.TypeId in ("Part::MultiFuse", "Part::MultiCommon"):
             parts = [visit(x) for x in o.Shapes]
@@ -416,9 +416,9 @@ def make(doc, obj, name, inputs, rules, steps, result, image=""):
         set_field(by_id[sid], field, {"formula": unicodedata.normalize("NFKC", formula).strip()})
     data = check({"format": FORMAT, "name": name.strip()[:40], "result": result, "steps": steps, "image": image,
                   "inputs": [{"name": k, "default": _n(v), "whole": k in whole} for k, v in inputs.items()]})
-    base = {i["name"]: i["default"] for i in data["inputs"]}
+    start = {i["name"]: i["default"] for i in data["inputs"]}
     b = obj.Shape.BoundBox
-    want, got = [obj.Shape.Volume, b.XLength, b.YLength, b.ZLength], _trial(data, base)
+    want, got = [obj.Shape.Volume, b.XLength, b.YLength, b.ZLength], _trial(data, start)
     if any(abs(x - y) > max(0.02, abs(x) * 1e-3) for x, y in zip(want, got)):
         raise ToolError(base("読み取った作り方で作り直すと、今の形と違う形になりました。間違ったボタンになるため、保存しませんでした。",
             "Rebuilding from the steps that were read gave a different shape. It was not saved, because the button would be "
@@ -428,7 +428,7 @@ def make(doc, obj, name, inputs, rules, steps, result, image=""):
         for i in data["inputs"][:10]:
             v = i["default"] + 1 if i["whole"] else i["default"] * 1.1
             try:
-                _trial(data, dict(base, **{i["name"]: v}))
+                _trial(data, dict(start, **{i["name"]: v}))
             except Exception:
                 notes.append(base(f"「{i['name']}」を少し大きくすると、作れないことがあります。", f"Making \"{i['name']}\" a little larger may fail."))
     fixed = [s["args"]["label"] for s in steps if s["op"] == "fixed"]

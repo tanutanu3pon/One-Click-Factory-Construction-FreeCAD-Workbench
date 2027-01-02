@@ -2,8 +2,8 @@
 <package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
   <name>ClickFactory Workbench</name>
   <description>Jewelry, Accessories, Daily Goods, and Civil Engineering Structure Design Workbench for FreeCAD, plus KOTOHORI: build models by talking to an AI (Claude or local Ollama).</description>
-  <version>2027.01.01-1723</version>
-  <date>2027-01-01</date>
+  <version>2027.01.02-1100</version>
+  <date>2027-01-02</date>
 
   <!-- 管理者・作者情報（屋号: Hori Lab／代表: 堀島健司） -->
   <maintainer email="horishima.lab@gmail.com">Hori Lab</maintainer>

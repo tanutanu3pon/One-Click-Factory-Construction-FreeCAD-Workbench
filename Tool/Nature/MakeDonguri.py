@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 class Tool_MakeDonguri:
     def GetResources(self):
@@ -148,7 +149,7 @@ class Tool_MakeDonguri:
                 # 3. 仕上げと配置
                 # ---------------------------------------------------------
                 bar.update(90, translate_text("不要なシーム線を消去して最適化中...", lang))
-                full_shape = full_shape.removeSplitter()
+                full_shape = tidy(full_shape)
 
                 type_labels = ["Slim", "Standard", "Plump"]
                 cap_label = "WithCap" if has_cap else "NoCap"

@@ -432,7 +432,7 @@ class Tool_CalcEarthworkParallelLOD:
             {"name": _t("1_大切土 (Deep Cut)", "1_Deep Cut"),       "color": (0.85, 0.05, 0.05), "range": (-inf, -t2),   "facets": []},
             {"name": _t("2_中切土 (Mid Cut)", "2_Mid Cut"),        "color": (1.00, 0.40, 0.10), "range": (-t2, -t1),    "facets": []},
             {"name": _t("3_小切土 (Low Cut)", "3_Low Cut"),        "color": (0.95, 0.85, 0.10), "range": (-t1, -0.05),  "facets": []},
-            {"name": _t("4_施工境界 (±0 Boundary)", "4_Boundary (±0)"),  "color": (0.10, 0.85, 0.20), "range": (-0.05, 0.05), "facets": []},
+            {"name": _t("4_ほぼ変化なし (±0)", "4_Almost No Change (±0)"),  "color": (0.10, 0.85, 0.20), "range": (-0.05, 0.05), "facets": []},
             {"name": _t("5_小盛土 (Low Fill)", "5_Low Fill"),       "color": (0.10, 0.85, 0.95), "range": (0.05, t1),    "facets": []},
             {"name": _t("6_中盛土 (Mid Fill)", "6_Mid Fill"),       "color": (0.15, 0.45, 0.95), "range": (t1, t2),      "facets": []},
             {"name": _t("7_大盛土 (Deep Fill)", "7_Deep Fill"),      "color": (0.05, 0.10, 0.85), "range": (t2, inf),     "facets": []},

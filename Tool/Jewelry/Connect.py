@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 from Core.Undo import undo_step
 
 class Tool_ConnectJewelry:
@@ -114,7 +115,7 @@ class Tool_ConnectJewelry:
                 fused_shape = shape_cut.fuse(shape_daiya)
                 
                 bar.update(95, translate_text("仕上げ: 重複する境界シーム線を綺麗にクリーニング中...", lang))
-                fused_shape = fused_shape.removeSplitter()
+                fused_shape = tidy(fused_shape)
                 
             except Exception as e:
                 err_title = _t("結合エラー", "Fusion Error")

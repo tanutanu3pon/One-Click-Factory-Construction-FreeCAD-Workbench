@@ -12,6 +12,7 @@ from Core.QtCompat import QtWidgets
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text, resolve_icon_path
 from Core.Language import get_language, tr as _t
+from Core.Tidy import limits, settle, tidy, weld
 
 
 def _exec_dialog(dlg):
@@ -29,7 +30,7 @@ def _is_valid_solid(shape):
 
 def _safe_remove_splitter(shape):
     try:
-        cleaned = shape.removeSplitter()
+        cleaned = tidy(shape)
         if _is_valid_solid(cleaned):
             return cleaned
     except Exception:
@@ -42,6 +43,11 @@ def _fuse_bumps_batched(body, bumps, progress_cb=None, lang="日本語"):
     valid = [b for b in bumps if _is_valid_solid(b)]
     if not valid:
         return body
+
+    # 0. 崩れのない形になるように、つなぐ。付かないイボが少しなら、付けずに進む
+    made, lost = weld(body, valid, (lambda n, count: progress_cb(62 + int(26 * n / count), translate_text("背面の粒状突起を結合中...", lang))) if progress_cb else None, first=0.01)
+    if lost <= 0.2 * len(valid):
+        return made
 
     # 1. 一括 multiFuse を試行（最速）
     for tol in (1e-3, 1e-2):
@@ -316,6 +322,7 @@ class Tool_MakeStarfish:
                 bspline_wires.append(Part.makePolygon(poly_pts))
 
         # 1. 最優先: 滑らかな BSpline ロフト（ruled=False）
+        spare = None
         for wires, ruled in (
             (bspline_wires, False),
             (bspline_wires, True),
@@ -324,9 +331,13 @@ class Tool_MakeStarfish:
             try:
                 loft = Part.makeLoft(wires, True, ruled)
                 if _is_valid_solid(loft):
-                    return _safe_remove_splitter(loft), v_max
+                    if loft.isValid():
+                        return loft, v_max
+                    spare = spare or loft
             except Exception:
                 continue
+        if spare is not None:
+            return spare, v_max
 
         raise RuntimeError(translate_text("ヒトデ本体のロフトソリッド生成に失敗しました。", get_language()))
 
@@ -446,23 +457,8 @@ class Tool_MakeStarfish:
 
                 bar.update(92, translate_text("指定サイズへスケーリング・配置中...", lang))
                 target_size = max(10.0, float(vals["size"]))
-                bb = body_shape.BoundBox
-                cur_dia = max(bb.XLength, bb.YLength)
-                if cur_dia > 1e-6:
-                    sc = target_size / cur_dia
-                    if abs(sc - 1.0) > 1e-4:
-                        mat = FreeCAD.Matrix()
-                        mat.scale(sc, sc, sc)
-                        body_shape = body_shape.transformGeometry(mat)
-
-                bb2 = body_shape.BoundBox
-                body_shape.translate(
-                    FreeCAD.Vector(
-                        -0.5 * (bb2.XMin + bb2.XMax),
-                        -0.5 * (bb2.YMin + bb2.YMax),
-                        -bb2.ZMin,
-                    )
-                )
+                cur_dia = max(high - low for low, high in limits(body_shape)[:2])
+                body_shape = settle(body_shape, target_size / cur_dia if cur_dia > 1e-6 else 1.0)
 
                 colors = [
                     (0.88, 0.44, 0.26),  # コーラルオレンジ

@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 
 class Tool_Suiteki:
@@ -195,7 +196,7 @@ class Tool_Suiteki:
                     suiteki_final = suiteki_base
 
                 bar.update(95, translate_text("シーム（結合線）を消去して最適化中...", lang))
-                suiteki_final = suiteki_final.removeSplitter()
+                suiteki_final = tidy(suiteki_final)
 
                 obj = doc.addObject("Part::Feature", "Suiteki")
                 obj.Shape = suiteki_final

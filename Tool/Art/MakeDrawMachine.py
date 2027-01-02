@@ -77,7 +77,9 @@ def gear(z):
 def arm(long, pen_r):
     """腕。片方がねじ穴、片方がペンの輪"""
     line = [(0.0, 0.0), (long, 0.0)]
-    body = Kit.join(Kit.plate(Kit.ribbon(line, 9.0), 4.0), [Part.makeCylinder(6.0, 4.0), Part.makeCylinder(pen_r + 4.0, 4.0, vec(long, 0, 0))])
+    end = Part.makeCylinder(pen_r + 4.0, 4.0, vec(long, 0, 0))
+    end.rotate(vec(long, 0, 0), vec(0, 0, 1), 180)   # 円柱の継ぎ目の線を、腕の中へ隠す。外に出ると、穴をあけたとき形が崩れる
+    body = Kit.join(Kit.plate(Kit.ribbon(line, 9.0), 4.0), [Part.makeCylinder(6.0, 4.0), end])
     return Kit.carve(body, [Part.makeCylinder(SCREW, 6, vec(0, 0, -1)), Part.makeCylinder(pen_r, 6, vec(long, 0, -1))])
 
 

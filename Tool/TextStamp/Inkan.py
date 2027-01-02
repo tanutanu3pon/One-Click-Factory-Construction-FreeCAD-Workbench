@@ -16,6 +16,8 @@ from Core.Controller import TranslatedInputDialog, translate_text
 from Core.FontPicker import TextFontDialog
 from Core.ImageTrace import mask_faces
 from Core.Language import get_language, tr as _t
+from Core.TextShape import whole_faces
+from Core.Tidy import tidy
 
 
 class Tool_Inkan:
@@ -318,7 +320,8 @@ class Tool_Inkan:
                     pass
 
         if shape_2d is not None and not shape_2d.isNull() and len(shape_2d.Vertexes) > 0:
-            return shape_2d
+            faces = whole_faces(text_str, font_path, shape_2d)
+            return Part.makeCompound(faces) if faces else shape_2d
 
         # フォールバック: Part.makeWireString から直接面を生成
         try:
@@ -634,7 +637,7 @@ class Tool_Inkan:
                         except Exception:
                             pass
 
-                base_shape = base_shape.removeSplitter()
+                base_shape = tidy(base_shape)
 
                 bar.update(45, translate_text("2/3: デザインのサイズを自動計測して3D最適化中...", lang))
 
@@ -727,7 +730,7 @@ class Tool_Inkan:
                         acc = acc.fuse(sub_s) if is_emboss else acc.cut(sub_s)
                     final_inkan_shape = acc
 
-                final_inkan_shape = final_inkan_shape.removeSplitter()
+                final_inkan_shape = tidy(final_inkan_shape)
 
                 bar.update(95, translate_text("印鑑オブジェクトの描画色を仕上げ中...", lang))
                 obj = doc.addObject("Part::Feature", label)

@@ -326,6 +326,13 @@ class Stair:
             return self.one, self.way
         return self.two, -self.way
 
+    def side(self, k):
+        """k 段目を付ける側。1 = 足場の外側、-1 = 建物の側
+
+        同じ側に続けると、上り切って進んだ所に次の段の階段の裏があり、頭をぶつける。そこで、1段ごとに入れ替える。
+        同じスパンに重ねるときは、上り口へ戻る床が要るので、入れ替えない"""
+        return 1 if self.one == self.two or k % 2 else -1
+
 
 def clamp_shape(x, y, z, heading=0.0, free=False):
     """クランプの形。(x, y, z) は、つかむ単管の中心。free なら自在クランプ（短い円柱）、そうでなければ直交クランプ（角ばった箱）。
@@ -662,7 +669,7 @@ class Scaffold:
         shape, w, low = self._frame_shape(), self.half, (self.height - BRACE_PITCH) / 2
         doors = {s.door for s in self.stairs if s.run is run}
         for k in range(1, self.lifts + 1):
-            opened = {s.at(k)[0] for s in self.stairs if s.run is run}
+            opened = {s.at(k)[0]: s.side(k) for s in self.stairs if s.run is run}      # 階段の床の開口: {スパン: 付ける側}
             base = self.level + (k - 1) * self.pitch
             for n, x in enumerate(run.xs):
                 extra = [("pipe", (0, s * w, -COLLAR), (0, s * w, 0), 36.0) for s in (1, -1)] if k > 1 else []
@@ -690,7 +697,7 @@ class Scaffold:
                 self.count(group, "交さ筋かい", "Cross brace", f"{self.maker.braces[key][0]}（{key}×1219）", len(braced), ("本", "pcs"), self.maker.braces[key][1], "braces" in self.maker.rough)
                 rows = self.deck_rows()
                 for y, wide in rows[:-1] if i in opened else rows:
-                    y *= self.wall
+                    y *= self.wall * opened.get(i, 1)
                     self.put("Deck", ("deck", key, wide), [("box", (25, -wide / 2, -45), (size - 50, wide, 45))],
                              run.at(run.xs[i], y) + (self.floor(k), run.heading))
                     name, kg = (self.maker.wide if wide > 300 else self.maker.half)[key]
@@ -805,12 +812,12 @@ class Scaffold:
 
     def _stair(self, stair):
         group = _t("6 階段", "6 Stairs")
-        y = self.deck_rows()[-1][0] * self.wall
-        inner = 235.0 * self.wall                           # 階段の、足場の中央側。反対の側（-inner）が、足場の外側
         run = stair.run
         for k in range(1, self.lifts + 1):
             i, way = stair.at(k)
-            size = run.spans[i]
+            size, side = run.spans[i], self.wall * stair.side(k)
+            y = self.deck_rows()[-1][0] * side
+            inner = 235.0 * side                            # 階段の、足場の中央側。反対の側（-inner）が、足場の端の側
 
             def _turn(prims):
                 """線と反対の向きに上る段は、形を左右に裏返す"""
@@ -835,8 +842,8 @@ class Scaffold:
                 self.count(group, "階段手すり", "Stair handrail", _t("スパン1829用", "for 1829 span"), 1, weight=3.0)
             guard = [("pipe", (60, 0, h), (size - 620, 0, h), 27.2) for h in (450, 900)]
             guard += [("pipe", (x, 0, 0), (x, 0, 900), 27.2) for x in (60, size - 620)]
-            guard += [("pipe", (60, 0, h), (60, -470 * self.wall, h), 27.2) for h in (450, 900)]
-            self.put("Stair", ("hole", way), _turn(guard), run.at(run.xs[i], y + inner + 25 * self.wall) + (self.floor(k), run.heading))
+            guard += [("pipe", (60, 0, h), (60, -470 * side, h), 27.2) for h in (450, 900)]
+            self.put("Stair", ("hole", way, side), _turn(guard), run.at(run.xs[i], y + inner + 25 * side) + (self.floor(k), run.heading))
             self.count(group, "階段開口部手すり枠", "Stairwell guardrail", _t("スパン1829用", "for 1829 span"), 1, ("枠", "pcs"), 12.5)
 
     # ------------------------------------------------------------ 枠と枠の間を、まっすぐな単管と板でつなぐ

@@ -14,6 +14,9 @@ import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.FontPicker import TextFontDialog
 from Core.Language import get_language, tr as _t
+from Core.SignArt import nest
+from Core.TextShape import face_of, whole_faces
+from Core.Tidy import sound
 
 
 class Tool_Tyoukoku:
@@ -279,7 +282,8 @@ class Tool_Tyoukoku:
                     pass
 
         if c_shape is not None and not c_shape.isNull() and len(c_shape.Vertexes) > 0:
-            return c_shape
+            faces = whole_faces(char, font_path, c_shape)
+            return Part.makeCompound(faces) if faces else c_shape
 
         # 最終フォールバック: Part.makeWireString から直接面を構築
         try:
@@ -303,6 +307,20 @@ class Tool_Tyoukoku:
             pass
 
         return None
+
+    @staticmethod
+    def _straight_solids(shape_2d, extrude_len):
+        """文字の輪郭を短い直線に直してから押し出す。[立体, ...]"""
+        def _points(wire):
+            points = [(p.x, p.y) for p in wire.discretize(Deflection=0.004)]
+            if len(points) > 2 and math.dist(points[0], points[-1]) < 1e-6:
+                points.pop()
+            return points
+        if shape_2d.Faces:
+            groups = [(_points(f.OuterWire), [_points(w) for w in f.Wires if not w.isSame(f.OuterWire)]) for f in shape_2d.Faces]
+        else:
+            groups = nest([_points(w) for w in shape_2d.Wires])
+        return [face_of(outer, [h for h in holes if len(h) > 2]).extrude(FreeCAD.Vector(0, 0, extrude_len)) for outer, holes in groups if len(outer) > 2]
 
     def _extrude_glyph_solid(self, shape_2d, extrude_len):
         """2D文字シェイプをソリッド押し出しし、複数画の自己交差を融合して解消する"""
@@ -469,6 +487,7 @@ class Tool_Tyoukoku:
                 extrude_len = r_cut_outer - r_cut_inner
 
                 cutter_list = []
+                spots = []                       # 文字ごとの (平らな形, 置く角度)。うまく彫れない文字を作り直すときに使う
                 total_chars = len(glyph_items)
 
                 # 2. 各文字のソリッド化と内壁への配置
@@ -485,6 +504,7 @@ class Tool_Tyoukoku:
                         shape_2d = c_shape.copy()
                         shape_2d.translate(FreeCAD.Vector(-item['center_x'], -global_center_y, 0.0))
 
+                        spots.append((shape_2d, current_angle))
                         char_solid = self._extrude_glyph_solid(shape_2d, extrude_len)
                         if char_solid is not None and not char_solid.isNull():
                             # 回転により文字の上(+Y)を+Zへ、右(+X)を-Yへ、押し出し(+Z)を-X方向([-extrude_len, 0])へ向ける
@@ -523,18 +543,54 @@ class Tool_Tyoukoku:
                     local_ring_shape = ring_obj.Shape.copy()
                     local_ring_shape.Placement = FreeCAD.Placement()
 
-                    result_shape = None
-                    try:
-                        result_shape = local_ring_shape.cut(engraver)
-                    except Exception:
-                        result_shape = None
+                    # 文字のまん中と、リングの継ぎ目の線が重なると形が崩れる。回しても同じ形のリングなら、継ぎ目を反対側へ回してから彫る
+                    turned = local_ring_shape.copy()
+                    turned.rotate(ring_center, FreeCAD.Vector(0, 0, 1), 180)
+                    if abs(turned.common(local_ring_shape).Volume - local_ring_shape.Volume) < 1e-4 * local_ring_shape.Volume:
+                        local_ring_shape = turned
 
-                    # 一括カットに失敗した場合は1文字ずつ減算フォールバック
-                    if result_shape is None or result_shape.isNull() or len(result_shape.Solids) == 0:
-                        temp_shape = local_ring_shape
+                    def _letter_by_letter():
+                        """文字を短い直線の輪郭で作り直し、1つずつ彫る。崩れる文字は、ほんの少しずらしてみる"""
+                        made = local_ring_shape
+                        for flat, angle in spots:
+                            for solid in self._straight_solids(flat, extrude_len):
+                                for more in (0.0, 0.05, -0.05, 0.11, -0.11):
+                                    one = solid.copy()
+                                    one.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(1, 0, 0), 90)
+                                    one.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), -90)
+                                    one.translate(FreeCAD.Vector(r_cut_outer, 0.0, 0.0))
+                                    one.rotate(FreeCAD.Vector(0, 0, 0), FreeCAD.Vector(0, 0, 1), angle + more)
+                                    one.translate(ring_center)
+                                    cand = made.cut(one)
+                                    if sound(cand) and made.Volume - 1.05 * abs(one.Volume) < cand.Volume <= made.Volume:
+                                        made = cand
+                                        break
+                                else:
+                                    return None
+                        return made
+
+                    def _one_by_one():
+                        made = local_ring_shape
                         for c_solid in cutter_list:
-                            temp_shape = temp_shape.cut(c_solid)
-                        result_shape = temp_shape
+                            made = made.cut(c_solid)
+                        return made
+
+                    def _right(shape):
+                        """崩れがなく、彫った量も正しいか"""
+                        return sound(shape) and local_ring_shape.Volume - 1.05 * sum(abs(c.Volume) for c in cutter_list) < shape.Volume < local_ring_shape.Volume
+
+                    result_shape = spare = None
+                    for way in (lambda: local_ring_shape.cut(engraver), lambda: local_ring_shape.cut(cutter_list), _one_by_one, _letter_by_letter, lambda: local_ring_shape.cut(cutter_list, 1e-4)):
+                        try:
+                            made = way()
+                        except Exception:
+                            continue
+                        if _right(made):
+                            result_shape = made
+                            break
+                        if spare is None and made is not None and not made.isNull() and made.Solids:
+                            spare = made
+                    result_shape = result_shape or spare
 
                     if result_shape is None or result_shape.isNull() or len(result_shape.Solids) == 0:
                         raise RuntimeError(

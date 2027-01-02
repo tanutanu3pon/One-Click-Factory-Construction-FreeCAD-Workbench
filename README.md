@@ -30,7 +30,7 @@ DEMO END -->
 | **Construction** | Retaining walls, box culverts, roads, terrain, earthwork volumes, IFC and LandXML |
 | **KOTOHORI** | Building models by talking to an AI: Claude, or Ollama completely offline |
 
-### New in 2027.01.01-1723
+### New in 2027.01.02-1100
 
 - **For surveying and road work**: distances and angles for total stations, and road heights every meter from station heights.
 - **For water mains**: thrust block design from the pressure, pipe size and soil.
@@ -194,7 +194,7 @@ FreeCAD向けの多機能3Dモデリング拡張パッケージです。ジュ�
 
 ほかの動画は、YouTubeチャンネル [Hori Lab](https://www.youtube.com/@HoriLab) にあります。
 
-### 2027.01.01-1723 の新しい点
+### 2027.01.02-1100 の新しい点
 
 - **測量と道路の計算**: 光波測距儀の距離と夾角、測点の高さから1 mごとの道路の高さを計算します。
 - **上水の配管**: 水圧と管の太さから、スラストブロックの大きさを計算します。

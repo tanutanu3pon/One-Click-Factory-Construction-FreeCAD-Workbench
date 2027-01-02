@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 from Core.Undo import undo_step
 import Core.MakeKit as Kit
 
@@ -312,7 +313,7 @@ class Tool_MakeButton:
                     pass
 
             bar.update(90, translate_text("不要な結合線をクリーニング中...", lang))
-            button_shape = button_shape.removeSplitter()
+            button_shape = tidy(button_shape)
 
             style_labels = ["Simple", "Stylish", "Cute", "Classic", "Vintage", "Modern", "Sports", "Flower", "Shank", "Toggle"]
             style_label = style_labels[design_idx] if design_idx < len(style_labels) else "Custom"

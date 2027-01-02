@@ -13,6 +13,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedInputDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 
 class Tool_Mikazuki:
@@ -247,7 +248,7 @@ class Tool_Mikazuki:
                     bar.update(85, translate_text("形状データをクリーニング中...", lang))
 
                 bar.update(95, translate_text("不要な結合シーム線をクリアに最適化中...", lang))
-                mikazuki_shape = mikazuki_shape.removeSplitter()
+                mikazuki_shape = tidy(mikazuki_shape)
 
                 label = "Mikazuki_Cute" if style_idx == 1 else "Mikazuki"
                 obj = doc.addObject("Part::Feature", label)

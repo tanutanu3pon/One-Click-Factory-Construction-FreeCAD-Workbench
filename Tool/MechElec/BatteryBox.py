@@ -11,6 +11,7 @@ from Core.QtCompat import QtWidgets, QtGui, QtCore
 import Core.Progress as Progress
 from Core.Controller import TranslatedDialog, translate_text
 from Core.Language import get_language, tr as _t
+from Core.Tidy import tidy
 
 BATTERY_SPECS = {
     "単1形 (D)": {"d": 34.2, "l": 61.5, "margin_l": 6.0, "margin_d": 0.6},
@@ -364,7 +365,7 @@ class Tool_MakeBatteryBox:
 
                 bar.update(90, translate_text("FreeCADへモデルを出力中...", lang))
                 obj_box = doc.addObject("Part::Feature", "BatteryHolder")
-                obj_box.Shape = box_shape.removeSplitter()
+                obj_box.Shape = tidy(box_shape)
                 obj_box.ViewObject.ShapeColor = (0.75, 0.75, 0.75)
 
                 bar.update(100, translate_text("完了", lang))

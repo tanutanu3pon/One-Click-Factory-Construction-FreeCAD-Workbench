@@ -63,7 +63,9 @@ def barrel(p, high, z):
     if p["body"] == ROUND:
         return Part.makeCylinder(d / 2, high, vec(0, 0, z))
     flat = Kit.bore_tool(d, 2, high, z)              # 対辺が d の六角
-    return flat.common(Part.makeCylinder(d / math.sqrt(3) * 0.965, high, vec(0, 0, z)))
+    rod = Part.makeCylinder(d / math.sqrt(3) * 0.965, high, vec(0, 0, z))
+    rod.rotate(vec(0, 0, 0), vec(0, 0, 1), 30)       # 円柱の継ぎ目の線が六角の角に残ると、あとの切り込みで形が崩れる
+    return flat.common(rod)
 
 
 def build(p, step=None):
